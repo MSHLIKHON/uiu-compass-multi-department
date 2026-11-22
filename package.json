@@ -2,11 +2,12 @@
   "name": "uiu-compass-multi-department",
   "version": "2.3.0",
   "private": true,
+  "type": "module",
   "description": "A multi-department academic planning workspace for UIU students.",
   "scripts": {
     "start": "python3 -m http.server 8000",
     "check": "node --check src/app.js && node --check src/data.js",
-    "test": "npm run check && node tests/smoke-test.mjs"
+    "test": "npm run check && node tests/smoke-test.mjs && node --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=18"
