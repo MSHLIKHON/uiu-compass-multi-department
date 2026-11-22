@@ -2,11 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import * as academic from '../src/lib/academic.js';
 
 const data = JSON.parse(readFileSync(new URL('../src/data.json', import.meta.url)));
 const source = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
 const context = vm.createContext({
-  window: { UIU_COMPASS_DATA: data },
+  window: { UIU_COMPASS_DATA: data, UIU_LOGIC: academic },
   localStorage: { getItem: () => null, setItem() {} },
   console
 });
@@ -34,10 +35,10 @@ test('baseline: running retake preserves earned result', () => {
   assert.equal(result.point, 3);
   assert.equal(result.hasRunningRetake, true);
 });
-test('baseline defect: all-attempt average retains latest F status', () => {
+test('regression: all-attempt average uses positive weighted result', () => {
   const result = resolve(['A', 'F'], 'all');
   assert.equal(result.point, 2);
-  assert.equal(result.status, 'FAILED');
+  assert.equal(result.status, 'COMPLETED');
 });
 test('baseline: legacy migration preserves recognized course keys', () => {
   const result = JSON.parse(vm.runInContext(`JSON.stringify(migrateLegacyV1Data({records:{'cse1111':'A'}}))`, context));

@@ -259,474 +259,30 @@ function normalizeCourseCode(rawCode) {
 
 // Resolves a course's effective status & grade from attempt history according to UIU retake policy
 function resolveCourseRecord(code, retakePolicyOverride = null, attemptsOverride = null) {
-  const policy = retakePolicyOverride || appState.profile.retakePolicy || 'highest';
-  const attempts = attemptsOverride || appState.courseHistory[code] || [];
-  if (attempts.length === 0) {
-    return { status: 'NOT_TAKEN', grade: null, point: null, attempts: [], isRetake: false, isWaived: false };
-  }
-
-  const validAttempts = attempts.filter(a => String(a.grade || '').toUpperCase() !== 'DROPPED');
-  if (validAttempts.length === 0) {
-    return { status: 'NOT_TAKEN', grade: null, point: null, attempts, isRetake: false, isWaived: false };
-  }
-
-  const isWaivedGrade = g => ['WAIVED', 'EXEMPTED', 'TRANSFER', 'S'].includes(String(g || '').toUpperCase());
-  const isRunningGrade = g => ['RUNNING', 'REGISTERED', 'INPROGRESS'].includes(String(g || '').toUpperCase());
-  const isPlannedGrade = g => String(g || '').toUpperCase() === 'PLANNED';
-  const isWithdrawnGrade = g => String(g || '').toUpperCase() === 'W';
-  const isIncompleteGrade = g => String(g || '').toUpperCase() === 'I';
-
-  const lastAttempt = validAttempts[validAttempts.length - 1];
-  const isLastRunning = isRunningGrade(lastAttempt.grade);
-  const isLastPlanned = isPlannedGrade(lastAttempt.grade);
-
-  const gradedAttempts = validAttempts.filter(a => UIU_GRADES[a.grade] && UIU_GRADES[a.grade].point !== null);
-  const waivedAttempts = validAttempts.filter(a => isWaivedGrade(a.grade));
-
-  // 1. If there are graded attempts, apply UIU grading / retake rules
-  if (gradedAttempts.length > 0) {
-    let chosenGrade = gradedAttempts[gradedAttempts.length - 1].grade;
-    let chosenPoint = UIU_GRADES[chosenGrade].point;
-
-    if (policy === 'highest') {
-      gradedAttempts.forEach(a => {
-        const pt = UIU_GRADES[a.grade].point;
-        if (pt > chosenPoint) {
-          chosenPoint = pt;
-          chosenGrade = a.grade;
-        }
-      });
-    } else if (policy === 'all') {
-      const sumPts = gradedAttempts.reduce((acc, a) => acc + UIU_GRADES[a.grade].point, 0);
-      chosenPoint = sumPts / gradedAttempts.length;
-    }
-
-    const isFailed = (chosenGrade === 'F' || chosenPoint === 0);
-    return {
-      status: isFailed ? 'FAILED' : 'COMPLETED',
-      grade: chosenGrade,
-      point: chosenPoint,
-      attempts: validAttempts,
-      isRetake: validAttempts.length > 1,
-      gradedCount: gradedAttempts.length,
-      isWaived: false,
-      hasRunningRetake: isLastRunning
-    };
-  }
-
-  // 2. If course was waived/transferred/exempted and has no letter grade
-  if (waivedAttempts.length > 0) {
-    return {
-      status: 'COMPLETED',
-      grade: 'WAIVED',
-      point: null,
-      attempts: validAttempts,
-      isRetake: validAttempts.length > 1,
-      isWaived: true,
-      hasRunningRetake: isLastRunning
-    };
-  }
-
-  // 3. In-progress or non-completed states
-  if (isLastRunning) {
-    return { status: 'RUNNING', grade: 'RUNNING', point: null, attempts: validAttempts, isRetake: validAttempts.length > 1, isWaived: false };
-  }
-  if (isLastPlanned) {
-    return { status: 'PLANNED', grade: 'PLANNED', point: null, attempts: validAttempts, isRetake: validAttempts.length > 1, isWaived: false };
-  }
-  if (validAttempts.some(a => isIncompleteGrade(a.grade))) {
-    return { status: 'INCOMPLETE', grade: 'I', point: null, attempts: validAttempts, isRetake: validAttempts.length > 1, isWaived: false };
-  }
-  if (validAttempts.some(a => isWithdrawnGrade(a.grade))) {
-    return { status: 'WITHDRAWN', grade: 'W', point: null, attempts: validAttempts, isRetake: validAttempts.length > 1, isWaived: false };
-  }
-
-  return { status: 'NOT_TAKEN', grade: null, point: null, attempts: validAttempts, isRetake: false, isWaived: false };
+  return window.UIU_LOGIC.resolveRecord(attemptsOverride || appState.courseHistory[code] || [], retakePolicyOverride || appState.profile.retakePolicy || "highest");
 }
 
 // ============================================================================
 // PREREQUISITE, COREQUISITE & GRAPH DIAGNOSTICS ENGINE (SECTION 8)
 // ============================================================================
 function evaluateCourseEligibility(course, completedCreditsTotal, activeCurrCoursesMap) {
-  const missingPrereqs = [];
-  const missingCoreqs = [];
-  let requiredCreditsThreshold = 0;
-
-  (course.prereqs || []).forEach(req => {
-    if (req.startsWith('CREDITS_')) {
-      const needed = parseFloat(req.replace('CREDITS_', '')) || 85;
-      requiredCreditsThreshold = Math.max(requiredCreditsThreshold, needed);
-      if (completedCreditsTotal < needed) {
-        missingPrereqs.push(`${needed} Completed Cr (Have ${completedCreditsTotal.toFixed(1)} Cr)`);
-      }
-    } else if (req.includes('|')) {
-      // OR prerequisite group e.g. "CSE 1111|DS 1501"
-      const options = req.split('|').map(s => s.trim());
-      const anyMet = options.some(opt => resolveCourseRecord(opt).status === 'COMPLETED');
-      if (!anyMet) {
-        missingPrereqs.push(`One of (${options.join(' OR ')})`);
-      }
-    } else {
-      const rec = resolveCourseRecord(req);
-      if (rec.status !== 'COMPLETED') {
-        missingPrereqs.push(req);
-      }
-    }
-  });
-
-  (course.coreqs || []).forEach(coreq => {
-    const rec = resolveCourseRecord(coreq);
-    if (rec.status !== 'COMPLETED' && rec.status !== 'RUNNING' && rec.status !== 'PLANNED') {
-      missingCoreqs.push(coreq);
-    }
-  });
-
-  const prereqsMet = missingPrereqs.length === 0;
-  const coreqsMet = missingCoreqs.length === 0;
-
-  return {
-    prereqsMet,
-    coreqsMet,
-    eligible: prereqsMet && coreqsMet,
-    eligibleWithCoreq: prereqsMet && !coreqsMet,
-    missingPrereqs,
-    missingCoreqs,
-    requiredCreditsThreshold
-  };
+  return window.UIU_LOGIC.createPlanner(DATA_BUNDLE, appState).evaluateCourseEligibility(course, completedCreditsTotal, activeCurrCoursesMap);
 }
-
 function diagnosePrerequisiteGraph(courses) {
-  const courseMap = new Map();
-  courses.forEach(c => courseMap.set(c.code, c));
-
-  const missingDefinitions = [];
-  const invalidCodes = [];
-  const circularChains = [];
-
-  courses.forEach(c => {
-    if (!/^[A-Z]{2,6}\s+\d{3,4}[A-Z]?$/.test(c.code)) {
-      invalidCodes.push(c.code);
-    }
-    (c.prereqs || []).forEach(p => {
-      if (p.startsWith('CREDITS_')) return;
-      const parts = p.split('|').map(s => s.trim());
-      parts.forEach(code => {
-        if (!courseMap.has(code)) {
-          missingDefinitions.push(`${c.code} -> ${code}`);
-        }
-      });
-    });
-  });
-
-  // Cycle detection via DFS
-  const visited = new Set();
-  const inStack = new Set();
-
-  function dfs(code, path) {
-    if (inStack.has(code)) {
-      circularChains.push([...path, code].join(' -> '));
-      return;
-    }
-    if (visited.has(code)) return;
-    visited.add(code);
-    inStack.add(code);
-    const c = courseMap.get(code);
-    if (c) {
-      (c.prereqs || []).forEach(p => {
-        if (!p.startsWith('CREDITS_') && !p.includes('|') && courseMap.has(p)) {
-          dfs(p, [...path, code]);
-        }
-      });
-    }
-    inStack.delete(code);
-  }
-
-  courses.forEach(c => dfs(c.code, []));
-
-  return {
-    valid: missingDefinitions.length === 0 && invalidCodes.length === 0 && circularChains.length === 0,
-    missingDefinitions,
-    invalidCodes,
-    circularChains
-  };
+  return window.UIU_LOGIC.createPlanner(DATA_BUNDLE, appState).diagnosePrerequisiteGraph(courses);
 }
-
 // ============================================================================
 // COMPREHENSIVE ACADEMIC METRICS & GRADUATION AUDIT ENGINE (SECTIONS 4, 9, 10)
 // ============================================================================
 function computeAcademicMetrics() {
-  const curr = getActiveCurriculum();
-  const prog = getActiveProgram();
-  const reqDegreeCredits = getEffectiveDegreeCredits();
-  const policy = appState.profile.retakePolicy || 'highest';
-
-  const currCourseMap = new Map();
-  const unlocksMap = new Map();
-  curr.courses.forEach(c => {
-    currCourseMap.set(c.code, c);
-    unlocksMap.set(c.code, []);
-  });
-  curr.courses.forEach(c => {
-    (c.prereqs || []).forEach(p => {
-      if (unlocksMap.has(p)) unlocksMap.get(p).push(c.code);
-    });
-  });
-
-  let passedCourseCredits = 0;
-  let runningCredits = 0;
-  let plannedCredits = 0;
-  let gradedCredits = 0;
-  let totalGradePoints = 0;
-  const gradeCounts = {};
-  GRADE_KEYS.forEach(g => { gradeCounts[g] = 0; });
-
-  const categoryStats = {};
-  curr.categories.forEach(cat => {
-    categoryStats[cat.id] = {
-      ...cat,
-      completedCredits: 0,
-      runningCredits: 0,
-      plannedCredits: 0,
-      coursesCompleted: 0
-    };
-  });
-
-  const trackStats = {};
-  (curr.tracks || []).forEach(tr => {
-    trackStats[tr.id] = {
-      ...tr,
-      completedCourses: [],
-      runningCourses: [],
-      completedCredits: 0,
-      qualified: false
-    };
-  });
-
-  // Also check any courses in courseHistory that may or may not be in curr.courses
-  const allKnownCodes = new Set([...curr.courses.map(c => c.code), ...Object.keys(appState.courseHistory)]);
-  let hasUnresolvedIncomplete = false;
-  let failedCompulsoryCount = 0;
-  let multiAttemptCount = 0;
-
-  allKnownCodes.forEach(code => {
-    const catalogMatch = lookupCourseByCodeSmart(code);
-    const histAttempts = appState.courseHistory[code] || [];
-    const lastAttempt = histAttempts.length > 0 ? histAttempts[histAttempts.length - 1] : null;
-
-    const cObj = currCourseMap.get(code) || (catalogMatch ? {
-      ...catalogMatch,
-      category: curr.categories[0] ? curr.categories[0].id : 'General'
-    } : {
-      code,
-      title: (lastAttempt && lastAttempt.title) || 'Custom / Historical Course',
-      credits: (lastAttempt && lastAttempt.credits) || 3.0,
-      category: curr.categories[0] ? curr.categories[0].id : 'General'
-    });
-    const rec = resolveCourseRecord(code, policy);
-    if (rec.isRetake) multiAttemptCount++;
-
-    const catStat = categoryStats[cObj.category];
-
-    if (rec.status === 'RUNNING') {
-      runningCredits += cObj.credits;
-      if (catStat) catStat.runningCredits += cObj.credits;
-      if (cObj.track && trackStats[cObj.track]) {
-        trackStats[cObj.track].runningCourses.push(cObj);
-      }
-    } else if (rec.status === 'PLANNED') {
-      plannedCredits += cObj.credits;
-      if (catStat) catStat.plannedCredits += cObj.credits;
-    } else if (rec.status === 'INCOMPLETE') {
-      hasUnresolvedIncomplete = true;
-    } else if (rec.status === 'FAILED') {
-      gradeCounts['F'] = (gradeCounts['F'] || 0) + 1;
-      const mult = policy === 'all' ? (rec.gradedCount || 1) : 1;
-      gradedCredits += cObj.credits * mult;
-      if (!cObj.electiveGroup) failedCompulsoryCount++;
-      if (rec.hasRunningRetake) {
-        runningCredits += cObj.credits;
-        if (catStat) catStat.runningCredits += cObj.credits;
-      }
-    } else if (rec.status === 'COMPLETED') {
-      passedCourseCredits += cObj.credits;
-      if (rec.grade && gradeCounts[rec.grade] !== undefined) {
-        gradeCounts[rec.grade] = (gradeCounts[rec.grade] || 0) + 1;
-      }
-      const mult = policy === 'all' ? (rec.gradedCount || 1) : 1;
-      if (rec.point !== null && rec.point !== undefined) {
-        gradedCredits += cObj.credits * mult;
-        totalGradePoints += cObj.credits * rec.point * mult;
-      }
-      if (rec.hasRunningRetake) {
-        runningCredits += cObj.credits;
-        if (catStat) catStat.runningCredits += cObj.credits;
-      }
-
-      if (catStat) {
-        catStat.completedCredits += cObj.credits;
-        catStat.coursesCompleted++;
-      }
-      if (cObj.track && trackStats[cObj.track] && rec.grade && UIU_GRADES[rec.grade] && UIU_GRADES[rec.grade].point !== null) {
-        const minG = trackStats[cObj.track].minGrade || 'D';
-        if (UIU_GRADES[rec.grade].point >= UIU_GRADES[minG].point) {
-          trackStats[cObj.track].completedCourses.push({ ...cObj, grade: rec.grade });
-          trackStats[cObj.track].completedCredits += cObj.credits;
-        }
-      }
-    }
-  });
-
-  // Finalize track qualification
-  Object.values(trackStats).forEach(ts => {
-    ts.qualified = ts.completedCourses.length >= ts.minCourses && ts.completedCredits >= ts.minCredits;
-  });
-
-  // Transfer / manual additional completed credits
-  const transferCr = Math.max(0, Number(appState.profile.transferCredits) || 0);
-  const actualCompletedCredits = passedCourseCredits + transferCr;
-  const rawCgpa = gradedCredits > 0 ? (totalGradePoints / gradedCredits) : 0;
-  const cgpa = Math.round((rawCgpa + Number.EPSILON) * 100) / 100;
-
-  // Expected Completed Credits (Section 4)
-  const elapsedTerms = Math.max(0, Number(appState.profile.elapsedTerms) || 0);
-  const studyBreaks = Math.max(0, Number(appState.profile.studyBreaks) || 0);
-  const avgLoad = Math.max(3, Number(appState.profile.avgCreditsPerTerm) || 12);
-  const effectiveAttendedTerms = Math.max(0, elapsedTerms - studyBreaks);
-  const expectedCompletedCredits = Math.min(reqDegreeCredits, effectiveAttendedTerms * avgLoad);
-  const paceDifference = actualCompletedCredits - expectedCompletedCredits;
-
-  let paceStatus = 'Approximately on track';
-  let paceColor = 'emerald';
-  if (paceDifference >= 4.0) {
-    paceStatus = 'Ahead of suggested pace';
-    paceColor = 'emerald';
-  } else if (paceDifference <= -4.0) {
-    paceStatus = 'Behind suggested pace';
-    paceColor = 'amber';
-  }
-
-  // Classify every curriculum course with its 12-status model
-  const offeredCodesSet = new Set(
-    appState.offerings
-      .filter(o => o.programId === prog.id)
-      .map(o => normalizeCourseCode(o.code))
-  );
-
-  const classifiedCourses = curr.courses.map(c => {
-    const rec = resolveCourseRecord(c.code, policy);
-    const elig = evaluateCourseEligibility(c, actualCompletedCredits, currCourseMap);
-    const isOfferedNow = offeredCodesSet.has(c.code);
-    const unlocks = unlocksMap.get(c.code) || [];
-    const catStat = categoryStats[c.category];
-    const isCategoryFulfilled = catStat && catStat.completedCredits >= catStat.requiredCredits;
-
-    let academicStatus = rec.status;
-    if (rec.status === 'NOT_TAKEN') {
-      if (elig.eligible) academicStatus = 'ELIGIBLE';
-      else if (elig.eligibleWithCoreq) academicStatus = 'ELIGIBLE_COREQ';
-      else academicStatus = 'LOCKED';
-    }
-
-    const isRetakeCandidate =
-      rec.status === 'FAILED' ||
-      (rec.status === 'COMPLETED' && rec.point !== null && rec.point <= 2.67);
-
-    return {
-      ...c,
-      record: rec,
-      eligibility: elig,
-      academicStatus,
-      isRetakeCandidate,
-      isOfferedNow,
-      unlocks,
-      isCategoryFulfilled
-    };
-  });
-
-  // Graduation Audit Evaluation (Section 10)
-  let fulfilledCategoriesCount = 0;
-  curr.categories.forEach(cat => {
-    if (categoryStats[cat.id].completedCredits >= cat.requiredCredits) {
-      fulfilledCategoriesCount++;
-    }
-  });
-
-  // Check Capstone / FYDP / Internship rule
-  const capRule = curr.capstoneRule || { requiredCredits: 6, requiredCourses: [], minGrade: 'C' };
-  let capstoneCreditsDone = 0;
-  let capstoneMinGradeMet = true;
-  curr.courses.filter(c => c.isCapstone).forEach(c => {
-    const r = resolveCourseRecord(c.code, policy);
-    if (r.status === 'COMPLETED') {
-      capstoneCreditsDone += c.credits;
-      if (UIU_GRADES[r.grade].point < UIU_GRADES[capRule.minGrade || 'C'].point) {
-        capstoneMinGradeMet = false;
-      }
-    }
-  });
-  const capstoneMet = capstoneCreditsDone >= (capRule.requiredCredits || 3) && capstoneMinGradeMet;
-
-  const creditsMet = actualCompletedCredits >= reqDegreeCredits;
-  const cgpaMet = gradedCredits > 0 && cgpa >= (curr.minGraduationCgpa || 2.0);
-  const categoriesMet = fulfilledCategoriesCount === curr.categories.length;
-  const noFailedOrIncomplete = failedCompulsoryCount === 0 && !hasUnresolvedIncomplete;
-
-  // Never show "Ready to graduate" when curriculum is partial/unverified or history incomplete
-  let auditOverallStatus = 'Requirements remaining';
-  let auditBadgeColor = 'amber';
-
-  if (curr.verificationStatus !== 'Verified') {
-    auditOverallStatus = creditsMet && cgpaMet ? 'Manual verification required' : 'Data incomplete';
-    auditBadgeColor = 'sky';
-  } else if (creditsMet && cgpaMet && categoriesMet && capstoneMet && noFailedOrIncomplete) {
-    auditOverallStatus = 'Potentially ready for adviser review';
-    auditBadgeColor = 'emerald';
-  } else if (cgpa >= 2.0 && paceDifference >= -6.0 && !hasUnresolvedIncomplete && failedCompulsoryCount === 0) {
-    auditOverallStatus = 'On track';
-    auditBadgeColor = 'emerald';
-  }
-
-  return {
-    program: prog,
-    curriculum: curr,
-    reqDegreeCredits,
-    passedCourseCredits,
-    transferCr,
-    actualCompletedCredits,
-    runningCredits,
-    plannedCredits,
-    gradedCredits,
-    totalGradePoints,
-    cgpa,
-    gradeCounts,
-    expectedCompletedCredits,
-    effectiveAttendedTerms,
-    paceDifference,
-    paceStatus,
-    paceColor,
-    categoryStats,
-    fulfilledCategoriesCount,
-    trackStats,
-    classifiedCourses,
-    unlocksMap,
-    capstoneCreditsDone,
-    capstoneMet,
-    capstoneMinGradeMet,
-    creditsMet,
-    cgpaMet,
-    categoriesMet,
-    hasUnresolvedIncomplete,
-    failedCompulsoryCount,
-    multiAttemptCount,
-    auditOverallStatus,
-    auditBadgeColor
-  };
+  return window.UIU_LOGIC.createPlanner(DATA_BUNDLE, appState).computeAcademicMetrics();
 }
-
 // ============================================================================
 // INITIALIZATION & TOP-LEVEL UI CONTROLLERS
 // ============================================================================
 function initApp() {
+  const diagnostics = document.getElementById('unit-test-results-box')?.closest('details');
+  if (diagnostics) diagnostics.hidden = new URLSearchParams(window.location.search).get('debug') !== '1';
   const savedTheme = safeGetStorage(THEME_KEY) || 'light';
   setTheme(savedTheme);
   applyUiFontScale(currentUiFontScale);
@@ -757,7 +313,7 @@ function initApp() {
         items: [...new Set((plan.items || []).map(oldOfferingCode))]
       }));
       // Normalize retakePolicy to UIU official standard if legacy 'all' was stored
-      if (appState.profile && (appState.profile.retakePolicy === 'all' || !appState.profile.retakePolicy)) {
+      if (appState.profile && !appState.profile.retakePolicy) {
         appState.profile.retakePolicy = 'highest';
       }
     } catch (e) {
@@ -1388,265 +944,12 @@ function detectUcamGradeAdvanced(remainingTokens, point) {
 }
 
 function parseUcamRawText() {
-  const raw = document.getElementById('ucam-paste-input').value.trim();
-  const previewWrap = document.getElementById('ucam-parse-preview-container');
-  parsedUcamRows = [];
-
-  if (!raw) {
-    previewWrap.classList.add('hidden');
-    return;
-  }
-
-  const rawLines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const attemptTracker = {};
-
-  // Detect if text is vertical (one cell per line)
-  let codeCount = 0;
-  let shortLineCount = 0;
-  rawLines.forEach(l => {
-    const m = l.match(/^([A-Z]{2,5})\s*[-_]?\s*(\d{3,4}[A-Z]?)$/i);
-    if (m && !UCAM_CODE_BLACKLIST.has(m[1].toUpperCase())) codeCount++;
-    if (l.split(/\s+/).length <= 2) shortLineCount++;
-  });
-  const isVertical = codeCount >= 2 && (shortLineCount / rawLines.length) > 0.45;
-
-  let currentTermContext = '';
-
-  if (isVertical) {
-    let i = 0;
-    while (i < rawLines.length) {
-      const line = rawLines[i];
-      const tMatch = line.match(/\b(1[89][123]|2[0-9][123]|(?:Spring|Summer|Fall)\s*20\d\d)\b/i);
-      if (tMatch && !line.match(/\b[A-Z]{2,5}\s*\d{3,4}\b/i)) {
-        currentTermContext = normalizeUcamTermString(tMatch[0]);
-      }
-
-      const cMatch = line.match(/^([A-Z]{2,5})\s*[-_]?\s*(\d{3,4}[A-Z]?)$/i);
-      if (cMatch && !UCAM_CODE_BLACKLIST.has(cMatch[1].toUpperCase())) {
-        const code = normalizeCourseCode(`${cMatch[1]} ${cMatch[2]}`);
-        const catCourse = lookupCourseByCodeSmart(code);
-
-        let rowTerm = currentTermContext;
-        if (!rowTerm && i > 0) {
-          const prev = rawLines[i - 1];
-          const ptMatch = prev.match(/\b(1[89][123]|2[0-9][123]|(?:Spring|Summer|Fall)\s*20\d\d)\b/i);
-          if (ptMatch) rowTerm = normalizeUcamTermString(ptMatch[0]);
-        }
-
-        let title = catCourse ? catCourse.title : '';
-        let credits = catCourse ? catCourse.credits : null;
-        let grade = 'UNKNOWN';
-        let point = null;
-
-        let j = i + 1;
-        while (j < rawLines.length && j <= i + 9) {
-          const nextL = rawLines[j];
-          if (nextL.match(/^([A-Z]{2,5})\s*[-_]?\s*(\d{3,4}[A-Z]?)$/i) && !UCAM_CODE_BLACKLIST.has(nextL.split(/\s+/)[0].toUpperCase())) {
-            break;
-          }
-          const crM = nextL.match(/^([0-6](\.[05]0?)?)$/);
-          if (crM && credits === null) {
-            credits = parseFloat(crM[1]);
-          } else if (/^(4\.00?|3\.67|3\.33|3\.00?|2\.67|2\.33|2\.00?|1\.67|1\.33|1\.00?|0\.00?)$/.test(nextL)) {
-            point = parseFloat(nextL);
-          } else {
-            const normG = normalizeUcamGradeOrStatusToken(nextL);
-            if (normG) {
-              grade = normG;
-            } else if (!title && nextL.length > 3 && !/^\d+$/.test(nextL)) {
-              title = nextL;
-            }
-          }
-          j++;
-        }
-
-        if (credits === null) credits = catCourse ? catCourse.credits : 3.0;
-        if (!title) title = catCourse ? catCourse.title : 'Detected UCAM Course';
-
-        attemptTracker[code] = (attemptTracker[code] || 0) + 1;
-        const attemptNo = attemptTracker[code];
-        const finalTerm = rowTerm || `Term-${attemptNo}`;
-
-        const isDropped = (grade === 'DROPPED');
-        const isRunning = (grade === 'RUNNING');
-        const selected = (grade !== 'UNKNOWN' && !isDropped);
-
-        const warnings = [];
-        if (!catCourse) warnings.push('Non-curriculum/Elective course');
-        if (grade === 'UNKNOWN') warnings.push('Please verify grade');
-        if (isDropped) warnings.push('Dropped registration (Dp) — excluded from records');
-        if (isRunning) warnings.push('Currently ongoing trimester (Running Course)');
-        if (attemptNo > 1) warnings.push(`Repeat Attempt #${attemptNo}`);
-
-        parsedUcamRows.push({
-          idx: parsedUcamRows.length,
-          selected,
-          code,
-          title,
-          credits,
-          term: finalTerm,
-          attemptNo,
-          grade,
-          point,
-          warnings
-        });
-        i = j - 1;
-      }
-      i++;
-    }
-  } else {
-    // Horizontal line-by-line parsing
-    rawLines.forEach((line, lineIdx) => {
-      // 1. Check for Trimester header lines (e.g. "Trimester: Spring 2024" or "Fall 2023")
-      const headerTermMatch = line.match(/\b(1[89][123]|2[0-9][123]|(?:Spring|Summer|Fall)\s*20\d\d)\b/i);
-      const isHeaderLine = /^(Trimester|Term|Semester|Academic\s+Year|---|\*\*\*)/i.test(line) ||
-                           (/^((?:Spring|Summer|Fall)\s*20\d\d|2[0-9][123])$/i.test(line));
-      if (headerTermMatch && isHeaderLine) {
-        currentTermContext = normalizeUcamTermString(headerTermMatch[0]);
-        return;
-      }
-
-      // 2. Extract Course Code
-      const codeMatch = line.match(/\b([A-Z]{2,5})\s*[-_]?\s*(\d{3,4}[A-Z]?)\b/i);
-      if (!codeMatch) return;
-
-      const prefix = codeMatch[1].toUpperCase();
-      if (UCAM_CODE_BLACKLIST.has(prefix)) {
-        // Line starts with a blacklisted word like FALL 2024: record as term context if applicable
-        if (headerTermMatch) currentTermContext = normalizeUcamTermString(headerTermMatch[0]);
-        return;
-      }
-
-      const code = normalizeCourseCode(`${codeMatch[1]} ${codeMatch[2]}`);
-      const catCourse = lookupCourseByCodeSmart(code);
-
-      // 3. Determine Term for this course
-      let term = currentTermContext;
-      const lineTermMatch = line.match(/\b(1[89][123]|2[0-9][123]|(?:Spring|Summer|Fall)\s*20\d\d)\b/i);
-      if (lineTermMatch && lineTermMatch.index !== codeMatch.index) {
-        term = normalizeUcamTermString(lineTermMatch[0]);
-      }
-
-      attemptTracker[code] = (attemptTracker[code] || 0) + 1;
-      const attemptNo = attemptTracker[code];
-      if (!term) term = `Term-${attemptNo}`;
-
-      // 4. Parse columns / text
-      const cells = line.includes('\t')
-        ? line.split('\t').map(c => c.trim()).filter(Boolean)
-        : (line.includes('|') ? line.split('|').map(c => c.trim()).filter(Boolean) : []);
-
-      let grade = 'UNKNOWN';
-      let point = null;
-      let credits = catCourse ? catCourse.credits : null;
-      let title = catCourse ? catCourse.title : '';
-
-      if (cells.length >= 4) {
-        // Tab-separated or pipe-separated table copy
-        let codeIdx = cells.findIndex(c => c.replace(/\s+/g, '').toUpperCase().includes(code.replace(/\s+/g, '')));
-        if (codeIdx === -1) codeIdx = 1;
-
-        if (cells[codeIdx + 1] && isNaN(parseFloat(cells[codeIdx + 1]))) {
-          title = cells[codeIdx + 1];
-        }
-
-        // Search for credits
-        for (let c = codeIdx + 1; c < cells.length; c++) {
-          const val = cells[c];
-          if (/^([0-6](\.[05]0?)?)$/.test(val)) {
-            credits = parseFloat(val);
-            break;
-          }
-        }
-
-        // Search for grade and grade point from right to left
-        for (let c = cells.length - 1; c >= codeIdx + 1; c--) {
-          const cellVal = cells[c];
-          if (!cellVal) continue;
-
-          // Check if cell is a grade point
-          if (/^(4\.00?|3\.67|3\.33|3\.00?|2\.67|2\.33|2\.00?|1\.67|1\.33|1\.00?|0\.00?|0)$/.test(cellVal)) {
-            point = parseFloat(cellVal);
-            if (c > codeIdx + 1) {
-              const prevVal = cells[c - 1];
-              const normPrev = normalizeUcamGradeOrStatusToken(prevVal);
-              if (normPrev) {
-                grade = normPrev;
-                break;
-              }
-            }
-          }
-
-          const norm = normalizeUcamGradeOrStatusToken(cellVal);
-          if (norm) {
-            grade = norm;
-            break;
-          }
-        }
-      } else {
-        // Space-separated plain text
-        const codeEnd = codeMatch.index + codeMatch[0].length;
-        let tail = line.slice(codeEnd).trim();
-
-        // Strip known course title to prevent false token collisions (e.g. "English I")
-        if (catCourse && catCourse.title) {
-          const escTitle = catCourse.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          tail = tail.replace(new RegExp('^' + escTitle + '\\s*', 'i'), '').trim();
-        }
-
-        // Extract numbers in tail: first number is credits, last number is grade point
-        const numMatches = [...tail.matchAll(/\b(\d+(?:\.\d{1,2})?)\b/g)];
-        if (numMatches.length >= 2) {
-          const firstVal = parseFloat(numMatches[0][1]);
-          const lastVal = parseFloat(numMatches[numMatches.length - 1][1]);
-          if (firstVal >= 0.5 && firstVal <= 6.0) credits = firstVal;
-          if (lastVal >= 0.0 && lastVal <= 4.0) point = lastVal;
-        } else if (numMatches.length === 1) {
-          const val = parseFloat(numMatches[0][1]);
-          if (val <= 6.0 && credits === null) credits = val;
-        }
-
-        const remainingTokens = tail.split(/\s+/).filter(Boolean);
-        grade = detectUcamGradeAdvanced(remainingTokens, point);
-      }
-
-      if (credits === null || isNaN(credits)) {
-        credits = catCourse ? catCourse.credits : 3.0;
-      }
-      if (!title) {
-        title = catCourse ? catCourse.title : 'Detected UCAM Course';
-      }
-
-      const isDropped = (grade === 'DROPPED');
-      const isRunning = (grade === 'RUNNING');
-      const selected = (grade !== 'UNKNOWN' && !isDropped);
-
-      const warnings = [];
-      if (!catCourse) warnings.push('Non-curriculum/Elective course');
-      if (grade === 'UNKNOWN') warnings.push('Please verify grade');
-      if (isDropped) warnings.push('Dropped registration (Dp) — excluded from records');
-      if (isRunning) warnings.push('Currently ongoing trimester (Running Course)');
-      if (attemptNo > 1) warnings.push(`Repeat Attempt #${attemptNo}`);
-
-      parsedUcamRows.push({
-        idx: parsedUcamRows.length,
-        selected,
-        code,
-        title,
-        credits,
-        term,
-        attemptNo,
-        grade,
-        point,
-        warnings
-      });
-    });
-  }
-
-  previewWrap.classList.remove('hidden');
-  renderUcamPreviewTable();
+  const raw = document.getElementById('ucam-paste-input').value;
+  const catalog = [...getActiveCurriculum().courses, ...CURRICULA.flatMap(c => c.courses)];
+  parsedUcamRows = window.UIU_LOGIC.parseUcam(raw, catalog);
+  document.getElementById('ucam-parse-preview-container').classList.toggle('hidden', !raw.trim());
+  if (raw.trim()) renderUcamPreviewTable();
 }
-
 function getUcamParsedSummaryStats() {
   const chosen = parsedUcamRows.filter(r => r.selected);
   const droppedCount = parsedUcamRows.filter(r => r.grade === 'DROPPED').length;
@@ -3064,30 +2367,17 @@ function renderRetakePlanner(metricsOverride = null) {
   const metrics = metricsOverride || computeAcademicMetrics();
   const tuitionRate = appState.profile.customTuitionOverride || metrics.program.tuitionPerCredit;
 
-  let retakeCr = 0;
-  let deltaPts = 0;
-  Object.keys(selectedRetakes).forEach(code => {
-    const c = metrics.classifiedCourses.find(x => x.code === code);
-    if (c && c.record.point !== null) {
-      const gObj = UIU_GRADES[selectedRetakes[code]];
-      const newPt = (gObj && gObj.point !== null) ? gObj.point : 4.0;
-      if (newPt > c.record.point) {
-        retakeCr += c.credits;
-        deltaPts += c.credits * (newPt - c.record.point);
-      }
-    }
-  });
-
-  const rawAfter = metrics.gradedCredits > 0 ? ((metrics.totalGradePoints + deltaPts) / metrics.gradedCredits) : 0;
-  const afterCgpa = Math.round((rawAfter + Number.EPSILON) * 100) / 100;
+  const projection = window.UIU_LOGIC.retakeProjection(metrics.classifiedCourses, appState.courseHistory, selectedRetakes, appState.profile.retakePolicy, tuitionRate);
+  const retakeCr = projection.credits;
+  const afterCgpa = Math.round(((projection.after.cgpa || 0) + Number.EPSILON) * 100) / 100;
   const gain = Math.round((afterCgpa - metrics.cgpa + Number.EPSILON) * 1000) / 1000;
-  const estFee = retakeCr * tuitionRate * 0.5; // 50% first-retake concession
+  const estFee = projection.fee;
 
   document.getElementById('retake-cgpa-before').textContent = metrics.cgpa.toFixed(2);
   document.getElementById('retake-cgpa-after').textContent = afterCgpa.toFixed(2);
   document.getElementById('retake-cgpa-gain').textContent = `${gain >= 0 ? '+' : ''}${gain.toFixed(3)}`;
   document.getElementById('retake-total-cr').textContent = `${retakeCr.toFixed(1)} Cr`;
-  document.getElementById('retake-est-fee').textContent = `Tk ${estFee.toLocaleString()} (50% 1st Retake)`;
+  document.getElementById('retake-est-fee').textContent = `Tk ${estFee.toLocaleString()} (first repeat 50%; later repeats full fee)`;
 
   const candidates = metrics.classifiedCourses.filter(c =>
     c.record.status === 'FAILED' || (c.record.status === 'COMPLETED' && c.record.point <= 3.33)
@@ -4055,12 +3345,7 @@ function previewRestoreJson(event) {
   reader.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      let candidateState = null;
-      if (parsed.schemaVersion === 2 && parsed.state) {
-        candidateState = parsed.state;
-      } else if (parsed.records || typeof parsed === 'object') {
-        candidateState = migrateLegacyV1Data(parsed);
-      }
+      const candidateState = window.UIU_LOGIC.validateBackup(parsed, createDefaultState(), DATA_BUNDLE);
       if (!candidateState || !candidateState.profile) {
         showToast('Invalid JSON backup structure.', 'error');
         return;
@@ -4081,7 +3366,9 @@ function previewRestoreJson(event) {
 
 function confirmApplyRestoreJson() {
   if (!pendingRestorePayload) return;
-  appState = { ...createDefaultState(), ...pendingRestorePayload };
+  const validated = window.UIU_LOGIC.validateBackup({ schemaVersion: 2, state: pendingRestorePayload }, createDefaultState(), DATA_BUNDLE);
+  safeSetStorage('uiu_compass_before_restore', JSON.stringify(appState));
+  appState = validated;
   pendingRestorePayload = null;
   document.getElementById('json-restore-confirm-box').classList.add('hidden');
   saveAppState();

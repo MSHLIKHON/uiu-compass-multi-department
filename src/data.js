@@ -11,7 +11,13 @@ Promise.all([
     if (!routineResponse.ok) throw new Error(`Exam routine data request failed (${routineResponse.status}).`);
     return Promise.all([dataResponse.json(), routineResponse.json()]);
   })
-  .then(([data, routines]) => {
+  .then(async ([data, routines]) => {
+    const academic = await import('./lib/academic.js');
+    const finance = await import('./lib/finance.js');
+    const state = await import('./lib/state.js');
+    const planner = await import('./lib/planner.js');
+    const ucam = await import('./lib/ucam.js');
+    window.UIU_LOGIC = { ...academic, ...finance, ...state, ...planner, ...ucam };
     window.UIU_COMPASS_DATA = data;
     window.UIU_COMPASS_EXAM_ROUTINES = routines;
     const app = document.createElement('script');
