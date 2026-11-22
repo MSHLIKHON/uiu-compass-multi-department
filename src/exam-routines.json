@@ -3,6 +3,7 @@
     "programId": "CSE",
     "label": "BSCSE • Fall 2026",
     "verifiedDate": "2026-10-23",
+    "verifiedOn": "2026-10-23",
     "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/09/CSE-Course-Offerings-263_compressed.pdf",
     "courses": {
       "ENG 1011": { "day": "Day 1", "slot": "T1" },

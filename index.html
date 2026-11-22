@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://www.uiu.ac.bd; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <title>UIU Compass — Plan your degree</title>
   <!-- Tailwind CSS v3.4.17 -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -15,39 +16,12 @@
   <!-- JSZip 3.10.1 for client-side Chrome & Firefox Extension ZIP packaging -->
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
-  <script>
-    window.tailwind = window.tailwind || {};
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', 'Hind Siliguri', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            uiu: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              200: '#fed7aa',
-              300: '#fdba74',
-              400: '#fb923c',
-              500: '#F37021',
-              600: '#ea580c',
-              700: '#c2410c',
-              800: '#9a3412',
-              900: '#7c2d12',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <script src="./src/tailwind-config.js?v=2.5.0"></script>
 
   <link rel="icon" type="image/svg+xml" href="./assets/compass-mark.svg" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="description" content="A multi-department academic planning workspace for UIU students." />
-  <link rel="stylesheet" href="./src/styles.css?v=2.4.0" />
+  <link rel="stylesheet" href="./src/styles.css?v=2.5.0" />
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-uiu-500 selection:text-white transition-colors duration-200 flex flex-col overflow-x-hidden">
@@ -127,13 +101,13 @@
         <!-- Right Quick Controls -->
         <div class="flex items-center gap-1.5 sm:gap-2">
           <!-- Fast Program Selector -->
-          <select id="header-program-select" onchange="handleQuickProgramChange(this.value)" aria-label="Select UIU Program" class="px-2.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-uiu-500 max-w-[155px] sm:max-w-[200px]">
+          <select id="header-program-select" data-ui-change="handleQuickProgramChange" data-ui-change-args="[&quot;$value&quot;]" aria-label="Select UIU Program" class="px-2.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-uiu-500 max-w-[155px] sm:max-w-[200px]">
           </select>
 
-          <button onclick="toggleLanguage()" id="lang-toggle-btn" title="Switch Language (English / বাংলা)" class="px-2.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <button data-ui-click="toggleLanguage" data-ui-click-args="[]" id="lang-toggle-btn" title="Switch Language (English / বাংলা)" class="px-2.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
             বাংলা
           </button>
-          <button id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Theme" class="p-1.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition flex items-center justify-center">
+          <button id="theme-toggle-btn" data-ui-click="toggleTheme" data-ui-click-args="[]" title="Toggle Dark/Light Theme" class="p-1.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition flex items-center justify-center">
             <i id="theme-icon" class="fa-solid fa-sun text-sm"></i>
           </button>
         </div>
@@ -144,7 +118,7 @@
         <label for="mobile-tab-select" class="sr-only">Choose a workspace section</label>
         <div class="relative">
           <i class="fa-solid fa-compass absolute left-3 top-1/2 -translate-y-1/2 text-uiu-500 pointer-events-none"></i>
-          <select id="mobile-tab-select" onchange="switchTab(this.value)" class="w-full appearance-none pl-9 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
+          <select id="mobile-tab-select" data-ui-change="switchTab" data-ui-change-args="[&quot;$value&quot;]" class="w-full appearance-none pl-9 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
             <optgroup label="My progress">
               <option value="dashboard">Overview</option>
               <option value="record">My record</option>
@@ -170,41 +144,41 @@
       </div>
 
       <nav id="main-tab-nav" aria-label="Main Platform Sections" class="desktop-section-nav flex items-center gap-1 pt-1 border-t border-slate-100 dark:border-slate-800/60">
-        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-uiu-500 text-uiu-600 dark:text-uiu-400 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;dashboard&quot;]" id="tab-btn-dashboard" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-uiu-500 text-uiu-600 dark:text-uiu-400 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-chart-pie"></i><span data-i18n="nav_dashboard">Overview</span>
         </button>
-        <button onclick="switchTab('record')" id="tab-btn-record" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" id="tab-btn-record" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-cloud-arrow-up"></i><span data-i18n="nav_record">My Record</span>
         </button>
-        <button onclick="switchTab('curriculum')" id="tab-btn-curriculum" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;curriculum&quot;]" id="tab-btn-curriculum" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-layer-group"></i><span data-i18n="nav_curriculum">Courses</span>
           <span id="nav-eligible-badge" class="px-1.5 py-0.2 text-xs rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono">0</span>
         </button>
-        <button onclick="switchTab('advising')" id="tab-btn-advising" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" id="tab-btn-advising" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-compass-drafting"></i><span data-i18n="nav_advising">Plan Courses</span>
           <span id="nav-advising-badge" class="px-1.5 py-0.2 text-xs rounded-full bg-uiu-500/15 text-uiu-500 font-mono">0 Cr</span>
         </button>
-        <button onclick="switchTab('cgpa')" id="tab-btn-cgpa" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]" id="tab-btn-cgpa" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-calculator"></i><span data-i18n="nav_cgpa">CGPA</span>
         </button>
-        <button onclick="switchTab('retakes')" id="tab-btn-retakes" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;retakes&quot;]" id="tab-btn-retakes" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-rotate-left"></i><span data-i18n="nav_retakes">Retake Calculator</span>
         </button>
-        <button onclick="switchTab('fees')" id="tab-btn-fees" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;fees&quot;]" id="tab-btn-fees" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-coins"></i><span data-i18n="nav_fees">Fees</span>
         </button>
-        <button onclick="switchTab('graduation')" id="tab-btn-graduation" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" id="tab-btn-graduation" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
           <i class="fa-solid fa-user-graduate"></i><span data-i18n="nav_graduation">Graduation</span>
         </button>
         <details id="more-sections" class="more-sections ml-auto">
           <summary id="more-sections-summary" class="nav-tab-btn flex items-center gap-1.5" aria-label="More sections"><i class="fa-solid fa-ellipsis"></i> More <i class="fa-solid fa-chevron-down text-xs"></i></summary>
           <div class="more-sections-menu" aria-label="More tools">
-            <button onclick="switchTab('exams')" id="tab-btn-exams" class="nav-tab-btn"><i class="fa-solid fa-calendar-check"></i><span data-i18n="nav_exams">Exam Routine</span></button>
-            <button onclick="switchTab('tools')" id="tab-btn-tools" class="nav-tab-btn"><i class="fa-solid fa-file-signature"></i><span data-i18n="nav_tools">Student Tools</span></button>
-            <button onclick="switchTab('reports')" id="tab-btn-reports" class="nav-tab-btn"><i class="fa-solid fa-file-contract"></i><span data-i18n="nav_reports">Reports</span></button>
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;exams&quot;]" id="tab-btn-exams" class="nav-tab-btn"><i class="fa-solid fa-calendar-check"></i><span data-i18n="nav_exams">Exam Routine</span></button>
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;tools&quot;]" id="tab-btn-tools" class="nav-tab-btn"><i class="fa-solid fa-file-signature"></i><span data-i18n="nav_tools">Student Tools</span></button>
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;reports&quot;]" id="tab-btn-reports" class="nav-tab-btn"><i class="fa-solid fa-file-contract"></i><span data-i18n="nav_reports">Reports</span></button>
             <div class="more-sections-divider"></div>
-            <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-tab-btn"><i class="fa-solid fa-sliders"></i><span data-i18n="nav_settings">Settings &amp; Backup</span></button>
-            <button onclick="switchTab('manual')" id="tab-btn-manual" class="nav-tab-btn"><i class="fa-solid fa-circle-question"></i><span data-i18n="nav_manual">Help</span></button>
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;settings&quot;]" id="tab-btn-settings" class="nav-tab-btn"><i class="fa-solid fa-sliders"></i><span data-i18n="nav_settings">Settings &amp; Backup</span></button>
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;manual&quot;]" id="tab-btn-manual" class="nav-tab-btn"><i class="fa-solid fa-circle-question"></i><span data-i18n="nav_manual">Help</span></button>
           </div>
         </details>
       </nav>
@@ -219,9 +193,9 @@
         <span>You are exploring a sample student profile demonstrating charts, prerequisites, advising, fees, and exam conflict detection. Demo data is isolated from real student records.</span>
       </div>
       <div class="flex items-center gap-3">
-        <button onclick="switchTab('record')" class="font-semibold text-uiu-600 dark:text-uiu-400 hover:underline">Import My UCAM Data &rarr;</button>
-        <button onclick="removeDemoData()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-500 hover:text-white transition">Remove Demo in 1 Click</button>
-        <button onclick="dismissDemoBanner()" aria-label="Dismiss Demo Banner" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+        <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="font-semibold text-uiu-600 dark:text-uiu-400 hover:underline">Import My UCAM Data &rarr;</button>
+        <button data-ui-click="removeDemoData" data-ui-click-args="[]" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-500 hover:text-white transition">Remove Demo in 1 Click</button>
+        <button data-ui-click="dismissDemoBanner" data-ui-click-args="[]" aria-label="Dismiss Demo Banner" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
   </div>
@@ -233,7 +207,7 @@
         <span>Your existing UIU Compass v1 course history and 141.0-credit profile were safely preserved. Please review or confirm your admission trimester and curriculum version below.</span>
       </div>
       <div class="flex items-center gap-3">
-        <button onclick="confirmMigratedCurriculum()" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold hover:bg-sky-500 transition">Confirm Curriculum</button>
+        <button data-ui-click="confirmMigratedCurriculum" data-ui-click-args="[]" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold hover:bg-sky-500 transition">Confirm Curriculum</button>
       </div>
     </div>
   </div>
@@ -253,22 +227,22 @@
           <p>Import your academic record once, then use Compass to see progress, choose courses, calculate CGPA, and avoid exam conflicts.</p>
         </div>
         <div class="quick-start-grid" aria-label="Quick start actions">
-          <button type="button" onclick="switchTab('record')" class="quick-start-card quick-start-primary">
+          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="quick-start-card quick-start-primary">
             <span class="quick-start-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
             <span><strong>Import record</strong><small>Start with UCAM data</small></span>
             <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
           </button>
-          <button type="button" onclick="switchTab('advising')" class="quick-start-card">
+          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" class="quick-start-card">
             <span class="quick-start-icon"><i class="fa-solid fa-compass-drafting"></i></span>
             <span><strong>Plan courses</strong><small>Build a safe trimester</small></span>
             <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
           </button>
-          <button type="button" onclick="switchTab('cgpa')" class="quick-start-card">
+          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]" class="quick-start-card">
             <span class="quick-start-icon"><i class="fa-solid fa-calculator"></i></span>
             <span><strong>Check CGPA</strong><small>Project your target</small></span>
             <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
           </button>
-          <button type="button" onclick="switchTab('retakes')" class="quick-start-card">
+          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;retakes&quot;]" class="quick-start-card">
             <span class="quick-start-icon"><i class="fa-solid fa-rotate-left"></i></span>
             <span><strong>Retake calculator</strong><small>Compare CGPA improvement</small></span>
             <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
@@ -294,7 +268,7 @@
             <span id="setup-credit-source-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
               Official Curriculum Default
             </span>
-            <button id="reset-credits-btn" onclick="resetDegreeCreditsToDefault()" class="hidden px-2.5 py-1 rounded-xl text-sm font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white transition">
+            <button id="reset-credits-btn" data-ui-click="resetDegreeCreditsToDefault" data-ui-click-args="[]" class="hidden px-2.5 py-1 rounded-xl text-sm font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white transition">
               <i class="fa-solid fa-rotate-left mr-1"></i>Reset Credits to Default
             </button>
           </div>
@@ -303,32 +277,32 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label for="setup-program" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">1. UIU Program / Department</label>
-            <select id="setup-program" onchange="updateProfileSetup('program')" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
+            <select id="setup-program" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;program&quot;]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
             </select>
           </div>
 
           <div>
             <label for="setup-admission-term" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">2. Admission Term &amp; Year</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <select id="setup-admission-term" onchange="updateProfileSetup('admission')" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uiu-500">
+              <select id="setup-admission-term" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;admission&quot;]" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uiu-500">
                 <option value="Spring">Spring</option>
                 <option value="Summer">Summer</option>
                 <option value="Fall">Fall</option>
               </select>
-              <input id="setup-admission-year" type="number" min="2015" max="2030" value="2026" onchange="updateProfileSetup('admission')" aria-label="Admission Year" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500" />
+              <input id="setup-admission-year" type="number" min="2015" max="2030" value="2026" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;admission&quot;]" aria-label="Admission Year" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500" />
             </div>
           </div>
 
           <div class="sm:col-span-2">
             <label for="setup-curriculum" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">3. Curriculum Version (Reversible anytime)</label>
-            <select id="setup-curriculum" onchange="updateProfileSetup('curriculum')" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
+            <select id="setup-curriculum" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;curriculum&quot;]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
             </select>
           </div>
 
           <div>
             <label for="setup-degree-credits" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">4. Total Degree Credits</label>
             <div class="flex items-center gap-1.5">
-              <input id="setup-degree-credits" type="number" step="0.5" min="30" max="240" onchange="updateProfileSetup('credits')" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-extrabold text-uiu-500 focus:outline-none focus:ring-2 focus:ring-uiu-500" />
+              <input id="setup-degree-credits" type="number" step="0.5" min="30" max="240" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;credits&quot;]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-extrabold text-uiu-500 focus:outline-none focus:ring-2 focus:ring-uiu-500" />
               <span class="text-sm font-mono text-slate-400 shrink-0">Cr</span>
             </div>
           </div>
@@ -340,7 +314,7 @@
       </div>
 
       <div id="getting-started-note" class="hidden rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-700 dark:border-sky-900 dark:bg-sky-950/40 dark:text-slate-200">
-        Your record is empty. Choose your program above, then <button type="button" onclick="switchTab('record')" class="font-bold text-uiu-600 dark:text-uiu-400 underline underline-offset-2">import UCAM data or add a course</button> to see your real progress.
+        Your record is empty. Choose your program above, then <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="font-bold text-uiu-600 dark:text-uiu-400 underline underline-offset-2">import UCAM data or add a course</button> to see your real progress.
       </div>
 
       <!-- Top Analytics Grid: Progress Ring (4 cols) + Actual vs Expected Pace (4 cols) + CGPA & Audit (4 cols) -->
@@ -447,19 +421,19 @@
             <div class="grid grid-cols-2 gap-2.5 mt-2.5">
               <div>
                 <label for="pace-elapsed-input" class="block text-xs text-slate-400 font-semibold">Elapsed Terms (Suggested)</label>
-                <input id="pace-elapsed-input" type="number" min="0" max="24" value="6" onchange="updatePaceSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <input id="pace-elapsed-input" type="number" min="0" max="24" value="6" data-ui-change="updatePaceSettings" data-ui-change-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
               </div>
               <div>
                 <label for="pace-breaks-input" class="block text-xs text-slate-400 font-semibold">Study Breaks / Skipped</label>
-                <input id="pace-breaks-input" type="number" min="0" max="12" value="0" onchange="updatePaceSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <input id="pace-breaks-input" type="number" min="0" max="12" value="0" data-ui-change="updatePaceSettings" data-ui-change-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
               </div>
               <div>
                 <label for="pace-avgload-input" class="block text-xs text-slate-400 font-semibold">Avg Credits / Term</label>
-                <input id="pace-avgload-input" type="number" step="0.5" min="3" max="24" value="12" onchange="updatePaceSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <input id="pace-avgload-input" type="number" step="0.5" min="3" max="24" value="12" data-ui-change="updatePaceSettings" data-ui-change-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
               </div>
               <div>
                 <label for="pace-transfer-input" class="block text-xs text-slate-400 font-semibold">Transfer / Manual Cr</label>
-                <input id="pace-transfer-input" type="number" step="0.5" min="0" max="60" value="0" onchange="updatePaceSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <input id="pace-transfer-input" type="number" step="0.5" min="0" max="60" value="0" data-ui-change="updatePaceSettings" data-ui-change-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
               </div>
             </div>
           </details>
@@ -470,7 +444,7 @@
           <div>
             <div class="flex items-center justify-between">
               <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">CGPA &amp; Audit Snapshot</span>
-              <button onclick="switchTab('graduation')" class="text-sm font-semibold text-uiu-500 hover:underline">
+              <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">
                 Full Audit &rarr;
               </button>
             </div>
@@ -549,7 +523,7 @@
               <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Major / Minor / Track Rules</span>
               <h3 class="text-lg font-bold mt-0.5">Specialization Progress</h3>
             </div>
-            <button onclick="switchTab('graduation')" class="text-sm font-semibold text-uiu-500 hover:underline">Details &rarr;</button>
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">Details &rarr;</button>
           </div>
           <div id="specialization-tracks-container" class="space-y-3"></div>
         </div>
@@ -572,13 +546,13 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-sm font-bold uppercase tracking-wider text-emerald-500">Next-Term Advisor</span>
-              <button onclick="filterCurriculumBy('ELIGIBLE')" class="text-sm font-semibold text-uiu-500 hover:underline">All Eligible &rarr;</button>
+              <button data-ui-click="filterCurriculumBy" data-ui-click-args="[&quot;ELIGIBLE&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">All Eligible &rarr;</button>
             </div>
             <h3 class="text-lg font-bold">Eligible Next-Trimester Courses</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Prerequisites satisfied based on your completed record:</p>
             <div id="dash-eligible-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
           </div>
-          <button onclick="switchTab('advising')" class="mt-3 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-uiu-500 hover:bg-uiu-600 text-white transition flex items-center justify-center gap-2">
+          <button data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" class="mt-3 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-uiu-500 hover:bg-uiu-600 text-white transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-compass-drafting"></i> Open Course Advising Planner
           </button>
         </div>
@@ -600,7 +574,7 @@
                 Copy visible text from your signed-in UCAM Course History or Result page and paste it below. Never enter or share your UCAM password.
               </p>
             </div>
-            <button onclick="fillSampleUcamPaste()" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="fillSampleUcamPaste" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">
               <i class="fa-solid fa-flask mr-1"></i> Load Sample UCAM Paste
             </button>
           </div>
@@ -608,7 +582,7 @@
           <textarea
             id="ucam-paste-input"
             rows="6"
-            oninput="parseUcamRawText()"
+            data-ui-input="parseUcamRawText" data-ui-input-args="[]"
             aria-label="Paste UCAM Course History text here"
             placeholder="Paste UCAM Course History rows here...&#10;Example:&#10;231  CSE 1111  Structured Programming Language  3.00  B-&#10;233  CSE 1111  Structured Programming Language  3.00  A&#10;241  CSE 2215  Data Structure and Algorithms I  3.00  A-&#10;242  CSE 3521  Database Management Systems  3.00  Running&#10;242  ECO 4101  Economics  3.00  W"
             class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-uiu-500"
@@ -626,7 +600,7 @@
                   <input type="checkbox" id="ucam-replace-records" checked class="accent-uiu-500 rounded" />
                   <span>Replace previous records (Clean Import)</span>
                 </label>
-                <button onclick="applyParsedUcamCourses()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition flex items-center gap-1.5">
+                <button data-ui-click="applyParsedUcamCourses" data-ui-click-args="[]" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition flex items-center gap-1.5">
                   <i class="fa-solid fa-check-double"></i> Confirm &amp; Import Selected Rows
                 </button>
               </div>
@@ -661,15 +635,15 @@
               Download ready-to-load extension ZIP packages for Chrome/Chromium (Manifest V3) or Firefox (WebExtension). Both read only visible table data on your signed-in UCAM page.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <button onclick="downloadBrowserExtensionZip('chrome')" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold transition flex items-center justify-center gap-2">
+              <button data-ui-click="downloadBrowserExtensionZip" data-ui-click-args="[&quot;chrome&quot;]" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold transition flex items-center justify-center gap-2">
                 <i class="fa-brands fa-chrome text-uiu-500"></i> Chrome Extension (.zip)
               </button>
-              <button onclick="downloadBrowserExtensionZip('firefox')" class="py-2.5 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+              <button data-ui-click="downloadBrowserExtensionZip" data-ui-click-args="[&quot;firefox&quot;]" class="py-2.5 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition flex items-center justify-center gap-2">
                 <i class="fa-brands fa-firefox-browser"></i> Firefox Extension (.zip)
               </button>
             </div>
             <div class="pt-2">
-              <button onclick="copyExtractorScript()" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold flex items-center justify-center gap-2">
+              <button data-ui-click="copyExtractorScript" data-ui-click-args="[]" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold flex items-center justify-center gap-2">
                 <i class="fa-regular fa-copy"></i> Copy 1-Click Browser Console Extractor Script
               </button>
               <pre id="ucam-extractor-code" class="hidden">/* UIU Compass UCAM Safe Extractor */</pre>
@@ -682,7 +656,7 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label for="manual-rec-code" class="block text-sm font-semibold text-slate-500 mb-1">Course Code</label>
-                <input id="manual-rec-code" type="text" list="uiu-course-catalog-datalist" oninput="autoFillManualRecordCourse(this.value)" placeholder="e.g. CSE 2215" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" />
+                <input id="manual-rec-code" type="text" list="uiu-course-catalog-datalist" data-ui-input="autoFillManualRecordCourse" data-ui-input-args="[&quot;$value&quot;]" placeholder="e.g. CSE 2215" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" />
               </div>
               <div>
                 <label for="manual-rec-title" class="block text-sm font-semibold text-slate-500 mb-1">Course Title (Optional)</label>
@@ -707,7 +681,7 @@
                   <option value="D">Grade D (1.00)</option>
                   <option value="F">Failed — F (0.00)</option>
                   <option value="WAIVED">Waived / Transfer / Exempted (Earns Credit, Non-GPA)</option>
-                  <option value="S">Satisfactory — S (Non-credit Pass)</option>
+                  <option value="S">Satisfactory — S (Non-GPA Credit)</option>
                   <option value="W">Withdrawn — W</option>
                   <option value="I">Incomplete — I</option>
                   <option value="RUNNING">Running (In Progress)</option>
@@ -720,7 +694,7 @@
                 <input id="manual-rec-term" type="text" placeholder="e.g. Fall 2025 / 253" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
               </div>
               <div class="flex items-end">
-                <button onclick="addManualCourseAttempt()" class="w-full py-2 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
+                <button data-ui-click="addManualCourseAttempt" data-ui-click-args="[]" class="w-full py-2 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
                   + Save Course Attempt
                 </button>
               </div>
@@ -738,7 +712,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="record-count-badge" class="px-3 py-1 rounded-full text-sm font-mono font-bold bg-slate-100 dark:bg-slate-800">0 Courses</span>
-            <button onclick="clearAllCourseHistory()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition flex items-center gap-1.5 border border-rose-200 dark:border-rose-900/50">
+            <button data-ui-click="clearAllCourseHistory" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition flex items-center gap-1.5 border border-rose-200 dark:border-rose-900/50">
               <i class="fa-solid fa-trash-can"></i> Clear All Records
             </button>
           </div>
@@ -773,33 +747,33 @@
             <input
               id="curriculum-search"
               type="text"
-              oninput="renderCurriculum()"
+              data-ui-input="renderCurriculum" data-ui-input-args="[]"
               placeholder="Search course code or title (e.g. CSE 2215, FIN 2319, EEE 2101)..."
               class="w-full pl-9 pr-9 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-uiu-500"
             />
-            <button onclick="clearCurriculumSearch()" id="clear-search-btn" aria-label="Clear search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <button data-ui-click="clearCurriculumSearch" data-ui-click-args="[]" id="clear-search-btn" aria-label="Clear search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
               <i class="fa-solid fa-circle-xmark"></i>
             </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <select id="curriculum-category-select" onchange="renderCurriculum()" aria-label="Filter by Curriculum Category" class="px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+            <select id="curriculum-category-select" data-ui-change="renderCurriculum" data-ui-change-args="[]" aria-label="Filter by Curriculum Category" class="px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
               <option value="ALL">All Categories</option>
             </select>
 
             <div class="inline-flex rounded-2xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <button id="group-btn-category" onclick="setCurriculumGroupMode('category')" class="px-2.5 py-1 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-uiu-500 shadow-sm">
+              <button id="group-btn-category" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;category&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-uiu-500 shadow-sm">
                 Category
               </button>
-              <button id="group-btn-trimester" onclick="setCurriculumGroupMode('trimester')" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
+              <button id="group-btn-trimester" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;trimester&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
                 Term Sequence
               </button>
-              <button id="group-btn-track" onclick="setCurriculumGroupMode('track')" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
+              <button id="group-btn-track" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;track&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
                 Major / Track
               </button>
             </div>
 
-            <button onclick="openCustomCourseModal()" class="px-3 py-2 rounded-2xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
+            <button data-ui-click="openCustomCourseModal" data-ui-click-args="[]" class="px-3 py-2 rounded-2xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
               + Add / Edit Course
             </button>
           </div>
@@ -807,16 +781,16 @@
 
         <!-- Status Filter Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-          <button onclick="setCurriculumStatusFilter('ALL')" id="filter-pill-ALL" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-uiu-500 text-white whitespace-nowrap">All (<span id="count-pill-ALL">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('COMPLETED')" id="filter-pill-COMPLETED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Completed (<span id="count-pill-COMPLETED">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('RUNNING')" id="filter-pill-RUNNING" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Running (<span id="count-pill-RUNNING">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('PLANNED')" id="filter-pill-PLANNED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Planned (<span id="count-pill-PLANNED">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('ELIGIBLE')" id="filter-pill-ELIGIBLE" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible (<span id="count-pill-ELIGIBLE">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('ELIGIBLE_COREQ')" id="filter-pill-ELIGIBLE_COREQ" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible w/ Coreq (<span id="count-pill-ELIGIBLE_COREQ">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('LOCKED')" id="filter-pill-LOCKED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Locked (<span id="count-pill-LOCKED">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('FAILED')" id="filter-pill-FAILED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Failed (<span id="count-pill-FAILED">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('RETAKE_CANDIDATE')" id="filter-pill-RETAKE_CANDIDATE" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Retake Candidate (<span id="count-pill-RETAKE_CANDIDATE">0</span>)</button>
-          <button onclick="setCurriculumStatusFilter('NOT_OFFERED')" id="filter-pill-NOT_OFFERED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Not Currently Offered (<span id="count-pill-NOT_OFFERED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ALL&quot;]" id="filter-pill-ALL" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-uiu-500 text-white whitespace-nowrap">All (<span id="count-pill-ALL">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;COMPLETED&quot;]" id="filter-pill-COMPLETED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Completed (<span id="count-pill-COMPLETED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;RUNNING&quot;]" id="filter-pill-RUNNING" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Running (<span id="count-pill-RUNNING">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;PLANNED&quot;]" id="filter-pill-PLANNED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Planned (<span id="count-pill-PLANNED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ELIGIBLE&quot;]" id="filter-pill-ELIGIBLE" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible (<span id="count-pill-ELIGIBLE">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ELIGIBLE_COREQ&quot;]" id="filter-pill-ELIGIBLE_COREQ" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible w/ Coreq (<span id="count-pill-ELIGIBLE_COREQ">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;LOCKED&quot;]" id="filter-pill-LOCKED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Locked (<span id="count-pill-LOCKED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;FAILED&quot;]" id="filter-pill-FAILED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Failed (<span id="count-pill-FAILED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;RETAKE_CANDIDATE&quot;]" id="filter-pill-RETAKE_CANDIDATE" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Retake Candidate (<span id="count-pill-RETAKE_CANDIDATE">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;NOT_OFFERED&quot;]" id="filter-pill-NOT_OFFERED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Not Currently Offered (<span id="count-pill-NOT_OFFERED">0</span>)</button>
         </div>
 
         <!-- Prerequisite Graph Diagnostics Strip -->
@@ -842,10 +816,10 @@
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="openOfferingImporterModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white text-sm font-bold transition">
+            <button data-ui-click="openOfferingImporterModal" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white text-sm font-bold transition">
               <i class="fa-solid fa-file-import mr-1"></i> Import / Edit Course Offerings
             </button>
-            <button onclick="saveCurrentAdvisingPlan()" class="px-3 py-1.5 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
+            <button data-ui-click="saveCurrentAdvisingPlan" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
               <i class="fa-solid fa-floppy-disk mr-1"></i> Save Plan
             </button>
           </div>
@@ -893,9 +867,9 @@
               </div>
               <div class="flex items-center gap-2 text-sm">
                 <label for="adv-min-cr" class="text-slate-400">Min Cr:</label>
-                <input id="adv-min-cr" type="number" min="3" max="20" value="9" onchange="renderAdvising()" class="w-14 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+                <input id="adv-min-cr" type="number" min="3" max="20" value="9" data-ui-change="renderAdvising" data-ui-change-args="[]" class="w-14 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
                 <label for="adv-max-cr" class="text-slate-400">Max Cr:</label>
-                <input id="adv-max-cr" type="number" min="6" max="24" value="15" onchange="renderAdvising()" class="w-14 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+                <input id="adv-max-cr" type="number" min="6" max="24" value="15" data-ui-change="renderAdvising" data-ui-change-args="[]" class="w-14 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
               </div>
             </div>
             <div id="advising-suggestions-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
@@ -909,7 +883,7 @@
                 <p class="text-xs text-slate-500">CSE courses auto-fill from the official BSCSE Fall 2026 exam day/slot list. Other programs or unlisted courses can be set manually. These are exam slots, not class meeting times.</p>
                 <a href="https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/09/CSE-Course-Offerings-263_compressed.pdf" target="_blank" rel="noreferrer" class="mt-1 inline-flex text-xs font-semibold text-uiu-500 hover:underline">View official UIU course offering ↗</a>
               </div>
-              <input id="advising-search" type="text" oninput="renderAdvising()" placeholder="Search course code or title..." aria-label="Search curriculum courses" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input id="advising-search" type="text" data-ui-input="renderAdvising" data-ui-input-args="[]" placeholder="Search course code or title..." aria-label="Search curriculum courses" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
             </div>
             <div id="advising-offerings-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
           </div>
@@ -920,7 +894,7 @@
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-bold">Selected Advising Plan</h3>
-              <button onclick="clearAdvisingSelection()" class="text-sm font-semibold text-rose-500 hover:underline">Clear Selection</button>
+              <button data-ui-click="clearAdvisingSelection" data-ui-click-args="[]" class="text-sm font-semibold text-rose-500 hover:underline">Clear Selection</button>
             </div>
             <div id="advising-selected-list" class="space-y-2"></div>
             <div id="advising-diagnostics-box" class="space-y-1.5 pt-2"></div>
@@ -970,10 +944,10 @@
             <p class="text-sm text-slate-400 mt-1">Includes Simulated Courses + Retakes</p>
           </div>
           <div class="flex flex-col gap-2">
-            <button onclick="syncRunningToSimulator(true)" class="w-full py-2 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold text-sm transition">
+            <button data-ui-click="syncRunningToSimulator" data-ui-click-args="[true]" class="w-full py-2 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold text-sm transition">
               Load Running &amp; Advising Courses
             </button>
-            <button onclick="addCustomSimCourseRow()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
+            <button data-ui-click="addCustomSimCourseRow" data-ui-click-args="[]" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
               + Add Course Row
             </button>
           </div>
@@ -989,7 +963,7 @@
                 <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Simple Mode</span>
                 <h3 class="text-lg sm:text-lg font-bold">Trimester / Semester CGPA Calculator</h3>
               </div>
-              <button onclick="addCustomSimCourseRow()" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-uiu-500/10 text-uiu-600 dark:text-uiu-400 hover:bg-uiu-500 hover:text-white transition">
+              <button data-ui-click="addCustomSimCourseRow" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-uiu-500/10 text-uiu-600 dark:text-uiu-400 hover:bg-uiu-500 hover:text-white transition">
                 + Add Course
               </button>
             </div>
@@ -1005,20 +979,20 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
                   <div>
                     <label for="adv-cgpa-override" class="block text-xs font-bold text-slate-400 mb-1">Custom Baseline CGPA</label>
-                    <input id="adv-cgpa-override" type="number" step="0.01" min="0" max="4" placeholder="Use Record CGPA" oninput="renderCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono" />
+                    <input id="adv-cgpa-override" type="number" step="0.01" min="0" max="4" placeholder="Use Record CGPA" data-ui-input="renderCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono" />
                   </div>
                   <div>
                     <label for="adv-credits-override" class="block text-xs font-bold text-slate-400 mb-1">Custom Baseline GPA Cr</label>
-                    <input id="adv-credits-override" type="number" step="0.5" min="0" max="240" placeholder="Use Record Cr" oninput="renderCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono" />
+                    <input id="adv-credits-override" type="number" step="0.5" min="0" max="240" placeholder="Use Record Cr" data-ui-input="renderCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono" />
                   </div>
                   <div class="flex items-end">
-                    <button onclick="clearCalculatorOverrides()" class="w-full py-1.5 px-3 rounded-lg bg-slate-200 dark:bg-slate-700 font-semibold">Reset to Saved Record</button>
+                    <button data-ui-click="clearCalculatorOverrides" data-ui-click-args="[]" class="w-full py-1.5 px-3 rounded-lg bg-slate-200 dark:bg-slate-700 font-semibold">Reset to Saved Record</button>
                   </div>
                 </div>
 
                 <div>
                   <label for="inspect-grade-select" class="block text-sm font-bold text-slate-500 mb-1">Inspect Completed Courses by Letter Grade:</label>
-                  <select id="inspect-grade-select" onchange="renderCoursesByGradeInspector()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                  <select id="inspect-grade-select" data-ui-change="renderCoursesByGradeInspector" data-ui-change-args="[]" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                     <option value="ALL">Show All Graded Courses</option>
                     <option value="A">Grade A (4.00)</option>
                     <option value="A-">Grade A- (3.67)</option>
@@ -1050,20 +1024,20 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label for="goal-target-cgpa" class="block text-sm font-semibold text-slate-500 mb-1">Target CGPA Goal</label>
-                <input id="goal-target-cgpa" type="number" step="0.05" min="2.00" max="4.00" value="3.50" oninput="calculateTargetGoal()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <input id="goal-target-cgpa" type="number" step="0.05" min="2.00" max="4.00" value="3.50" data-ui-input="calculateTargetGoal" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
               </div>
               <div>
                 <label for="goal-future-credits" class="block text-sm font-semibold text-slate-500 mb-1">Future Credits to Take</label>
-                <input id="goal-future-credits" type="number" step="0.5" min="1" max="200" value="30" oninput="calculateTargetGoal()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <input id="goal-future-credits" type="number" step="0.5" min="1" max="200" value="30" data-ui-input="calculateTargetGoal" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
               </div>
             </div>
 
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="setQuickGoal(3.00)" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">3.00</button>
-              <button onclick="setQuickGoal(3.50)" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">3.50 (Scholarship)</button>
-              <button onclick="setQuickGoal(3.80)" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">3.80 (Summa)</button>
-              <button onclick="setGoalRemainingCredits()" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition">Use All Remaining Curriculum Cr</button>
-              <button onclick="saveCgpaScenario()" class="px-2.5 py-1 rounded-lg text-sm font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white transition">+ Save Scenario</button>
+              <button data-ui-click="setQuickGoal" data-ui-click-args="[3]" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">3.00</button>
+              <button data-ui-click="setQuickGoal" data-ui-click-args="[3.5]" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">3.50 (Scholarship)</button>
+              <button data-ui-click="setQuickGoal" data-ui-click-args="[3.8]" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">3.80 (Summa)</button>
+              <button data-ui-click="setGoalRemainingCredits" data-ui-click-args="[]" class="px-2.5 py-1 rounded-lg text-sm font-semibold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition">Use All Remaining Curriculum Cr</button>
+              <button data-ui-click="saveCgpaScenario" data-ui-click-args="[]" class="px-2.5 py-1 rounded-lg text-sm font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white transition">+ Save Scenario</button>
             </div>
 
             <div id="goal-result-box" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm"></div>
@@ -1093,7 +1067,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label for="retake-policy-select" class="text-sm font-bold text-slate-500">Transcript Counting Rule:</label>
-            <select id="retake-policy-select" onchange="updateRetakePolicy(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+            <select id="retake-policy-select" data-ui-change="updateRetakePolicy" data-ui-change-args="[&quot;$value&quot;]" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
               <option value="highest">Highest / Better Grade Replaces (UIU Official Policy)</option>
               <option value="latest">Latest Graded Attempt Replaces</option>
               <option value="all">Average All Attempts (Historical Audit)</option>
@@ -1144,7 +1118,7 @@
                 Disclaimer: This is an estimate based on published UIU rates (<a href="https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/" target="_blank" rel="noopener noreferrer" class="text-uiu-500 underline">Official UIU Tuition Policy</a>), not an official UCAM invoice.
               </p>
             </div>
-            <button onclick="syncAdvisingToFees()" class="px-3 py-1.5 rounded-xl bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white text-sm font-bold transition">
+            <button data-ui-click="syncAdvisingToFees" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white text-sm font-bold transition">
               Use Advising Credits
             </button>
           </div>
@@ -1152,23 +1126,23 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
             <div>
               <label for="fee-reg-credits" class="block text-sm font-bold text-slate-500 mb-1">Regular Waiver-Eligible Cr</label>
-              <input id="fee-reg-credits" type="number" step="0.5" min="0" max="30" value="12" oninput="renderFeeCalculator()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input id="fee-reg-credits" type="number" step="0.5" min="0" max="30" value="12" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
               <label for="fee-nonwaivable-credits" class="block text-sm font-bold text-slate-500 mb-1">Non-Waivable Cr (FYDP/Int)</label>
-              <input id="fee-nonwaivable-credits" type="number" step="0.5" min="0" max="15" value="0" oninput="renderFeeCalculator()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input id="fee-nonwaivable-credits" type="number" step="0.5" min="0" max="15" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
               <label for="fee-retake-credits" class="block text-sm font-bold text-slate-500 mb-1">Retake / Repeat Credits</label>
-              <input id="fee-retake-credits" type="number" step="0.5" min="0" max="15" value="0" oninput="renderFeeCalculator()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input id="fee-retake-credits" type="number" step="0.5" min="0" max="15" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
               <label for="fee-per-credit" class="block text-sm font-bold text-slate-500 mb-1">Tuition / Credit (BDT)</label>
-              <input id="fee-per-credit" type="number" step="25" min="1000" max="20000" value="6500" oninput="handleFeeRateOverride()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input id="fee-per-credit" type="number" step="25" min="1000" max="20000" value="6500" data-ui-input="handleFeeRateOverride" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
               <label for="fee-waiver-pct" class="block text-sm font-bold text-slate-500 mb-1">Tuition Waiver / Scholarship %</label>
-              <select id="fee-waiver-pct" onchange="renderFeeCalculator()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-emerald-500">
+              <select id="fee-waiver-pct" data-ui-change="renderFeeCalculator" data-ui-change-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-emerald-500">
                 <option value="0">0% (No Waiver)</option>
                 <option value="20">20% (Sibling / Alumni Sibling)</option>
                 <option value="25">25% (Merit / HSC / Diploma / Tribal)</option>
@@ -1180,7 +1154,7 @@
             </div>
             <div>
               <label for="fee-first-retake" class="block text-sm font-bold text-slate-500 mb-1">First-Retake 50% Waiver</label>
-              <select id="fee-first-retake" onchange="renderFeeCalculator()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+              <select id="fee-first-retake" data-ui-change="renderFeeCalculator" data-ui-change-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
                 <option value="yes">Yes — 50% First-Retake Concession</option>
                 <option value="no">No — Full Retake Rate (100%)</option>
               </select>
@@ -1195,39 +1169,39 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
               <div>
                 <label for="fee-student-batch" class="block text-xs font-bold text-slate-400">Your admission batch</label>
-                <input id="fee-student-batch" type="number" min="181" max="299" step="1" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" aria-describedby="fee-batch-help" />
+                <input id="fee-student-batch" type="number" min="181" max="299" step="1" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" aria-describedby="fee-batch-help" />
                 <p id="fee-batch-help" class="mt-1 text-[11px] text-slate-500">Batch 252 (Summer 2025) onward: Tk 20,000 registration payment.</p>
               </div>
               <div>
                 <label for="fee-term-charge" class="block text-xs font-bold text-slate-400">Trimester/Semester Fee</label>
-                <input id="fee-term-charge" type="number" value="6500" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                <input id="fee-term-charge" type="number" value="6500" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
               </div>
               <div>
                 <label for="fee-lab-charge" class="block text-xs font-bold text-slate-400">Lab / Studio / Clinical Fee</label>
-                <input id="fee-lab-charge" type="number" value="0" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                <input id="fee-lab-charge" type="number" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
               </div>
               <div>
                 <label for="fee-bus-charge" class="block text-xs font-bold text-slate-400">Shuttle Bus Service Fee</label>
-                <input id="fee-bus-charge" type="number" value="0" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                <input id="fee-bus-charge" type="number" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
               </div>
               <div>
                 <label for="fee-gym-charge" class="block text-xs font-bold text-slate-400">Gym / Facility / Custom</label>
-                <input id="fee-gym-charge" type="number" value="0" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                <input id="fee-gym-charge" type="number" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
               </div>
               <div>
                 <label for="fee-admission-charge" class="block text-xs font-bold text-slate-400">Admission + Caution (New)</label>
-                <input id="fee-admission-charge" type="number" value="0" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                <input id="fee-admission-charge" type="number" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
               </div>
               <div>
                 <label for="fee-prev-balance" class="block text-xs font-bold text-slate-400">Previous Due Balance</label>
-                <input id="fee-prev-balance" type="number" value="0" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                <input id="fee-prev-balance" type="number" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
               </div>
               <div>
                 <label for="fee-paid-amount" class="block text-xs font-bold text-slate-400">Already Paid Amount</label>
-                <input id="fee-paid-amount" type="number" value="0" oninput="renderFeeCalculator()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                <input id="fee-paid-amount" type="number" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
               </div>
               <div class="flex items-end">
-                <button onclick="resetProgramDefaultFees()" class="w-full py-1.5 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold text-sm">Reset Program Rates</button>
+                <button data-ui-click="resetProgramDefaultFees" data-ui-click-args="[]" class="w-full py-1.5 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold text-sm">Reset Program Rates</button>
               </div>
             </div>
           </details>
@@ -1248,7 +1222,7 @@
             <div class="grid grid-cols-2 gap-2.5 text-sm">
               <div>
                 <label for="sch-category-select" class="block text-xs font-bold text-slate-400 mb-1">Scholarship / Waiver Type</label>
-                <select id="sch-category-select" onchange="renderScholarshipTracker()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                <select id="sch-category-select" data-ui-change="renderScholarshipTracker" data-ui-change-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
                   <option value="MERIT_100">Result Merit Top 2% (100%)</option>
                   <option value="MERIT_50">Result Merit Next 4% (50%)</option>
                   <option value="MERIT_25">Result Merit Next 4% (25%)</option>
@@ -1263,11 +1237,11 @@
               </div>
               <div>
                 <label for="sch-qualifying-gpa" class="block text-xs font-bold text-slate-400 mb-1">Qualifying Term GPA</label>
-                <input id="sch-qualifying-gpa" type="number" step="0.01" min="0" max="4" value="3.67" oninput="renderScholarshipTracker()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+                <input id="sch-qualifying-gpa" type="number" step="0.01" min="0" max="4" value="3.67" data-ui-input="renderScholarshipTracker" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
               </div>
             </div>
             <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 pt-1">
-              <input id="sch-has-incomplete" type="checkbox" onchange="renderScholarshipTracker()" class="accent-uiu-500 rounded" />
+              <input id="sch-has-incomplete" type="checkbox" data-ui-change="renderScholarshipTracker" data-ui-change-args="[]" class="accent-uiu-500 rounded" />
               <span>Applied for 'I' (Incomplete) grade or Improvement Exam in qualifying term</span>
             </label>
             <div id="scholarship-status-box" class="space-y-2 pt-2"></div>
@@ -1323,17 +1297,17 @@
             <p id="exam-metadata-line" class="text-sm text-slate-500 dark:text-slate-400"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="exam-type-select" onchange="renderExamRoutine()" aria-label="Select Exam Type" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+            <select id="exam-type-select" data-ui-change="renderExamRoutine" data-ui-change-args="[]" aria-label="Select Exam Type" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
               <option value="Midterm">Midterm</option>
               <option value="Final">Final</option>
             </select>
-            <button onclick="exportExamRoutineIcs()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
+            <button data-ui-click="exportExamRoutineIcs" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
               <i class="fa-regular fa-calendar-plus mr-1"></i> Export .ICS
             </button>
-            <button onclick="exportExamRoutinePng()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition">
+            <button data-ui-click="exportExamRoutinePng" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition">
               <i class="fa-regular fa-image mr-1"></i> Export PNG
             </button>
-            <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold transition">
+            <button data-ui-click="printPage" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold transition">
               <i class="fa-solid fa-print mr-1"></i> Print / PDF
             </button>
           </div>
@@ -1348,7 +1322,7 @@
             <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5">
               <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Check before pre-advising</h3>
               <p class="text-xs text-slate-500">Search a course code and add it. Then choose Day 1–7 and T1–T4 for each course using the current official routine. Same day and slot means a conflict.</p>
-              <input id="exam-search-input" type="text" oninput="renderExamRoutine()" placeholder="Type a course code (e.g. CSE 2213)" aria-label="Search exam by course code" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input id="exam-search-input" type="text" data-ui-input="renderExamRoutine" data-ui-input-args="[]" placeholder="Type a course code (e.g. CSE 2213)" aria-label="Search exam by course code" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
               <div id="exam-available-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
             </div>
 
@@ -1363,7 +1337,7 @@
                 <select id="custom-exam-slot" aria-label="Exam time slot" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono"><option value="T1">T1</option><option value="T2">T2</option><option value="T3">T3</option><option value="T4">T4</option></select>
                 <input id="custom-exam-room" type="text" placeholder="Room 412 / UIU Campus" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
               </div>
-              <button onclick="addCustomExamSlot()" class="w-full py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold">
+              <button data-ui-click="addCustomExamSlot" data-ui-click-args="[]" class="w-full py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold">
                 + Add course to clash check
               </button>
             </div>
@@ -1403,7 +1377,7 @@
               <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">6 Clean A4 Academic Templates</span>
               <h2 class="text-lg font-bold">Cover-Page Generator</h2>
             </div>
-            <button onclick="resetUnsavedCoverFields()" class="px-2.5 py-1 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-500">
+            <button data-ui-click="resetUnsavedCoverFields" data-ui-click-args="[]" class="px-2.5 py-1 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-500">
               Reset Unsaved
             </button>
           </div>
@@ -1414,7 +1388,7 @@
           <div class="grid grid-cols-2 gap-2.5 text-sm">
             <div>
               <label for="cov-template" class="block text-xs font-bold text-slate-400 mb-1">Template Style</label>
-              <select id="cov-template" onchange="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
+              <select id="cov-template" data-ui-change="renderCoverPreview" data-ui-change-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
                 <option value="Assignment">Assignment</option>
                 <option value="Lab Report">Lab Report</option>
                 <option value="Project Report">Project Report</option>
@@ -1425,46 +1399,46 @@
             </div>
             <div>
               <label for="cov-dept" class="block text-xs font-bold text-slate-400 mb-1">Department / Program</label>
-              <input id="cov-dept" type="text" value="Department of Computer Science and Engineering (CSE)" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input id="cov-dept" type="text" value="Department of Computer Science and Engineering (CSE)" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             </div>
             <div class="col-span-2">
               <label for="cov-title" class="block text-xs font-bold text-slate-400 mb-1">Report / Assignment Title</label>
-              <input id="cov-title" type="text" value="Design and Implementation of Relational Database Schema" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+              <input id="cov-title" type="text" value="Design and Implementation of Relational Database Schema" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
             </div>
             <div>
               <label for="cov-code" class="block text-xs font-bold text-slate-400 mb-1">Course Code</label>
-              <input id="cov-code" type="text" list="uiu-course-catalog-datalist" value="CSE 3521" oninput="handleCoverCourseCodeInput(this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input id="cov-code" type="text" list="uiu-course-catalog-datalist" value="CSE 3521" data-ui-input="handleCoverCourseCodeInput" data-ui-input-args="[&quot;$value&quot;]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
               <label for="cov-sec" class="block text-xs font-bold text-slate-400 mb-1">Section &amp; Trimester</label>
-              <input id="cov-sec" type="text" value="Section A • Fall 2026" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input id="cov-sec" type="text" value="Section A • Fall 2026" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             </div>
             <div class="col-span-2">
               <label for="cov-course-title" class="block text-xs font-bold text-slate-400 mb-1">Course Title</label>
-              <input id="cov-course-title" type="text" value="Database Management Systems" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input id="cov-course-title" type="text" value="Database Management Systems" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             </div>
             <div>
               <label for="cov-fac-name" class="block text-xs font-bold text-slate-400 mb-1">Submitted To (Faculty)</label>
-              <input id="cov-fac-name" type="text" value="Dr. Mohammad Rezwanul Islam" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+              <input id="cov-fac-name" type="text" value="Dr. Mohammad Rezwanul Islam" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
             </div>
             <div>
               <label for="cov-fac-desig" class="block text-xs font-bold text-slate-400 mb-1">Faculty Designation</label>
-              <input id="cov-fac-desig" type="text" value="Associate Professor, Dept. of CSE, UIU" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input id="cov-fac-desig" type="text" value="Associate Professor, Dept. of CSE, UIU" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             </div>
             <div>
               <label for="cov-stu-name" class="block text-xs font-bold text-slate-400 mb-1">Student Name</label>
-              <input id="cov-stu-name" type="text" value="Mahmudul Hasan Likhon" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+              <input id="cov-stu-name" type="text" value="Mahmudul Hasan Likhon" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
             </div>
             <div>
               <label for="cov-stu-id" class="block text-xs font-bold text-slate-400 mb-1">Student ID &amp; Batch</label>
-              <input id="cov-stu-id" type="text" value="011231001 • Batch 231" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+              <input id="cov-stu-id" type="text" value="011231001 • Batch 231" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
             </div>
             <div>
               <label for="cov-date" class="block text-xs font-bold text-slate-400 mb-1">Submission Date</label>
-              <input id="cov-date" type="date" value="2026-10-23" oninput="renderCoverPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+              <input id="cov-date" type="date" value="2026-10-23" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
             </div>
             <div class="flex items-end">
-              <button onclick="saveReusableCoverProfile()" class="w-full py-1.5 px-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold hover:bg-emerald-500 hover:text-white transition">
+              <button data-ui-click="saveReusableCoverProfile" data-ui-click-args="[]" class="w-full py-1.5 px-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold hover:bg-emerald-500 hover:text-white transition">
                 Save Student/Faculty Info
               </button>
             </div>
@@ -1477,23 +1451,23 @@
                 <div class="flex items-center gap-2">
                   <label class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-600 dark:text-uiu-400 cursor-pointer hover:bg-uiu-500 hover:text-white transition">
                     <i class="fa-solid fa-upload mr-1"></i>Custom Logo
-                    <input type="file" accept="image/*" onchange="handleCoverLogoUpload(event)" class="hidden" />
+                    <input type="file" accept="image/*" data-ui-change="handleCoverLogoUpload" data-ui-change-args="[&quot;$event&quot;]" class="hidden" />
                   </label>
-                  <button type="button" onclick="resetCoverLogoToOfficial()" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold hover:bg-slate-300 transition">Default</button>
+                  <button type="button" data-ui-click="resetCoverLogoToOfficial" data-ui-click-args="[]" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold hover:bg-slate-300 transition">Default</button>
                 </div>
               </div>
             </div>
             <div class="col-span-2">
               <label for="cov-group-members" class="block text-xs font-bold text-slate-400 mb-1">Group Members (One per line: Name - ID, optional)</label>
-              <textarea id="cov-group-members" rows="2" oninput="renderCoverPreview()" placeholder="e.g.&#10;Tanvir Ahmed - 011231045&#10;Nusrat Jahan - 011231089" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm"></textarea>
+              <textarea id="cov-group-members" rows="2" data-ui-input="renderCoverPreview" data-ui-input-args="[]" placeholder="e.g.&#10;Tanvir Ahmed - 011231045&#10;Nusrat Jahan - 011231089" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm"></textarea>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5 pt-2">
-            <button onclick="window.print()" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold transition flex items-center justify-center gap-2">
+            <button data-ui-click="printPage" data-ui-click-args="[]" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-print"></i> Print / Save A4 PDF
             </button>
-            <button onclick="exportCoverPagePng()" class="py-2.5 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+            <button data-ui-click="exportCoverPagePng" data-ui-click-args="[]" class="py-2.5 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-download"></i> Export High-Res PNG
             </button>
           </div>
@@ -1522,10 +1496,10 @@
           </div>
           <div class="flex items-center gap-3 no-print">
             <label class="flex items-center gap-2 text-sm font-semibold cursor-pointer">
-              <input id="report-privacy-toggle" type="checkbox" checked onchange="renderReports()" class="accent-uiu-500 rounded" />
+              <input id="report-privacy-toggle" type="checkbox" checked data-ui-change="renderReports" data-ui-change-args="[]" class="accent-uiu-500 rounded" />
               <span>Privacy-Safe Mode (Hide Student ID)</span>
             </label>
-            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
+            <button data-ui-click="printPage" data-ui-click-args="[]" class="px-4 py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
               <i class="fa-solid fa-print mr-1"></i> Print / Save as PDF
             </button>
           </div>
@@ -1551,12 +1525,12 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button onclick="exportProfileJson()" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm transition flex items-center justify-center gap-2">
+            <button data-ui-click="exportProfileJson" data-ui-click-args="[]" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-download"></i> Download Full JSON Backup
             </button>
             <label class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer border border-slate-200 dark:border-slate-700">
               <i class="fa-solid fa-upload"></i> Validate &amp; Restore JSON
-              <input type="file" accept=".json" onchange="previewRestoreJson(event)" class="hidden" />
+              <input type="file" accept=".json" data-ui-change="previewRestoreJson" data-ui-change-args="[&quot;$event&quot;]" class="hidden" />
             </label>
           </div>
 
@@ -1564,15 +1538,15 @@
           <div id="json-restore-confirm-box" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2.5 text-sm">
             <div id="json-restore-summary" class="font-bold text-amber-600 dark:text-amber-400"></div>
             <div class="flex items-center gap-2">
-              <button onclick="confirmApplyRestoreJson()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Confirm &amp; Replace Data</button>
-              <button onclick="cancelRestoreJson()" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-semibold">Cancel</button>
+              <button data-ui-click="confirmApplyRestoreJson" data-ui-click-args="[]" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Confirm &amp; Replace Data</button>
+              <button data-ui-click="cancelRestoreJson" data-ui-click-args="[]" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-semibold">Cancel</button>
             </div>
           </div>
 
           <!-- PWA & Offline Status + Destructive Reset -->
           <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span class="text-slate-500"><i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>Saved in this browser • Export a backup before switching devices</span>
-            <button onclick="openResetModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-600 hover:text-white transition">
+            <button data-ui-click="openResetModal" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-600 hover:text-white transition">
               <i class="fa-solid fa-trash-can mr-1"></i> Reset All Platform Data
             </button>
           </div>
@@ -1585,7 +1559,7 @@
             <div>
               <h3 class="text-lg font-bold">Academic calculation checks</h3>
             </div>
-            <button onclick="runBuiltInUnitTests()" class="px-3.5 py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
+            <button data-ui-click="runBuiltInUnitTests" data-ui-click-args="[]" class="px-3.5 py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
               <i class="fa-solid fa-vial-circle-check mr-1"></i> Run All Unit Tests
             </button>
           </div>
@@ -1613,10 +1587,10 @@
             </p>
           </div>
           <div class="flex flex-wrap gap-2.5 shrink-0">
-            <button onclick="switchTab('record')" class="px-4 py-2.5 rounded-2xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold text-sm transition flex items-center gap-2 shadow-md">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="px-4 py-2.5 rounded-2xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold text-sm transition flex items-center gap-2 shadow-md">
               <i class="fa-solid fa-cloud-arrow-up"></i> UCAM ডাটা ইমপোর্ট করুন
             </button>
-            <button onclick="window.print()" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-600 transition flex items-center gap-2">
+            <button data-ui-click="printPage" data-ui-click-args="[]" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-600 transition flex items-center gap-2">
               <i class="fa-solid fa-print"></i> Print Manual
             </button>
           </div>
@@ -1665,7 +1639,7 @@
                 ডিগ্রি সম্পন্ন হওয়ার রিং চার্ট, অর্জিত ক্রেডিট বনাম প্রত্যাশিত ক্রেডিট (Actual vs Expected Pace), বর্তমান CGPA, এবং ক্যাটাগরি ও মেজর ট্র্যাকের অগ্রগতি এক নজরে দেখায়।
               </p>
             </div>
-            <button onclick="switchTab('dashboard')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;dashboard&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Dashboard &rarr;
             </button>
           </div>
@@ -1682,7 +1656,7 @@
                 পাসওয়ার্ড ছাড়াই UCAM-এর রেজাল্ট পেজ থেকে টেক্সট কপি-পেস্ট করলে স্বয়ংক্রিয়ভাবে সব কোর্স, রিটেক অ্যাটেম্পট ও গ্রেড শনাক্ত করে। Chrome/Firefox এক্সটেনশনও ডাউনলোড করা যায়।
               </p>
             </div>
-            <button onclick="switchTab('record')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Academic Record &rarr;
             </button>
           </div>
@@ -1699,7 +1673,7 @@
                 ক্যাটাগরি, ট্রাইমিস্টার বা মেজর ট্র্যাক অনুযায়ী সব কোর্স দেখায়। কোন কোর্স <strong>Eligible</strong>, কোনটি প্রিরিকুইজিটের কারণে <strong>Locked</strong> এবং কোন কোর্স পাস করলে কী আনলক হবে তা জানায়।
               </p>
             </div>
-            <button onclick="switchTab('curriculum')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;curriculum&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Curriculum Matrix &rarr;
             </button>
           </div>
@@ -1716,7 +1690,7 @@
                 আগামী ট্রাইমিস্টারে কোন কোর্সগুলো আগে নেওয়া উচিত তার প্রায়োরিটি সাজেশন দেয়। সেকশন সিলেক্ট করলে ক্লাস টাইম ও পরীক্ষার রুটিনের কনফ্লিক্ট এবং সম্ভাব্য ফি লাইভ দেখায়।
               </p>
             </div>
-            <button onclick="switchTab('advising')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Advising Planner &rarr;
             </button>
           </div>
@@ -1733,7 +1707,7 @@
                 কোর্স কোড (যেমন <code>CSE 2215</code>) লিখলেই স্বয়ংক্রিয়ভাবে কোর্সের নাম ও ক্রেডিট বসে যায়। কাঙ্ক্ষিত টার্গেট CGPA (যেমন 3.50) পেতে ভবিষ্যতে গড়ে কত GPA লাগবে তাও হিসাব করে।
               </p>
             </div>
-            <button onclick="switchTab('cgpa')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open CGPA Calculator &rarr;
             </button>
           </div>
@@ -1750,7 +1724,7 @@
                 কম গ্রেড পাওয়া কোন কোর্সটি রিটেক দিলে CGPA সবচেয়ে বেশি বাড়বে এবং প্রথম রিটেকে ৫০% ওয়েভারসহ কত টাকা খরচ হবে তা এক ক্লিকে তুলনা করে দেখায়।
               </p>
             </div>
-            <button onclick="switchTab('retakes')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;retakes&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Retake Planner &rarr;
             </button>
           </div>
@@ -1767,7 +1741,7 @@
                 ডিপার্টমেন্টভেদে ক্রেডিট ফি, ল্যাব/সেমিস্টার ফি, ওয়েভার ছাড়, রেজিস্ট্রেশন ডাউনপেমেন্ট (Tk 20,000) এবং ৩ কিস্তির (40%/30%/30%) পূর্ণাঙ্গ হিসাব ও স্কলারশিপ শর্ত যাচাই করে।
               </p>
             </div>
-            <button onclick="switchTab('fees')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;fees&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Fee Calculator &rarr;
             </button>
           </div>
@@ -1784,7 +1758,7 @@
                 গ্র্যাজুয়েশনের ৬টি প্রধান শর্ত (মোট ক্রেডিট, ন্যূনতম ২.০০ CGPA, সব ক্যাটাগরি ক্রেডিট, FYDP/Internship ন্যূনতম গ্রেড ও মেজর ট্র্যাক) পূরণ হয়েছে কি না তা অডিট করে।
               </p>
             </div>
-            <button onclick="switchTab('graduation')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Graduation Audit &rarr;
             </button>
           </div>
@@ -1801,7 +1775,7 @@
                 Midterm ও Final পরীক্ষার ব্যক্তিগত রুটিন তৈরি করে। একই দিনে বা একই সময়ে দুটি পরীক্ষা পড়লে সতর্কবার্তা দেয় এবং Google/Apple Calendar-এর জন্য <code>.ICS</code> ও PNG ডাউনলোড দেয়।
               </p>
             </div>
-            <button onclick="switchTab('exams')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;exams&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Exam Routine &rarr;
             </button>
           </div>
@@ -1818,7 +1792,7 @@
                 অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও প্রজেক্টের জন্য আসল UIU লোগোসহ প্রিন্ট-রেডি A4 কভার পেজ তৈরি করে। প্রোফাইল সেভ করে রাখা যায় এবং PDF বা High-Res PNG আকারে নামানো যায়।
               </p>
             </div>
-            <button onclick="switchTab('tools')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;tools&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Cover Generator &rarr;
             </button>
           </div>
@@ -1835,7 +1809,7 @@
                 একাডেমিক অ্যাডভাইজারের সাথে পরামর্শ করার জন্য আপনার সম্পূর্ণ প্রগ্রেস সামারি (Privacy-Safe মোডসহ) এবং ১৩টি প্রোগ্রামের অফিসিয়াল UIU সোর্স রেজিস্টার প্রিন্ট করার সুবিধা দেয়।
               </p>
             </div>
-            <button onclick="switchTab('reports')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;reports&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Reports &rarr;
             </button>
           </div>
@@ -1852,7 +1826,7 @@
                 আপনার সব ডেটা ব্রাউজারের লোকাল স্টোরেজে সুরক্ষিত থাকে। অন্য ডিভাইসে নেওয়ার জন্য <strong>Full JSON Backup</strong> ডাউনলোড বা রিস্টোর করতে পারবেন।
               </p>
             </div>
-            <button onclick="switchTab('settings')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;settings&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
               Open Settings &rarr;
             </button>
           </div>
@@ -1917,8 +1891,8 @@
         </p>
       </div>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800">Cancel</button>
-        <button onclick="confirmClearAllProgress()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white">Yes, Clear Everything</button>
+        <button data-ui-click="closeResetModal" data-ui-click-args="[]" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800">Cancel</button>
+        <button data-ui-click="confirmClearAllProgress" data-ui-click-args="[]" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white">Yes, Clear Everything</button>
       </div>
     </div>
   </div>
@@ -1928,7 +1902,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 text-sm">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Add or Edit Curriculum Course</h3>
-        <button onclick="closeCustomCourseModal()" aria-label="Close modal" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button data-ui-click="closeCustomCourseModal" data-ui-click-args="[]" aria-label="Close modal" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -1961,8 +1935,8 @@
         </div>
       </div>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button onclick="closeCustomCourseModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Cancel</button>
-        <button onclick="saveCustomCurriculumCourse()" class="px-4 py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold">Save Course to Curriculum</button>
+        <button data-ui-click="closeCustomCourseModal" data-ui-click-args="[]" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Cancel</button>
+        <button data-ui-click="saveCustomCurriculumCourse" data-ui-click-args="[]" class="px-4 py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold">Save Course to Curriculum</button>
       </div>
     </div>
   </div>
@@ -1975,15 +1949,15 @@
           <h3 class="text-lg font-bold">Course Offering Importer &amp; Review</h3>
           <p class="text-sm text-slate-500">Paste department offered course rows (Code | Title | Sec | Days | Start-End | Room) to review before saving.</p>
         </div>
-        <button onclick="closeOfferingImporterModal()" aria-label="Close modal" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button data-ui-click="closeOfferingImporterModal" data-ui-click-args="[]" aria-label="Close modal" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <textarea id="offering-paste-input" rows="4" oninput="parseOfferingInput()" placeholder="Example:&#10;CSE 4813 | Deep Learning | A | Sun,Tue | 09:00-10:20 | Room 504&#10;CSE 4435 | Software Architecture | B | Mon,Wed | 10:30-11:50 | Room 412" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono"></textarea>
+      <textarea id="offering-paste-input" rows="4" data-ui-input="parseOfferingInput" data-ui-input-args="[]" placeholder="Example:&#10;CSE 4813 | Deep Learning | A | Sun,Tue | 09:00-10:20 | Room 504&#10;CSE 4435 | Software Architecture | B | Mon,Wed | 10:30-11:50 | Room 412" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono"></textarea>
       <div id="offering-preview-box" class="max-h-48 overflow-y-auto space-y-1.5"></div>
       <div class="flex items-center justify-between pt-2">
-        <button onclick="loadSampleOfferingsForPaste()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Load Sample Schedule</button>
+        <button data-ui-click="loadSampleOfferingsForPaste" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Load Sample Schedule</button>
         <div class="flex items-center gap-2">
-          <button onclick="closeOfferingImporterModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Cancel</button>
-          <button onclick="confirmSaveImportedOfferings()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Confirm &amp; Save Offerings</button>
+          <button data-ui-click="closeOfferingImporterModal" data-ui-click-args="[]" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Cancel</button>
+          <button data-ui-click="confirmSaveImportedOfferings" data-ui-click-args="[]" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Confirm &amp; Save Offerings</button>
         </div>
       </div>
     </div>
@@ -1995,6 +1969,6 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./src/data.js?v=2.3.0" defer></script>
+  <script src="./src/data.js?v=2.5.0" defer></script>
 </body>
 </html>

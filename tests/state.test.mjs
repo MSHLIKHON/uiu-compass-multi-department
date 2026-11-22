@@ -14,3 +14,23 @@ test('hostile and malformed restores fail without mutating defaults', () => {
   assert.deepEqual(defaults.courseHistory, {});
   assert.equal({}.polluted, undefined);
 });
+test('older explicit empty backup and laboratory credits migrate correctly', () => {
+  const initial = { ...defaults, migratedFromV1: false };
+  assert.deepEqual(validateBackup({ schemaVersion: 1, records: {} }, initial, data).courseHistory, {});
+  assert.equal(validateBackup({ schemaVersion: 1, records: { 'CSE 1112': 'A' } }, initial, data).courseHistory['CSE 1112'][0].credits, 1);
+});
+test('nested hostile and malformed data never replaces the existing record', () => {
+  const initial = { ...defaults, offerings: [], savedAdvisingPlans: [], savedCgpaScenarios: [], customCourses: {}, coverProfile: {} };
+  const invalid = [
+    { courseHistory: { 'CSE 1111': [{ grade: 'A', credits: -3 }] } },
+    { offerings: [null] },
+    { savedAdvisingPlans: [{ id: 'x', name: 'x', items: 'not an array' }] },
+    { savedCgpaScenarios: [{ id: 'x', name: 'x', targetCgpa: 99, futureCredits: 3 }] },
+    { customCourses: { 'cse-summer-2026': {} } },
+    { coverProfile: { studentName: {} } },
+    { schemaVersion: 999 },
+    JSON.parse('{"coverProfile":{"constructor":{"prototype":{"polluted":true}}}}')
+  ];
+  for (const fields of invalid) assert.throws(() => validateBackup({schemaVersion: 2, state: { ...initial, ...fields }}, initial, data));
+  assert.deepEqual(initial.courseHistory, {});
+});

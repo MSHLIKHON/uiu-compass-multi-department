@@ -11,7 +11,7 @@ export function resolveRecord(attempts = [], rule = 'highest', points = GRADE_PO
     const point = rule === 'all' ? graded.reduce((sum, a) => sum + points[a.grade], 0) / graded.length : points[chosen.grade];
     return { ...base, status: point > 0 ? 'COMPLETED' : 'FAILED', grade: chosen.grade, point, hasRunningRetake: ['RUNNING', 'REGISTERED', 'INPROGRESS'].includes(last?.grade) };
   }
-  if (valid.some(a => ['WAIVED', 'EXEMPTED', 'TRANSFER', 'S'].includes(a.grade))) return { ...base, status: 'COMPLETED', grade: 'WAIVED', point: null, isWaived: true };
+  if (valid.some(a => ['WAIVED', 'EXEMPTED', 'TRANSFER', 'S'].includes(a.grade))) return { ...base, status: 'COMPLETED', grade: 'WAIVED', point: null, isWaived: true, hasRunningRetake: ['RUNNING', 'REGISTERED', 'INPROGRESS'].includes(last?.grade) };
   const status = ['RUNNING', 'REGISTERED', 'INPROGRESS'].includes(last?.grade) ? 'RUNNING' : last?.grade === 'PLANNED' ? 'PLANNED' : valid.some(a => a.grade === 'I') ? 'INCOMPLETE' : valid.some(a => a.grade === 'W') ? 'WITHDRAWN' : 'NOT_TAKEN';
   return { ...base, status, grade: last?.grade ?? null, point: null };
 }
@@ -49,4 +49,23 @@ export function retakeProjection(courses, history, selections, rule = 'highest',
     future[code] = [...attempts, { grade, credits: course.credits }];
   }
   return { before: calculateTotals(courses, history, rule), after: calculateTotals(courses, future, rule), credits, fee };
+}
+
+export function projectTerm(courses, history, simulated, retakes = {}, rule = 'highest') {
+  const selections = new Map(Object.entries(retakes).map(([code, grade]) => [code, { code, grade }]));
+  for (const row of simulated) selections.set(row.code, row);
+  let creditDelta = 0, pointDelta = 0;
+  for (const [code, row] of selections) {
+    if (!Object.hasOwn(GRADE_POINTS, row.grade)) continue;
+    const credits = courses.find(c => c.code === code)?.credits ?? row.credits;
+    if (!Number.isFinite(credits) || credits <= 0) continue;
+    const attempts = history[code] || [];
+    const before = resolveRecord(attempts, rule);
+    const after = resolveRecord([...attempts, { grade: row.grade, credits }], rule);
+    const beforeCredits = before.point === null ? 0 : credits * (rule === 'all' ? before.gradedCount : 1);
+    const afterCredits = credits * (rule === 'all' ? after.gradedCount : 1);
+    creditDelta += afterCredits - beforeCredits;
+    pointDelta += afterCredits * after.point - beforeCredits * (before.point || 0);
+  }
+  return { creditDelta, pointDelta };
 }

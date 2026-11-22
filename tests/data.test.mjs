@@ -1,8 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { validateDatasets } from '../src/lib/schema.js';
 const data = JSON.parse(readFileSync(new URL('../src/data.json', import.meta.url)));
 const routines = JSON.parse(readFileSync(new URL('../src/exam-routines.json', import.meta.url)));
+test('production schema accepts current data and rejects structural violations', () => {
+  assert.equal(validateDatasets(data, routines), true);
+  for (const mutate of [d => {delete d.programs[0].verifiedOn;}, d => {d.curricula[0].courses.push(d.curricula[0].courses[0]);}, d => {d.curricula[0].courses[0].prereqs = ['MISSING 1234'];}, d => {d.curricula[0].courses[0].prereqs = [d.curricula[0].courses[0].code];}, d => {d.curricula[0].totalDegreeCredits++;}]) {
+    const copy = structuredClone(data); mutate(copy); assert.throws(() => validateDatasets(copy, routines));
+  }
+});
 function source(url) { assert.match(url, /^https:\/\//); new URL(url); }
 function date(value) { assert.match(value, /^\d{4}-\d{2}-\d{2}$/); assert.ok(Number.isFinite(Date.parse(value))); }
 test('every program declares provenance and a verification date', () => {

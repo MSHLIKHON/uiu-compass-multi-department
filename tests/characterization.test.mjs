@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import * as academic from '../src/lib/academic.js';
+import * as markup from '../src/lib/html.js';
+import * as state from '../src/lib/state.js';
 
 const data = JSON.parse(readFileSync(new URL('../src/data.json', import.meta.url)));
 const source = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
 const context = vm.createContext({
-  window: { UIU_COMPASS_DATA: data, UIU_LOGIC: academic },
+  window: { UIU_COMPASS_DATA: data, UIU_LOGIC: { ...academic, ...markup, ...state } },
   localStorage: { getItem: () => null, setItem() {} },
   console
 });

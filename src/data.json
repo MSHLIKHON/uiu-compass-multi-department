@@ -1,5 +1,6 @@
 {
   "verifiedDate": "2026-10-23",
+  "verifiedOn": "2026-10-23",
   "grades": {
     "A": {
       "point": 4.0,
@@ -134,6 +135,7 @@
       "sourceUrl": "https://cse.uiu.ac.bd/ug-program/course-plan/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "defaultCurriculumId": "cse-summer-2026"
     },
@@ -163,6 +165,7 @@
       "sourceUrl": "https://datascience.uiu.ac.bd/ug-program/curriculum-structure/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "defaultCurriculumId": "ds-2023-onwards"
     },
@@ -192,6 +195,7 @@
       "sourceUrl": "https://eee.uiu.ac.bd/wp-content/uploads/sites/6/2024/02/Curriculum_BSc_EEE_231_Onwards.pdf",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "defaultCurriculumId": "eee-231-onwards"
     },
@@ -221,6 +225,7 @@
       "sourceUrl": "https://ce.uiu.ac.bd/wp-content/uploads/sites/7/2026/05/Curriculum-BSCE-2025.pdf",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "defaultCurriculumId": "ce-2025"
     },
@@ -250,6 +255,7 @@
       "sourceUrl": "https://sobe.uiu.ac.bd/bba/course-summary/batch-spring-2023-to-onwards/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "defaultCurriculumId": "bba-spring-2023"
     },
@@ -279,6 +285,7 @@
       "sourceUrl": "https://sobe.uiu.ac.bd/bba/course-summary/batch-spring-2023-to-onwards/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "defaultCurriculumId": "ais-spring-2023"
     },
@@ -308,6 +315,7 @@
       "sourceUrl": "https://sobe.uiu.ac.bd/economics/course-summary/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "defaultCurriculumId": "eco-spring-2023"
     },
@@ -337,6 +345,7 @@
       "sourceUrl": "https://eds.uiu.ac.bd/ug-program/course-plan/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "defaultCurriculumId": "eds-standard"
     },
@@ -366,6 +375,7 @@
       "sourceUrl": "https://pharmacy.uiu.ac.bd/ug-program/degree-requirements/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "defaultCurriculumId": "pharm-semester-160"
     },
@@ -395,6 +405,7 @@
       "sourceUrl": "https://bge.uiu.ac.bd/ug-program/curriculum-structure/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "defaultCurriculumId": "bge-standard-140"
     },
@@ -424,6 +435,7 @@
       "sourceUrl": "https://english.uiu.ac.bd/ug-program/degree-requirements/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "defaultCurriculumId": "eng-standard-123"
     },
@@ -453,6 +465,7 @@
       "sourceUrl": "https://msj.uiu.ac.bd/ug-program/course-plan/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "defaultCurriculumId": "msj-standard-130"
     },
@@ -482,6 +495,7 @@
       "sourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "feeSourceUrl": "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Unverified",
       "defaultCurriculumId": "manual-template"
     }
@@ -504,6 +518,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "knownLimitations": "Elective offerings vary by trimester; students may complete any 5 approved technical electives (15 Cr), or at least 4 courses (12 Cr) within one area to declare a specialization track.",
       "capstoneRule": {
@@ -2008,6 +2023,7 @@
         "https://eee.uiu.ac.bd/course-plan/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "knownLimitations": "In the 137-credit curriculum (Batch 211+), URC 1103 (2.0 Cr) is required, GenEd Optional requires 2 courses (6.0 Cr), Core Systems is 19.0 Cr (CSE 4889 ML is a Data Science elective), and specialization requires at least 3 courses (9.0 Cr) in one track.",
       "capstoneRule": {
@@ -3226,6 +3242,7 @@
         "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "knownLimitations": "Option I (Advanced Data Science & Computing) and Option II (Application Area) each require selecting 4 courses (12.0 Cr each).",
       "capstoneRule": {
@@ -4248,6 +4265,7 @@
         "https://eee.uiu.ac.bd/ug-program/degree-requirement/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "knownLimitations": "Students must take at least 3 courses from a specialized area (Electronics, Power, Communication, or Computer/Embedded) to declare a major concentration, plus at least 1 elective from outside their concentration.",
       "capstoneRule": {
@@ -5370,6 +5388,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "knownLimitations": "Total degree credits (151.5 Cr), tuition (Tk 6,500/Cr), and core category breakdown are verified from UIU CE Curriculum 2025. Full elective catalog is partial — students can add/edit custom CE courses.",
       "capstoneRule": {
@@ -5976,6 +5995,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "knownLimitations": "Major requires 7 courses (21.0 Cr: 5 Compulsory Major + 2 Elective Major) in Marketing, Finance & FinTech, Accounting, HRM, International Business, MIS, SCM, Business Analytics, Technology Management, or Entrepreneurship. Internship (INT 4399) requires 119 completed credits (or 116 for Project).",
       "capstoneRule": {
@@ -6902,6 +6922,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "knownLimitations": "Total degree credits (125.0 Cr) and tuition structure (Tk 6,500/Cr) are verified from UIU SoBE. Specialized AIS major electives can be customized by the student.",
       "capstoneRule": {
@@ -7306,6 +7327,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Verified",
       "knownLimitations": "Official Tuition & Waiver table specifies 122.0 total credits (including 2-credit BDS 1201 + 3-credit Internship/Research Monograph).",
       "capstoneRule": {
@@ -8051,6 +8073,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "knownLimitations": "Official UIU EDS summary specifies 123.0 credits: 6 Compulsory General courses (18 Cr), 3 Compulsory Foundation courses (4 Cr each = 12 Cr), 17 Core Courses (3 of 4 Cr + 14 of 3 Cr = 54 Cr), 11 Elective Courses (33 Cr), and Thesis/Research Monograph/Internship (6 Cr). Individual course list is partial; manual editing enabled.",
       "capstoneRule": {
@@ -8312,6 +8335,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "knownLimitations": "Official UIU B.Pharm requires 160.0 credit hours across 8 Bi-Semesters (140 Cr Pharmacy Core + 20 Cr General Education), plus In-Plant Training and Hospital Training. Semester fee is Tk 9,750/semester and Lab fee is Tk 5,000/semester. Minimum 14 credits/semester required for scholarship continuation.",
       "capstoneRule": {
@@ -8659,6 +8683,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "knownLimitations": "Official UIU BGE requires 140.0 credit hours and a minimum CGPA of 2.00. BGE students pay Tk 2,000/trimester Laboratory Fee in addition to Trimester Fee (Tk 6,500). Course list is partial; manual course editing is supported.",
       "capstoneRule": {
@@ -8962,6 +8987,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "knownLimitations": "Official UIU BA in English requires 123.0 credits and carries an official 15% tuition discount (Tk 5,525/Cr). Core prerequisite chains are verified from english.uiu.ac.bd; students can add additional elective courses.",
       "capstoneRule": {
@@ -9412,6 +9438,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Partial",
       "knownLimitations": "Official UIU BSS in MSJ requires 130.0 credits and carries an official 15% tuition discount (Tk 5,525/Cr). Includes 27 Cr General Courses, 31 Cr Core Journalism, 21 Cr Core Media Studies, plus Electives and Internship/Portfolio.",
       "capstoneRule": {
@@ -9709,6 +9736,7 @@
         "https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/"
       ],
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Unverified",
       "knownLimitations": "User-configured manual curriculum. Add or edit categories, courses, credits, and prerequisites freely. No institutional verification is claimed.",
       "capstoneRule": {
@@ -9898,6 +9926,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -9921,6 +9950,7 @@
       "finalExamTime": "14:00-16:00",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -9945,6 +9975,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -9968,6 +9999,7 @@
       "finalExamTime": "14:00-16:00",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -9992,6 +10024,7 @@
       "finalExamTime": "14:00-16:00",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10015,6 +10048,7 @@
       "finalExamTime": "14:00-16:00",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10039,6 +10073,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10063,6 +10098,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10087,6 +10123,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10111,6 +10148,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10135,6 +10173,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10159,6 +10198,7 @@
       "finalExamTime": "14:00-16:00",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10182,6 +10222,7 @@
       "finalExamTime": "14:00-16:00",
       "sourceUrl": "https://cse.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10206,6 +10247,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://sobe.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10230,6 +10272,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://sobe.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10254,6 +10297,7 @@
       "finalExamTime": "09:30-11:30",
       "sourceUrl": "https://eee.uiu.ac.bd/notices/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     },
     {
@@ -10278,6 +10322,7 @@
       "finalExamTime": "14:00-16:00",
       "sourceUrl": "https://datascience.uiu.ac.bd/",
       "lastVerified": "2026-10-23",
+      "verifiedOn": "2026-10-23",
       "verificationStatus": "Sample / User-Editable"
     }
   ]

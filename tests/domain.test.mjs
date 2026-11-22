@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveRecord, calculateTotals, evaluateEligibility, retakeProjection } from '../src/lib/academic.js';
-import { calculateFees } from '../src/lib/finance.js';
+import { calculateFees, calculateScholarship } from '../src/lib/finance.js';
 const courses = [{ code: 'CSE 1111', credits: 3 }];
 const history = grades => ({ 'CSE 1111': grades.map(grade => ({ grade })) });
 test('all-attempt CGPA counts A then F as 2.00 with six graded credits', () => {
@@ -37,4 +37,11 @@ test('waivers affect regular tuition only; first repeat discount is independent'
   assert.equal(calculateFees({ retakeCredits: 3, perCredit: 100, firstRetake: false }).total, 300);
   for (const waiverPercent of [-1, 101, Infinity, NaN]) assert.throws(() => calculateFees({ waiverPercent }));
   assert.equal(calculateFees({ regularCredits: 3, perCredit: 100, waiverPercent: 100, paid: 400 }).remaining, 0);
+});
+test('scholarship thresholds and incomplete-grade exclusion do not grant false savings', () => {
+  const program = { code: 'BSCSE', minScholarshipCredits: 9, minUnderdevelopedQuotaCredits: 9 };
+  assert.equal(calculateScholarship(program, 'MERIT_50', 3.5, false, 9, 100).estSavings, 450);
+  assert.equal(calculateScholarship(program, 'MERIT_50', 3.49, false, 9, 100).estSavings, 0);
+  assert.equal(calculateScholarship(program, 'MERIT_50', 3.5, true, 9, 100).estSavings, 0);
+  assert.equal(calculateScholarship(program, 'MERIT_50', 3.5, false, 8, 100).estSavings, 0);
 });

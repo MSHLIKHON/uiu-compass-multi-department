@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "state": {
+    "schemaVersion": 2,
+    "profile": { "programId": "CSE", "curriculumId": "cse-summer-2026" },
+    "courseHistory": {
+      "CSE 1111": [
+        { "grade": "B", "credits": 3, "term": "Spring 2025", "title": "Synthetic test course" },
+        { "grade": "C", "credits": 3, "term": "<img src=x onerror=alert(1)>", "title": "Synthetic test course" }
+      ],
+      "CSE 1112": [{ "grade": "A", "credits": 1, "term": "Spring 2025" }]
+    },
+    "savedAdvisingPlans": [{ "id": "plan-quoted-'value", "name": "<img src=x onerror=alert(1)>", "programId": "CSE", "items": ["CSE 1111"], "examSlots": {} }]
+  }
+}

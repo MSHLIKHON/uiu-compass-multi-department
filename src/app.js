@@ -1,3 +1,4 @@
+const { html, joinHtml, trustedHtml, escapeHtml } = window.UIU_LOGIC;
   /* ============================================================================
  * UIU COMPASS v2.0 — COMPLETE MULTI-DEPARTMENT ACADEMIC PLATFORM ENGINE
  * ============================================================================ */
@@ -110,6 +111,7 @@ let selectedRetakes = {};
 let parsedUcamRows = [];
 let parsedOfferingRows = [];
 let pendingRestorePayload = null;
+let restoreRequestId = 0;
 
 function createDefaultState() {
   return {
@@ -165,13 +167,16 @@ function safeGetStorage(key) {
 function safeSetStorage(key, value) {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch (e) {
-    // Ignore storage quota errors in sandboxed iframes
+    return false;
   }
 }
 
 function saveAppState() {
-  safeSetStorage(STORAGE_KEY_V2, JSON.stringify(appState));
+  const saved = safeSetStorage(STORAGE_KEY_V2, JSON.stringify(appState));
+  if (!saved) showToast('Changes are not saved in this browser. Download a backup before closing.', 'error');
+  return saved;
 }
 
 function recommendCurriculumForAdmission(programId, admissionTerm, admissionYear) {
@@ -187,33 +192,9 @@ function recommendCurriculumForAdmission(programId, admissionTerm, admissionYear
 }
 
 function migrateLegacyV1Data(rawV1Json) {
-  const migrated = createDefaultState();
-  migrated.isDemo = false;
-  migrated.migratedFromV1 = true;
-  migrated.profile.programId = 'CSE';
-  migrated.profile.curriculumId = 'cse-summer-2026';
-  migrated.profile.degreeCredits = 141.0;
-  migrated.profile.degreeCreditsSource = 'migrated-legacy';
-  migrated.profile.manualDegreeCreditsOverride = 141.0;
-
-  try {
-    const v1Obj = typeof rawV1Json === 'string' ? JSON.parse(rawV1Json) : rawV1Json;
-    const records = v1Obj.records || v1Obj;
-    const history = {};
-    Object.keys(records || {}).forEach(rawCode => {
-      const code = normalizeCourseCode(rawCode);
-      const val = records[rawCode];
-      if (val) {
-        history[code] = [{ grade: String(val).toUpperCase(), term: 'Migrated v1', credits: 3.0 }];
-      }
-    });
-    migrated.courseHistory = history;
-  } catch (e) {
-    // Fallback empty history
-  }
-  return migrated;
+  const input = typeof rawV1Json === 'string' ? JSON.parse(rawV1Json) : rawV1Json;
+  return window.UIU_LOGIC.validateBackup(input, createDefaultState(), DATA_BUNDLE);
 }
-
 // ============================================================================
 // DOMAIN SELECTORS & CURRICULUM HELPERS
 // ============================================================================
@@ -280,7 +261,14 @@ function computeAcademicMetrics() {
 // ============================================================================
 // INITIALIZATION & TOP-LEVEL UI CONTROLLERS
 // ============================================================================
+function printPage() { window.print(); }
+function changeRetakeTarget(code, grade) {
+  selectedRetakes[code] = grade;
+  refreshAllViews();
+}
+
 function initApp() {
+  window.UIU_LOGIC.installEvents({ addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, dismissDemoBanner, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, fillSampleUcamPaste, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, toggleUcamPreviewRow, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
   const diagnostics = document.getElementById('unit-test-results-box')?.closest('details');
   if (diagnostics) diagnostics.hidden = new URLSearchParams(window.location.search).get('debug') !== '1';
   const savedTheme = safeGetStorage(THEME_KEY) || 'light';
@@ -293,36 +281,24 @@ function initApp() {
   if (savedV2) {
     try {
       const parsed = JSON.parse(savedV2);
-      appState = { ...createDefaultState(), ...parsed, profile: { ...createDefaultState().profile, ...(parsed.profile || {}) } };
-      // Remove the old prefilled demo routine so students start with their own pre-advising checks.
-      if (Array.isArray(appState.examSelection) && appState.examSelection.length === 3 &&
-          ['OFF-CSE-3', 'OFF-CSE-8', 'OFF-CSE-5'].every(id => appState.examSelection.includes(id)) &&
-          !(appState.customExams || []).length) appState.examSelection = [];
-      if (Array.isArray(appState.advisingSelection) && appState.advisingSelection.length === 4 &&
-          ['OFF-CSE-3', 'OFF-CSE-4', 'OFF-CSE-8', 'OFF-CSE-9'].every(id => appState.advisingSelection.includes(id))) {
-        appState.advisingSelection = [];
-        appState.advisingExamSlots = {};
-      }
-      if (Array.isArray(appState.savedAdvisingPlans)) {
-        appState.savedAdvisingPlans = appState.savedAdvisingPlans.filter(plan => plan.id !== 'plan-default-1');
-      }
-      const oldOfferingCode = id => appState.offerings.find(o => o.id === id)?.code || id;
-      appState.advisingSelection = [...new Set((appState.advisingSelection || []).map(oldOfferingCode))];
-      appState.savedAdvisingPlans = (appState.savedAdvisingPlans || []).map(plan => ({
-        ...plan,
-        items: [...new Set((plan.items || []).map(oldOfferingCode))]
-      }));
-      // Normalize retakePolicy to UIU official standard if legacy 'all' was stored
-      if (appState.profile && !appState.profile.retakePolicy) {
-        appState.profile.retakePolicy = 'highest';
-      }
+      appState = window.UIU_LOGIC.validateBackup({ schemaVersion: 2, state: parsed }, createDefaultState(), DATA_BUNDLE);
+      // Migrate offering identities without deleting user plans or selections.
+      const codeFor = id => appState.offerings.find(o => o.id === id)?.code || id;
+      appState.advisingSelection = [...new Set(appState.advisingSelection.map(codeFor))];
+      appState.savedAdvisingPlans = appState.savedAdvisingPlans.map(plan => ({ ...plan, items: [...new Set(plan.items.map(codeFor))] }));
     } catch (e) {
+      safeSetStorage('uiu_compass_invalid_saved_state', savedV2);
       appState = createDefaultState();
+      window.setTimeout(() => showToast('Saved records could not be loaded. Original data is preserved in browser storage; restore a valid backup before editing.', 'error'), 0);
     }
   } else if (savedV1) {
-    appState = migrateLegacyV1Data(savedV1);
-    saveAppState();
-    document.getElementById('migration-banner').classList.remove('hidden');
+    try {
+      appState = migrateLegacyV1Data(savedV1);
+      saveAppState();
+    } catch {
+      appState = createDefaultState();
+      window.setTimeout(() => showToast('Legacy records need a valid backup. The original browser data has been preserved.', 'error'), 0);
+    }
   } else {
     // Start with an empty personal workspace. Sample data should never appear
     // as if it were the student's own academic record.
@@ -341,7 +317,7 @@ function populateProgramAndCurriculumSelectors() {
   const headerProgSelect = document.getElementById('header-program-select');
   const setupProgSelect = document.getElementById('setup-program');
 
-  const optionsHtml = PROGRAMS.map(p => `<option value="${p.id}">${p.code} — ${p.name} (${p.defaultCredits} Cr)</option>`).join('');
+  const optionsHtml = joinHtml(PROGRAMS.map(p => html`<option value="${p.id}">${p.code} — ${p.name} (${p.defaultCredits} Cr)</option>`),'');
   headerProgSelect.innerHTML = optionsHtml;
   setupProgSelect.innerHTML = optionsHtml;
 
@@ -355,7 +331,7 @@ function populateCurriculumDropdownForProgram(programId) {
   const setupCurrSelect = document.getElementById('setup-curriculum');
   const matching = CURRICULA.filter(c => c.programId === programId);
   const list = matching.length > 0 ? matching : CURRICULA;
-  setupCurrSelect.innerHTML = list.map(c => `<option value="${c.curriculumId}">${c.name} [${c.verificationStatus}]</option>`).join('');
+  setupCurrSelect.innerHTML = joinHtml(list.map(c => html`<option value="${c.curriculumId}">${c.name} [${c.verificationStatus}]</option>`),'');
   if (list.some(c => c.curriculumId === appState.profile.curriculumId)) {
     setupCurrSelect.value = appState.profile.curriculumId;
   } else {
@@ -366,13 +342,13 @@ function populateCurriculumDropdownForProgram(programId) {
   // Also populate Curriculum Category dropdown
   const curr = getActiveCurriculum();
   const catSelect = document.getElementById('curriculum-category-select');
-  catSelect.innerHTML = `<option value="ALL">All ${curr.categories.length} Categories (${curr.totalDegreeCredits} Cr)</option>` +
-    curr.categories.map(cat => `<option value="${cat.id}">${cat.name} (${cat.requiredCredits} Cr)</option>`).join('');
+  catSelect.innerHTML = html`<option value="ALL">All ${curr.categories.length} Categories (${curr.totalDegreeCredits} Cr)</option>` +
+    joinHtml(curr.categories.map(cat => html`<option value="${cat.id}">${cat.name} (${cat.requiredCredits} Cr)</option>`),'');
 
   // Populate custom course modal category dropdown
   const ccCat = document.getElementById('cc-category');
   if (ccCat) {
-    ccCat.innerHTML = curr.categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+    ccCat.innerHTML = joinHtml(curr.categories.map(cat => html`<option value="${cat.id}">${cat.name}</option>`),'');
   }
 }
 
@@ -567,7 +543,7 @@ function renderHeaderAndSetupStrip(metrics) {
     `Recommended for ${appState.profile.admissionTerm} ${appState.profile.admissionYear}: ${recCurr.name} • Switching curriculum preserves academic history.`;
 
   const metaStrip = document.getElementById('curriculum-meta-strip');
-  metaStrip.innerHTML = `
+  metaStrip.innerHTML = html`
     <div class="flex flex-wrap items-center gap-3">
       <span><strong>Status:</strong> <span class="${curriculum.verificationStatus === 'Verified' ? 'text-emerald-500 font-bold' : 'text-amber-500 font-bold'}">${curriculum.verificationStatus}</span></span>
       <span>&bull;</span>
@@ -638,7 +614,7 @@ function renderDashboard(metrics) {
 
   const paceBanner = document.getElementById('pace-status-banner');
   paceBanner.className = `mt-3 p-2.5 rounded-xl bg-${paceColor}-500/15 text-${paceColor}-600 dark:text-${paceColor}-400 text-sm font-bold flex items-center justify-between`;
-  paceBanner.innerHTML = `<span>${paceStatus}</span><span class="font-mono text-sm">${metrics.effectiveAttendedTerms} Attended Terms × ${avgLoad} Cr</span>`;
+  paceBanner.innerHTML = html`<span>${paceStatus}</span><span class="font-mono text-sm">${metrics.effectiveAttendedTerms} Attended Terms × ${avgLoad} Cr</span>`;
 
   // CGPA & Audit Snapshot
   document.getElementById('dash-cgpa-big').textContent = cgpa.toFixed(2);
@@ -648,34 +624,34 @@ function renderDashboard(metrics) {
   const standing = getStandingInfo(cgpa, gradedCredits);
   document.getElementById('dash-standing-title').textContent = standing.title;
   document.getElementById('dash-standing-desc').textContent = standing.desc;
-  document.getElementById('dash-standing-icon').innerHTML = `<i class="fa-solid ${standing.icon} text-lg"></i>`;
+  document.getElementById('dash-standing-icon').innerHTML = html`<i class="fa-solid ${standing.icon} text-lg"></i>`;
 
   document.getElementById('audit-overall-badge').textContent = metrics.auditOverallStatus;
   document.getElementById('audit-overall-badge').className = `font-bold text-${metrics.auditBadgeColor}-500`;
   document.getElementById('audit-cgpa').innerHTML = metrics.cgpaMet
-    ? `<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${cgpa.toFixed(2)} Pass</span>`
-    : `<span class="text-amber-500">${cgpa.toFixed(2)} / 2.00</span>`;
+    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${cgpa.toFixed(2)} Pass</span>`
+    : html`<span class="text-amber-500">${cgpa.toFixed(2)} / 2.00</span>`;
   document.getElementById('audit-credits').innerHTML = metrics.creditsMet
-    ? `<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)}</span>`
-    : `<span>${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)} Cr</span>`;
+    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)}</span>`
+    : html`<span>${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)} Cr</span>`;
   document.getElementById('audit-fydp').innerHTML = metrics.capstoneMet
-    ? `<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> Complete</span>`
-    : `<span>${metrics.capstoneCreditsDone.toFixed(1)} / ${(curriculum.capstoneRule.requiredCredits || 6).toFixed(1)} Cr</span>`;
+    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> Complete</span>`
+    : html`<span>${metrics.capstoneCreditsDone.toFixed(1)} / ${(curriculum.capstoneRule.requiredCredits || 6).toFixed(1)} Cr</span>`;
   document.getElementById('audit-categories').innerHTML = metrics.categoriesMet
-    ? `<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length}</span>`
-    : `<span>${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length} Met</span>`;
+    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length}</span>`
+    : html`<span>${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length} Met</span>`;
 
   document.getElementById('dash-completed-cats-count').textContent = `${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length} Categories Fulfilled`;
 
   // Category Cards
   const catGrid = document.getElementById('category-progress-grid');
-  catGrid.innerHTML = curriculum.categories.map(cat => {
+  catGrid.innerHTML = joinHtml(curriculum.categories.map(cat => {
     const st = metrics.categoryStats[cat.id];
     const cPct = Math.min(100, Math.round((st.completedCredits / cat.requiredCredits) * 100));
     const rPct = Math.min(100 - cPct, Math.round((st.runningCredits / cat.requiredCredits) * 100));
     const isDone = st.completedCredits >= cat.requiredCredits;
-    return `
-      <div onclick="jumpToCategory('${cat.id}')" class="cursor-pointer p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 border ${isDone ? 'border-emerald-500/40' : 'border-slate-200/80 dark:border-slate-800'} transition flex flex-col justify-between">
+    return html`
+      <div data-ui-click="jumpToCategory" data-ui-click-args="${JSON.stringify([cat.id])}" class="cursor-pointer p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 border ${isDone ? 'border-emerald-500/40' : 'border-slate-200/80 dark:border-slate-800'} transition flex flex-col justify-between">
         <div>
           <div class="flex items-start justify-between gap-2">
             <div class="w-8 h-8 rounded-xl ${isDone ? 'bg-emerald-500/15 text-emerald-500' : 'bg-uiu-500/15 text-uiu-500'} flex items-center justify-center text-base">
@@ -700,23 +676,23 @@ function renderDashboard(metrics) {
         </div>
       </div>
     `;
-  }).join('');
+  }),'');
 
   // Specialization Tracks
   const tracksContainer = document.getElementById('specialization-tracks-container');
   const trackArr = Object.values(metrics.trackStats);
   if (trackArr.length === 0) {
-    tracksContainer.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400">This curriculum version does not define separate specialization sub-tracks, or tracks are open-elective based.</div>`;
+    tracksContainer.innerHTML = html`<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400">This curriculum version does not define separate specialization sub-tracks, or tracks are open-elective based.</div>`;
   } else {
-    tracksContainer.innerHTML = trackArr.map(ts => {
+    tracksContainer.innerHTML = joinHtml(trackArr.map(ts => {
       const pctT = Math.min(100, Math.round((ts.completedCourses.length / ts.minCourses) * 100));
-      return `
+      return html`
         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border ${ts.qualified ? 'border-emerald-500/50' : 'border-slate-200/70 dark:border-slate-700/60'}">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 ${ts.name}
-                ${ts.qualified ? '<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-500 text-white font-bold">Qualified</span>' : ''}
+                ${ts.qualified ? trustedHtml('<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-500 text-white font-bold">Qualified</span>') : ''}
               </h4>
               <p class="text-xs text-slate-500">${ts.completedCredits.toFixed(1)} / ${ts.minCredits.toFixed(1)} Cr • Min ${ts.minCourses} courses</p>
             </div>
@@ -727,7 +703,7 @@ function renderDashboard(metrics) {
           </div>
         </div>
       `;
-    }).join('');
+    }),'');
   }
 
   // Grade Distribution Bars
@@ -739,10 +715,10 @@ function renderDashboard(metrics) {
     { label: 'C+ / C / C- (1.67–2.33)', keys: ['C+', 'C', 'C-'], bar: 'bg-amber-500' },
     { label: 'D+ / D / F (0.00–1.33)', keys: ['D+', 'D', 'F'], bar: 'bg-rose-500' }
   ];
-  document.getElementById('grade-distribution-bars').innerHTML = groups.map(grp => {
+  document.getElementById('grade-distribution-bars').innerHTML = joinHtml(groups.map(grp => {
     const cnt = grp.keys.reduce((s, k) => s + (metrics.gradeCounts[k] || 0), 0);
     const pG = totalGradedCount > 0 ? Math.round((cnt / totalGradedCount) * 100) : 0;
-    return `
+    return html`
       <div class="space-y-1">
         <div class="flex justify-between text-sm">
           <span class="font-semibold">${grp.label}</span>
@@ -753,21 +729,21 @@ function renderDashboard(metrics) {
         </div>
       </div>
     `;
-  }).join('');
+  }),'');
 
   // Retake Watchlist Alert
   const retakeList = metrics.classifiedCourses.filter(c => c.isRetakeCandidate);
   const retakeAlert = document.getElementById('dash-retake-alert');
   if (retakeList.length > 0) {
-    retakeAlert.innerHTML = `
+    retakeAlert.innerHTML = html`
       <div class="text-sm">
         <span class="font-bold text-amber-500">${retakeList.length} Retake Candidate(s)</span>
         <span class="text-slate-500 block text-sm">Courses with B- or lower / F</span>
       </div>
-      <button onclick="switchTab('retakes')" class="px-2.5 py-1 rounded-xl text-sm font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition">Retake Planner &rarr;</button>
+      <button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify(["retakes"])}" class="px-2.5 py-1 rounded-xl text-sm font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition">Retake Planner &rarr;</button>
     `;
   } else {
-    retakeAlert.innerHTML = `<div class="text-sm text-emerald-500 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Zero low-grade retake alerts</div>`;
+    retakeAlert.innerHTML = html`<div class="text-sm text-emerald-500 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Zero low-grade retake alerts</div>`;
   }
 
   // Eligible Next-Term Courses
@@ -778,23 +754,23 @@ function renderDashboard(metrics) {
 
   const eligEl = document.getElementById('dash-eligible-list');
   if (eligPicks.length === 0) {
-    eligEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400 text-center">All curriculum courses are completed or in progress!</div>`;
+    eligEl.innerHTML = html`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400 text-center">All curriculum courses are completed or in progress!</div>`;
   } else {
-    eligEl.innerHTML = eligPicks.map(c => `
+    eligEl.innerHTML = joinHtml(eligPicks.map(c => html`
       <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2 text-sm">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-mono font-bold">${c.code}</span>
             <span class="text-xs px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-700 font-mono">${c.credits} Cr</span>
-            ${c.isOfferedNow ? '<span class="text-xs text-emerald-500 font-bold">• Offered</span>' : ''}
+            ${c.isOfferedNow ? trustedHtml('<span class="text-xs text-emerald-500 font-bold">• Offered</span>') : ''}
           </div>
           <div class="text-sm text-slate-500 truncate">${c.title}</div>
         </div>
-        <button onclick="setCourseStatus('${c.code}', 'PLANNED')" class="px-2 py-1 rounded-lg text-xs font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition shrink-0">
+        <button data-ui-click="setCourseStatus" data-ui-click-args="${JSON.stringify([c.code,"PLANNED"])}" class="px-2 py-1 rounded-lg text-xs font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition shrink-0">
           + Plan
         </button>
       </div>
-    `).join('');
+    `),'');
   }
 }
 
@@ -815,133 +791,6 @@ Term   Course Code   Course Title                                Credits   Grade
   parseUcamRawText();
 }
 
-const UCAM_CODE_BLACKLIST = new Set([
-  'FALL', 'SPRING', 'SUMMER', 'TERM', 'TRIMESTER', 'SEMESTER', 'YEAR', 'BATCH',
-  'DATE', 'SLIP', 'ROOM', 'PAGE', 'CODE', 'TOTAL', 'NAME', 'STUDENT', 'CREDIT',
-  'CREDITS', 'GRADE', 'POINT', 'POINTS', 'CGPA', 'TGPA', 'GPA', 'STATUS',
-  'REMARKS', 'SECTION', 'SEC', 'DEPT', 'CAMPUS', 'DEGREE', 'MAJOR', 'MINOR',
-  'PROGRAM', 'PROG', 'COURSE', 'COURSES', 'LEVEL', 'CURRICULUM'
-]);
-
-const UCAM_STATUS_MAP = {
-  'WAIVED': 'WAIVED',
-  'EXEMPTED': 'WAIVED',
-  'TRANSFER': 'WAIVED',
-  'EXEMPTION': 'WAIVED',
-  'EX': 'WAIVED',
-  'TR': 'WAIVED',
-  'WVD': 'WAIVED',
-  'W': 'W',
-  'WITHDRAW': 'W',
-  'WITHDRAWN': 'W',
-  'WD': 'W',
-  'I': 'I',
-  'INCOMPLETE': 'I',
-  'INC': 'I',
-  'S': 'S',
-  'SATISFACTORY': 'S',
-  'P': 'S',
-  'PASS': 'S',
-  'U': 'U',
-  'UNSATISFACTORY': 'U',
-  'RUNNING': 'RUNNING',
-  'RUNNING COURSE': 'RUNNING',
-  'RUNNINGCOURSE': 'RUNNING',
-  'REGISTERED': 'RUNNING',
-  'ENROLLED': 'RUNNING',
-  'INPROGRESS': 'RUNNING',
-  'IN PROGRESS': 'RUNNING',
-  'ONGOING': 'RUNNING',
-  'TAKEN': 'RUNNING',
-  'DP': 'DROPPED',
-  'DROPPED': 'DROPPED',
-  'DROP': 'DROPPED',
-  'PLANNED': 'PLANNED'
-};
-
-function normalizeUcamGradeOrStatusToken(token) {
-  if (!token) return null;
-  const raw = String(token).trim();
-  const up = raw.toUpperCase();
-  const clean = up.replace(/[^A-Z+-]/g, '');
-
-  // 1. Direct letter grade check
-  if (GRADE_KEYS.includes(clean)) return clean;
-
-  // 2. Direct map lookup
-  if (UCAM_STATUS_MAP[up]) return UCAM_STATUS_MAP[up];
-  if (UCAM_STATUS_MAP[clean]) return UCAM_STATUS_MAP[clean];
-
-  // 3. Status string pattern matching
-  if (up === 'DP' || up.includes('DROP')) return 'DROPPED';
-  if (up.includes('RUNNING') || up.includes('REGISTER') || up.includes('ENROLL') || up.includes('ONGOING')) return 'RUNNING';
-  if (up.includes('WITHDRAW')) return 'W';
-  if (up.includes('INCOMPLETE')) return 'I';
-  if (up.includes('WAIVE') || up.includes('EXEMPT') || up.includes('TRANSFER')) return 'WAIVED';
-  if (up === 'S' || up.includes('SATISFAC')) return 'S';
-  if (up === 'U' || up.includes('UNSATISFAC')) return 'U';
-
-  return null;
-}
-
-function normalizeUcamTermString(termStr) {
-  if (!termStr) return '';
-  const s = termStr.trim();
-  // UIU 3-digit term code e.g. 241 -> Spring 2024 (241)
-  const m3 = s.match(/^([12][0-9])([123])$/);
-  if (m3) {
-    const yr = '20' + m3[1];
-    const tName = m3[2] === '1' ? 'Spring' : (m3[2] === '2' ? 'Summer' : 'Fall');
-    return `${tName} ${yr} (${s})`;
-  }
-  return s;
-}
-
-function detectUcamGradeAdvanced(remainingTokens, point) {
-  if (!remainingTokens || remainingTokens.length === 0) return 'UNKNOWN';
-
-  // Check 2-word combinations first (e.g. "Running Course")
-  for (let i = 0; i < remainingTokens.length - 1; i++) {
-    const combo = `${remainingTokens[i]} ${remainingTokens[i + 1]}`;
-    const normCombo = normalizeUcamGradeOrStatusToken(combo);
-    if (normCombo) return normCombo;
-  }
-
-  // 1. If point is identified, look right before point
-  if (point !== null) {
-    const ptStr = point.toFixed(2);
-    const ptStrShort = String(point);
-    for (let i = remainingTokens.length - 1; i >= 0; i--) {
-      const cleanToken = remainingTokens[i].replace(/[(),]/g, '');
-      if (cleanToken === ptStr || cleanToken === ptStrShort || parseFloat(cleanToken) === point) {
-        if (i > 0) {
-          const cand = normalizeUcamGradeOrStatusToken(remainingTokens[i - 1]);
-          if (cand) return cand;
-        }
-      }
-    }
-  }
-
-  // 2. Look for status or grade tokens right-to-left
-  for (let i = remainingTokens.length - 1; i >= 0; i--) {
-    const norm = normalizeUcamGradeOrStatusToken(remainingTokens[i]);
-    if (norm) return norm;
-  }
-
-  // 3. Fallback for section vs single letter grade (e.g. Sec A, Grade B)
-  const letterTokens = [];
-  remainingTokens.forEach(t => {
-    const clean = t.toUpperCase().replace(/[^A-Z]/g, '');
-    if (GRADE_KEYS.includes(clean)) letterTokens.push(clean);
-  });
-  if (letterTokens.length >= 2) {
-    return letterTokens[letterTokens.length - 1];
-  } else if (letterTokens.length === 1) {
-    return letterTokens[0];
-  }
-
-  return 'UNKNOWN';
-}
 
 function parseUcamRawText() {
   const raw = document.getElementById('ucam-paste-input').value;
@@ -988,12 +837,12 @@ function updateUcamSummaryStatsOnly() {
   const summaryEl = document.getElementById('ucam-parse-summary');
   if (!summaryEl || parsedUcamRows.length === 0) return;
   const stats = getUcamParsedSummaryStats();
-  summaryEl.innerHTML = `
+  summaryEl.innerHTML = html`
     <div class="flex flex-wrap items-center gap-2 text-sm">
       <span class="font-bold text-slate-700 dark:text-slate-200">Detected ${stats.totalRows} Rows:</span>
       <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono font-bold">${stats.completedCredits.toFixed(1)} Completed Cr</span>
       <span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 font-mono font-bold">${stats.runningCredits.toFixed(1)} Running Cr</span>
-      ${stats.droppedCount > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono font-semibold">${stats.droppedCount} Dropped (Excluded)</span>` : ''}
+      ${stats.droppedCount > 0 ? html`<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono font-semibold">${stats.droppedCount} Dropped (Excluded)</span>` : ''}
     </div>
   `;
 }
@@ -1004,30 +853,30 @@ function renderUcamPreviewTable() {
 
   if (parsedUcamRows.length === 0) {
     summaryEl.textContent = 'Detected 0 Course Rows';
-    tbody.innerHTML = `<tr><td colspan="8" class="py-4 px-3 text-center text-slate-400">No recognizable course rows found. Ensure text includes a course code (e.g. CSE 1111) and grade.</td></tr>`;
+    tbody.innerHTML = html`<tr><td colspan="8" class="py-4 px-3 text-center text-slate-400">No recognizable course rows found. Ensure text includes a course code (e.g. CSE 1111) and grade.</td></tr>`;
     return;
   }
 
   updateUcamSummaryStatsOnly();
 
-  tbody.innerHTML = parsedUcamRows.map((r, i) => `
+  tbody.innerHTML = joinHtml(parsedUcamRows.map((r, i) => html`
     <tr>
-      <td class="py-2 px-2.5"><input type="checkbox" ${r.selected ? 'checked' : ''} onchange="toggleUcamPreviewRow(${i}, this.checked)" class="accent-uiu-500 rounded" /></td>
-      <td class="py-2 px-2.5"><input type="text" value="${r.code}" onchange="editUcamPreviewField(${i}, 'code', this.value)" class="w-24 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
-      <td class="py-2 px-2.5"><input type="text" value="${r.title}" onchange="editUcamPreviewField(${i}, 'title', this.value)" class="w-40 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></td>
-      <td class="py-2 px-2.5"><input type="number" step="0.5" value="${r.credits}" onchange="editUcamPreviewField(${i}, 'credits', this.value)" class="w-14 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
+      <td class="py-2 px-2.5"><input type="checkbox" ${r.selected ? 'checked' : ''} data-ui-change="toggleUcamPreviewRow" data-ui-change-args="${JSON.stringify([i,"$checked"])}" class="accent-uiu-500 rounded" /></td>
+      <td class="py-2 px-2.5"><input type="text" value="${r.code}" data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"code","$value"])}" class="w-24 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
+      <td class="py-2 px-2.5"><input type="text" value="${r.title}" data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"title","$value"])}" class="w-40 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></td>
+      <td class="py-2 px-2.5"><input type="number" step="0.5" value="${r.credits}" data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"credits","$value"])}" class="w-14 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
       <td class="py-2 px-2.5 font-mono text-xs">${r.term}</td>
       <td class="py-2 px-2.5 font-mono">#${r.attemptNo}</td>
       <td class="py-2 px-2.5">
-        <select onchange="editUcamPreviewField(${i}, 'grade', this.value)" class="px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold">
-          ${['UNKNOWN','A','A-','B+','B','B-','C+','C','C-','D+','D','F','WAIVED','S','W','I','RUNNING','DROPPED','PLANNED'].map(g => `<option value="${g}" ${r.grade === g ? 'selected' : ''}>${g === 'UNKNOWN' ? 'Select grade' : (g === 'WAIVED' ? 'WAIVED (Earns Credit)' : (g === 'DROPPED' ? 'DROPPED (Dp - 0 Cr)' : (g === 'RUNNING' ? 'RUNNING (Ongoing - 0 Earned Cr)' : g)))}</option>`).join('')}
+        <select data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"grade","$value"])}" class="px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold">
+          ${joinHtml(['UNKNOWN','A','A-','B+','B','B-','C+','C','C-','D+','D','F','WAIVED','S','W','I','RUNNING','DROPPED','PLANNED'].map(g => html`<option value="${g}" ${r.grade === g ? 'selected' : ''}>${g === 'UNKNOWN' ? 'Select grade' : (g === 'WAIVED' ? 'WAIVED (Earns Credit)' : (g === 'DROPPED' ? 'DROPPED (Dp - 0 Cr)' : (g === 'RUNNING' ? 'RUNNING (Ongoing - 0 Earned Cr)' : g)))}</option>`),'')}
         </select>
       </td>
       <td class="py-2 px-2.5 text-xs ${r.warnings.length ? 'text-amber-500 font-semibold' : 'text-emerald-500'}">
         ${r.warnings.length ? r.warnings.join('; ') : '✓ Verified'}
       </td>
     </tr>
-  `).join('');
+  `),'');
 }
 
 function toggleUcamPreviewRow(idx, checked) {
@@ -1063,11 +912,6 @@ function applyParsedUcamCourses() {
   const replaceEl = document.getElementById('ucam-replace-records');
   const shouldReplace = replaceEl ? replaceEl.checked : true;
 
-  if (shouldReplace || appState.isDemo) {
-    appState.isDemo = false;
-    appState.courseHistory = {};
-  }
-
   // De-duplicate identical attempts and group by course code
   const grouped = {};
   const seenAttemptKey = new Set();
@@ -1087,10 +931,23 @@ function applyParsedUcamCourses() {
     });
   });
 
-  // Apply to appState.courseHistory preserving attempts
-  Object.keys(grouped).forEach(code => {
-    appState.courseHistory[code] = grouped[code];
-  });
+  const replacement = shouldReplace || appState.isDemo;
+  const nextHistory = replacement ? {} : structuredClone(appState.courseHistory);
+  for (const [code, attempts] of Object.entries(grouped)) {
+    const combined = [...(nextHistory[code] || []), ...attempts];
+    const seen = new Set();
+    nextHistory[code] = combined.filter(attempt => {
+      const key = JSON.stringify([attempt.term, attempt.grade, attempt.credits]);
+      if (seen.has(key)) return false; seen.add(key); return true;
+    });
+  }
+  try { window.UIU_LOGIC.validateCourseHistory(nextHistory); }
+  catch (error) { showToast(error.message + '. Current records were not changed.', 'error'); return; }
+  if (replacement && !safeSetStorage('uiu_compass_before_import', JSON.stringify(appState))) {
+    showToast('Import cancelled because a recovery copy could not be saved.', 'error'); return;
+  }
+  appState.isDemo = false;
+  appState.courseHistory = nextHistory;
 
   saveAppState();
   syncSetupInputsFromState();
@@ -1119,12 +976,14 @@ function addManualCourseAttempt() {
   const credits = parseFloat(document.getElementById('manual-rec-credits').value) || 3.0;
   const grade = document.getElementById('manual-rec-status').value;
   const term = document.getElementById('manual-rec-term').value.trim() || 'Manual';
+  const nextHistory = { ...appState.courseHistory, [code]: [...(appState.courseHistory[code] || []), { grade, term, credits, title }] };
+  try { window.UIU_LOGIC.validateCourseHistory(nextHistory); }
+  catch (error) { showToast(error.message, 'error'); return; }
 
   if (appState.isDemo) {
     appState.isDemo = false;
   }
-  if (!appState.courseHistory[code]) appState.courseHistory[code] = [];
-  appState.courseHistory[code].push({ grade, term, credits, title });
+  appState.courseHistory = nextHistory;
 
   saveAppState();
   refreshAllViews();
@@ -1147,21 +1006,21 @@ function renderAcademicRecordTab(metrics) {
 
   const tbody = document.getElementById('academic-record-tbody');
   if (codes.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No course attempts recorded yet. Paste your UCAM history above or select grades in the Curriculum tab.</td></tr>`;
+    tbody.innerHTML = html`<tr><td colspan="6" class="py-6 text-center text-slate-400">No course attempts recorded yet. Paste your UCAM history above or select grades in the Curriculum tab.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = codes.map(code => {
+  tbody.innerHTML = joinHtml(codes.map(code => {
     const rec = resolveCourseRecord(code);
     const catCourse = currMap.get(code) || lookupCourseByCodeSmart(code);
     const lastAttempt = rec.attempts[rec.attempts.length - 1];
     const title = catCourse ? catCourse.title : ((lastAttempt && lastAttempt.title) || 'Custom / Elective Course');
     const credits = catCourse ? catCourse.credits : ((lastAttempt && lastAttempt.credits) || 3.0);
-    const attemptsBadges = rec.attempts.map((a, i) =>
-      `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">#${i + 1} (${a.term || 'Term'}): <strong>${a.grade}</strong></span>`
-    ).join(' ');
+    const attemptsBadges = joinHtml(rec.attempts.map((a, i) =>
+      html`<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">#${i + 1} (${a.term || 'Term'}): <strong>${a.grade}</strong></span>`
+    ),' ');
 
-    return `
+    return html`
       <tr>
         <td class="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white">${code}</td>
         <td class="py-2.5 px-3">${title}</td>
@@ -1169,11 +1028,11 @@ function renderAcademicRecordTab(metrics) {
         <td class="py-2.5 px-3 space-x-1">${attemptsBadges}</td>
         <td class="py-2.5 px-3 font-mono font-bold text-uiu-500">${rec.status} ${rec.grade ? `(${rec.grade})` : ''}</td>
         <td class="py-2.5 px-3 text-right">
-          <button onclick="deleteCourseHistoryEntry('${code}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
+          <button data-ui-click="deleteCourseHistoryEntry" data-ui-click-args="${JSON.stringify([code])}" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
         </td>
       </tr>
     `;
-  }).join('');
+  }),'');
 }
 
 async function downloadBrowserExtensionZip(browserType) {
@@ -1196,13 +1055,13 @@ async function downloadBrowserExtensionZip(browserType) {
     action: { default_popup: 'popup.html' }
   };
 
-  const popupHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>UIU Compass Sync</title></head><body style="font-family:sans-serif;width:280px;padding:12px;background:#0f172a;color:#fff"><h3 style="color:#F37021;margin:0 0 8px">UIU Compass Sync</h3><p style="font-size:12px;color:#94a3b8">Open UCAM Course History and click below.</p><script src="popup.js"><\/script></body></html>`;
+  const popupHtml = html`<!DOCTYPE html><html><head><meta charset="utf-8"><title>UIU Compass Sync</title></head><body style="font-family:sans-serif;width:280px;padding:12px;background:#0f172a;color:#fff"><h3 style="color:#F37021;margin:0 0 8px">UIU Compass Sync</h3><p style="font-size:12px;color:#94a3b8">Open UCAM Course History and click below.</p><script src="popup.js"><\/script></body></html>`;
   const popupJs = `console.log("UIU Compass UCAM Safe Extension Ready");`;
 
   if (typeof JSZip !== 'undefined') {
     const zip = new JSZip();
     zip.file('manifest.json', JSON.stringify(manifest, null, 2));
-    zip.file('popup.html', popupHtml);
+    zip.file('popup.html', String(popupHtml));
     zip.file('popup.js', popupJs);
     const blob = await zip.generateAsync({ type: 'blob' });
     triggerBlobDownload(blob, `uiu-compass-ucam-extension-${browserType}.zip`);
@@ -1301,9 +1160,9 @@ function renderCurriculum(metricsOverride = null) {
   const diag = diagnosePrerequisiteGraph(curriculum.courses);
   const diagEl = document.getElementById('prereq-diagnostics-strip');
   if (diag.valid) {
-    diagEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold"><i class="fa-solid fa-diagram-project mr-1"></i>Prerequisite Graph Diagnostics: 0 circular dependencies, 0 missing definitions (${curriculum.courses.length} courses verified).</span>`;
+    diagEl.innerHTML = html`<span class="text-emerald-600 dark:text-emerald-400 font-semibold"><i class="fa-solid fa-diagram-project mr-1"></i>Prerequisite Graph Diagnostics: 0 circular dependencies, 0 missing definitions (${curriculum.courses.length} courses verified).</span>`;
   } else {
-    diagEl.innerHTML = `<span class="text-amber-500 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Graph Warning: ${diag.circularChains.length} circular, ${diag.missingDefinitions.length} external prerequisite references (${diag.missingDefinitions.slice(0, 3).join(', ')}).</span>`;
+    diagEl.innerHTML = html`<span class="text-amber-500 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Graph Warning: ${diag.circularChains.length} circular, ${diag.missingDefinitions.length} external prerequisite references (${diag.missingDefinitions.slice(0, 3).join(', ')}).</span>`;
   }
 
   // Filter courses
@@ -1323,7 +1182,7 @@ function renderCurriculum(metricsOverride = null) {
 
   const container = document.getElementById('curriculum-matrix-container');
   if (filtered.length === 0) {
-    container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800 text-sm text-slate-400">No courses match the active search/filter.</div>`;
+    container.innerHTML = html`<div class="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800 text-sm text-slate-400">No courses match the active search/filter.</div>`;
     return;
   }
 
@@ -1368,7 +1227,7 @@ function renderCurriculum(metricsOverride = null) {
     });
   }
 
-  container.innerHTML = groups.map(grp => `
+  container.innerHTML = joinHtml(groups.map(grp => html`
     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
         <div>
@@ -1378,10 +1237,10 @@ function renderCurriculum(metricsOverride = null) {
         <span class="px-3 py-1 rounded-full text-sm font-mono font-bold bg-slate-100 dark:bg-slate-800">${grp.badge}</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-        ${grp.courses.map(c => renderCurriculumCourseCard(c, metrics.actualCompletedCredits)).join('')}
+        ${joinHtml(grp.courses.map(c => renderCurriculumCourseCard(c, metrics.actualCompletedCredits)),'')}
       </div>
     </div>
-  `).join('');
+  `),'');
 }
 
 function renderCurriculumCourseCard(c, completedCr) {
@@ -1400,21 +1259,21 @@ function renderCurriculumCourseCard(c, completedCr) {
   const badgeInfo = statusLabels[c.academicStatus] || { text: c.academicStatus, cls: 'bg-slate-200 text-slate-700' };
 
   const prereqPills = (c.prereqs || []).length === 0
-    ? `<span class="text-xs text-slate-400">Prereq: None</span>`
-    : `<div class="flex flex-wrap gap-1 text-xs"><span class="text-slate-400">Prereq:</span>${c.prereqs.map(p => {
+    ? html`<span class="text-xs text-slate-400">Prereq: None</span>`
+    : html`<div class="flex flex-wrap gap-1 text-xs"><span class="text-slate-400">Prereq:</span>${joinHtml(c.prereqs.map(p => {
         const isMissing = c.eligibility.missingPrereqs.some(m => m.includes(p));
-        return `<button onclick="highlightCourseInCurriculum('${p.replace('CREDITS_', '')}')" class="px-1.5 py-0.2 rounded font-mono font-semibold ${isMissing ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}">${p}</button>`;
-      }).join('')}</div>`;
+        return html`<button data-ui-click="highlightCourseInCurriculum" data-ui-click-args="${JSON.stringify([p.replace(/^CREDITS_/, '')])}" class="px-1.5 py-0.2 rounded font-mono font-semibold ${isMissing ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}">${p}</button>`;
+      }),'')}</div>`;
 
   const coreqLine = (c.coreqs || []).length > 0
-    ? `<div class="text-xs text-slate-400">Coreq: <span class="font-mono text-slate-600 dark:text-slate-300">${c.coreqs.join(', ')}</span></div>`
+    ? html`<div class="text-xs text-slate-400">Coreq: <span class="font-mono text-slate-600 dark:text-slate-300">${c.coreqs.join(', ')}</span></div>`
     : '';
 
   const unlockLine = (c.unlocks || []).length > 0
-    ? `<div class="text-xs text-slate-400 truncate">Unlocks: <span class="font-mono text-uiu-500">${c.unlocks.join(', ')}</span></div>`
+    ? html`<div class="text-xs text-slate-400 truncate">Unlocks: <span class="font-mono text-uiu-500">${c.unlocks.join(', ')}</span></div>`
     : '';
 
-  return `
+  return html`
     <div class="p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 flex flex-col justify-between gap-2.5">
       <div>
         <div class="flex items-center justify-between gap-1.5">
@@ -1427,7 +1286,7 @@ function renderCurriculumCourseCard(c, completedCr) {
         </div>
         <h4 class="text-sm font-bold mt-1 leading-snug">${c.title}</h4>
         <div class="flex flex-wrap items-center gap-1.5 mt-1">
-          ${c.track ? `<span class="px-1.5 py-0.2 rounded text-xs bg-uiu-500/15 text-uiu-500 font-semibold">${c.track}</span>` : ''}
+          ${c.track ? html`<span class="px-1.5 py-0.2 rounded text-xs bg-uiu-500/15 text-uiu-500 font-semibold">${c.track}</span>` : ''}
           <span class="text-xs ${c.isOfferedNow ? 'text-emerald-500 font-semibold' : 'text-slate-400'}">${c.isOfferedNow ? '• Offered this term' : '• Not in current offering'}</span>
         </div>
       </div>
@@ -1437,16 +1296,16 @@ function renderCurriculumCourseCard(c, completedCr) {
         ${coreqLine}
         ${unlockLine}
         <div class="flex items-center gap-1.5 pt-1">
-          <select aria-label="Status for ${c.code}" onchange="setCourseStatus('${c.code}', this.value)" class="flex-1 px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+          <select aria-label="Status for ${c.code}" data-ui-change="setCourseStatus" data-ui-change-args="${JSON.stringify([c.code,"$value"])}" class="flex-1 px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
             <option value="" ${!st ? 'selected' : ''}>Not Taken</option>
             <option value="PLANNED" ${st === 'PLANNED' ? 'selected' : ''}>📌 Planned</option>
             <option value="RUNNING" ${st === 'RUNNING' ? 'selected' : ''}>⚡ Running (In Progress)</option>
             <option value="WAIVED" ${st === 'WAIVED' ? 'selected' : ''}>Waived / Transfer / Exempted (Non-GPA Credit)</option>
-            <option value="S" ${st === 'S' ? 'selected' : ''}>Satisfactory — S (Non-credit Pass)</option>
+            <option value="S" ${st === 'S' ? 'selected' : ''}>Satisfactory — S (Non-GPA Credit)</option>
             <option value="W" ${st === 'W' ? 'selected' : ''}>Withdrawn (W)</option>
             <option value="I" ${st === 'I' ? 'selected' : ''}>Incomplete (I)</option>
             <optgroup label="Completed / Attempted Grade">
-              ${GRADE_KEYS.map(g => `<option value="${g}" ${st === g ? 'selected' : ''}>Grade ${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`).join('')}
+              ${joinHtml(GRADE_KEYS.map(g => html`<option value="${g}" ${st === g ? 'selected' : ''}>Grade ${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`),'')}
             </optgroup>
           </select>
         </div>
@@ -1578,7 +1437,7 @@ function renderAdvising(metricsOverride = null) {
   }).sort((a, b) => a.priorityRank - b.priorityRank || b.unlocks.length - a.unlocks.length || a.trimester - b.trimester);
 
   const suggEl = document.getElementById('advising-suggestions-list');
-  suggEl.innerHTML = candidates.slice(0, 8).map(c => `
+  suggEl.innerHTML = joinHtml(candidates.slice(0, 8).map(c => html`
     <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 text-sm">
       <div>
         <div class="flex items-center gap-1.5">
@@ -1588,11 +1447,11 @@ function renderAdvising(metricsOverride = null) {
         </div>
         <div class="text-sm text-slate-500">${c.title}</div>
       </div>
-      <button onclick="toggleAdvisingByCourseCode('${c.code}')" class="px-2.5 py-1 rounded-lg bg-uiu-500 text-white font-bold text-sm shrink-0">
+      <button data-ui-click="toggleAdvisingByCourseCode" data-ui-click-args="${JSON.stringify([c.code])}" class="px-2.5 py-1 rounded-lg bg-uiu-500 text-white font-bold text-sm shrink-0">
         Select
       </button>
     </div>
-  `).join('');
+  `),'');
 
   // Render the selected curriculum, independent of term-specific section schedules.
   const searchQ = (document.getElementById('advising-search').value || '').trim().toLowerCase();
@@ -1602,10 +1461,10 @@ function renderAdvising(metricsOverride = null) {
     !searchQ || c.code.toLowerCase().includes(searchQ) || c.title.toLowerCase().includes(searchQ)
   );
 
-  document.getElementById('advising-offerings-list').innerHTML = filteredCourses.map(c => {
+  document.getElementById('advising-offerings-list').innerHTML = joinHtml(filteredCourses.map(c => {
     const isSel = appState.advisingSelection.includes(c.code);
     const stLabel = c.academicStatus || 'ELIGIBLE';
-    return `
+    return html`
       <div class="p-3 rounded-2xl border ${isSel ? 'border-uiu-500 bg-uiu-500/10' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} flex items-center justify-between gap-2 text-sm">
         <div>
           <div class="flex items-center gap-2">
@@ -1615,12 +1474,12 @@ function renderAdvising(metricsOverride = null) {
           </div>
           <div class="text-sm text-slate-600 dark:text-slate-300 font-medium">${c.title}</div>
         </div>
-        <button onclick="toggleAdvisingOffering('${c.code}')" class="px-3 py-1.5 rounded-xl font-bold text-sm ${isSel ? 'bg-rose-500 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'}">
+        <button data-ui-click="toggleAdvisingOffering" data-ui-click-args="${JSON.stringify([c.code])}" class="px-3 py-1.5 rounded-xl font-bold text-sm ${isSel ? 'bg-rose-500 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'}">
           ${isSel ? 'Remove' : '+ Add'}
         </button>
       </div>
     `;
-  }).join('');
+  }),'');
 
   // Selected Advising Worksheet & Diagnostics
   const selectedCodes = [...new Set(appState.advisingSelection.map(id => {
@@ -1716,49 +1575,49 @@ function renderAdvising(metricsOverride = null) {
 
   const selListEl = document.getElementById('advising-selected-list');
   if (selectedObjs.length === 0) {
-    selListEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400 text-center">No courses selected in advising worksheet.</div>`;
+    selListEl.innerHTML = html`<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400 text-center">No courses selected in advising worksheet.</div>`;
   } else {
-    selListEl.innerHTML = selectedObjs.map(o => `
+    selListEl.innerHTML = joinHtml(selectedObjs.map(o => html`
       <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="min-w-0 flex-1">
           <span class="font-mono font-bold">${o.code}</span> • <span>${o.title}</span>
           <div class="text-xs text-slate-400 font-mono">${o.credits} Cr</div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <select onchange="setAdvisingExamSlot('${o.code}', 'day', this.value)" aria-label="${o.code} exam day" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"><option value="">Day</option>${Array.from({length:7}, (_,i) => `<option value="Day ${i+1}" ${o.examDay === `Day ${i+1}` ? 'selected' : ''}>Day ${i+1}</option>`).join('')}</select>
-          <select onchange="setAdvisingExamSlot('${o.code}', 'slot', this.value)" aria-label="${o.code} exam slot" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"><option value="">T-slot</option>${['T1','T2','T3','T4'].map(slot => `<option value="${slot}" ${o.examSlot === slot ? 'selected' : ''}>${slot}</option>`).join('')}</select>
-          <button onclick="toggleAdvisingOffering('${o.code}')" class="text-rose-500 hover:underline font-bold">Remove</button>
+          <select data-ui-change="setAdvisingExamSlot" data-ui-change-args="${JSON.stringify([o.code,"day","$value"])}" aria-label="${o.code} exam day" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"><option value="">Day</option>${joinHtml(Array.from({length:7}, (_,i) => html`<option value="Day ${i+1}" ${o.examDay === `Day ${i+1}` ? 'selected' : ''}>Day ${i+1}</option>`),'')}</select>
+          <select data-ui-change="setAdvisingExamSlot" data-ui-change-args="${JSON.stringify([o.code,"slot","$value"])}" aria-label="${o.code} exam slot" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"><option value="">T-slot</option>${joinHtml(['T1','T2','T3','T4'].map(slot => html`<option value="${slot}" ${o.examSlot === slot ? 'selected' : ''}>${slot}</option>`),'')}</select>
+          <button data-ui-click="toggleAdvisingOffering" data-ui-click-args="${JSON.stringify([o.code])}" class="text-rose-500 hover:underline font-bold">Remove</button>
         </div>
         <div class="basis-full text-[11px] ${o.hasManualExamSlot ? 'text-sky-500' : o.officialSlot?.day ? 'text-emerald-500' : 'text-slate-400'}">
           ${o.hasManualExamSlot ? 'Your routine override' : o.officialSlot?.day ? `Auto-filled from ${EXAM_ROUTINES['cse-bscse-fall-2026'].label}` : o.officialSlot ? 'Official listing has no exam slot (N/A)' : 'Not in this official routine — choose a slot manually'}
         </div>
       </div>
-    `).join('');
+    `),'');
   }
 
   const allAlerts = [...conflicts.examConflicts, ...conflicts.sameDayWarnings, ...conflicts.duplicateCourses.map(code => `Duplicate course selected: ${code}`), ...prereqWarnings, ...coreqWarnings];
   const diagBox = document.getElementById('advising-diagnostics-box');
   if (allAlerts.length === 0) {
-    diagBox.innerHTML = `<div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>No exam-slot conflicts or missing prerequisites detected.</div>`;
+    diagBox.innerHTML = html`<div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>No exam-slot conflicts or missing prerequisites detected.</div>`;
   } else {
-    diagBox.innerHTML = allAlerts.map(a => `<div class="p-2 rounded-xl ${a.startsWith('TIME CONFLICT') ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'} text-sm font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${a}</div>`).join('');
+    diagBox.innerHTML = joinHtml(allAlerts.map(a => html`<div class="p-2 rounded-xl ${a.startsWith('TIME CONFLICT') ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'} text-sm font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${a}</div>`),'');
   }
 
   // Render Saved Advising Plans
   const savedEl = document.getElementById('saved-advising-plans-list');
-  savedEl.innerHTML = (appState.savedAdvisingPlans || []).map(pl => `
+  savedEl.innerHTML = joinHtml((appState.savedAdvisingPlans || []).map(pl => html`
     <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-sm">
       <div>
         <div class="font-bold">${pl.name}</div>
         <div class="text-xs text-slate-400 font-mono">${pl.items.length} Courses • ${pl.createdAt}</div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button onclick="loadSavedAdvisingPlan('${pl.id}')" class="px-2 py-1 rounded bg-uiu-500 text-white font-bold text-xs">Load</button>
-        <button onclick="duplicateSavedAdvisingPlan('${pl.id}')" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-700 font-semibold text-xs">Copy</button>
-        <button onclick="deleteSavedAdvisingPlan('${pl.id}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
+        <button data-ui-click="loadSavedAdvisingPlan" data-ui-click-args="${JSON.stringify([pl.id])}" class="px-2 py-1 rounded bg-uiu-500 text-white font-bold text-xs">Load</button>
+        <button data-ui-click="duplicateSavedAdvisingPlan" data-ui-click-args="${JSON.stringify([pl.id])}" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-700 font-semibold text-xs">Copy</button>
+        <button data-ui-click="deleteSavedAdvisingPlan" data-ui-click-args="${JSON.stringify([pl.id])}" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
       </div>
     </div>
-  `).join('');
+  `),'');
 }
 
 function toggleAdvisingOffering(id) {
@@ -1892,7 +1751,7 @@ function parseOfferingInput() {
       });
     }
   });
-  box.innerHTML = parsedOfferingRows.map(o => `<div class="p-2 rounded bg-slate-100 dark:bg-slate-800 font-mono text-sm">${o.code} (${o.section}) — ${o.title} • ${o.days.join('/')} ${o.startTime}-${o.endTime}</div>`).join('');
+  box.innerHTML = joinHtml(parsedOfferingRows.map(o => html`<div class="p-2 rounded bg-slate-100 dark:bg-slate-800 font-mono text-sm">${o.code} (${o.section}) — ${o.title} • ${o.days.join('/')} ${o.startTime}-${o.endTime}</div>`),'');
 }
 
 function confirmSaveImportedOfferings() {
@@ -1948,18 +1807,18 @@ function populateCourseCatalogDatalist() {
   activeCurr.courses.forEach(c => {
     if (!seen.has(c.code)) {
       seen.add(c.code);
-      options.push(`<option value="${c.code}">${c.title} (${c.credits.toFixed(1)} Cr)</option>`);
+      options.push(html`<option value="${c.code}">${c.title} (${c.credits.toFixed(1)} Cr)</option>`);
     }
   });
   CURRICULA.forEach(curr => {
     curr.courses.forEach(c => {
       if (!seen.has(c.code)) {
         seen.add(c.code);
-        options.push(`<option value="${c.code}">${c.title} (${c.credits.toFixed(1)} Cr)</option>`);
+        options.push(html`<option value="${c.code}">${c.title} (${c.credits.toFixed(1)} Cr)</option>`);
       }
     });
   });
-  dl.innerHTML = options.join('');
+  dl.innerHTML = joinHtml(options,'');
 }
 
 function autoFillManualRecordCourse(rawVal) {
@@ -2110,47 +1969,9 @@ function updateCalculatorSummaryTotals(metricsOverride = null) {
   const rawTgpa = nextCr > 0 ? (nextPts / nextCr) : 0;
   const tgpa = Math.round((rawTgpa + Number.EPSILON) * 100) / 100;
 
-  // Cumulative Projected Totals
-  let simTotalCr = baseCredits;
-  let simTotalPts = basePoints;
-  const handledRetakes = new Set();
-
-  simNextCourses.forEach(item => {
-    const normCode = normalizeCourseCode(item.code);
-    const pt = (UIU_GRADES[item.grade] && UIU_GRADES[item.grade].point !== null) ? UIU_GRADES[item.grade].point : 0;
-
-    // Check if this simulated course was already graded in the student's base record
-    const existing = metrics.classifiedCourses.find(c => c.code === normCode && (c.record.status === 'COMPLETED' || c.record.status === 'FAILED'));
-
-    if (existing && existing.record.point !== null) {
-      // It is a RETAKE! Credit hours are ALREADY in baseCredits. Do NOT add to simTotalCr!
-      handledRetakes.add(normCode);
-      const oldPt = existing.record.point;
-      // UIU retake policy: if new grade is higher, add delta points
-      if (pt > oldPt) {
-        simTotalPts += item.credits * (pt - oldPt);
-      }
-    } else {
-      // It is a NEW course (not in base graded credits)
-      simTotalCr += item.credits;
-      simTotalPts += item.credits * pt;
-    }
-  });
-
-  // Include retakes from the Retake Planner (selectedRetakes), excluding any already handled in simulator
-  Object.keys(selectedRetakes).forEach(code => {
-    const normCode = normalizeCourseCode(code);
-    if (handledRetakes.has(normCode)) return;
-
-    const c = metrics.classifiedCourses.find(x => x.code === normCode);
-    const oldPt = c && c.record.point !== null ? c.record.point : 0;
-    const newG = selectedRetakes[code];
-    const newPt = (UIU_GRADES[newG] && UIU_GRADES[newG].point !== null) ? UIU_GRADES[newG].point : 4.0;
-    const cr = c ? c.credits : 3.0;
-    if (newPt > oldPt) {
-      simTotalPts += cr * (newPt - oldPt);
-    }
-  });
+  const projected = window.UIU_LOGIC.projectTerm(metrics.classifiedCourses, appState.courseHistory, simNextCourses.map(row => ({ ...row, code: normalizeCourseCode(row.code) })), selectedRetakes, appState.profile.retakePolicy);
+  const simTotalCr = baseCredits + projected.creditDelta;
+  const simTotalPts = basePoints + projected.pointDelta;
 
   const rawProjectedCgpa = simTotalCr > 0 ? (simTotalPts / simTotalCr) : 0;
   const projectedCgpa = Math.round((rawProjectedCgpa + Number.EPSILON) * 100) / 100;
@@ -2172,12 +1993,12 @@ function renderCalculator(metricsOverride = null) {
   populateCourseCatalogDatalist();
 
   const simListEl = document.getElementById('sim-courses-list');
-  simListEl.innerHTML = simNextCourses.map(item => {
+  simListEl.innerHTML = joinHtml(simNextCourses.map(item => {
     const found = lookupCourseByCodeSmart(item.code);
     const displayTitle = item.title || (found ? found.title : '');
     const isMatched = Boolean(found);
 
-    return `
+    return html`
     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 text-sm transition hover:border-uiu-500/40">
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
         <div class="sm:col-span-3">
@@ -2189,7 +2010,7 @@ function renderCalculator(metricsOverride = null) {
             value="${item.code}"
             placeholder="e.g. CSE 2215"
             aria-label="Course Code"
-            oninput="handleSimCourseCodeInput('${item.id}', this.value)"
+            data-ui-input="handleSimCourseCodeInput" data-ui-input-args="${JSON.stringify([item.id,"$value"])}"
             class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-extrabold text-uiu-600 dark:text-uiu-400 uppercase focus:outline-none focus:ring-2 focus:ring-uiu-500"
           />
         </div>
@@ -2201,7 +2022,7 @@ function renderCalculator(metricsOverride = null) {
             value="${displayTitle}"
             placeholder="Auto-fills when you type code..."
             aria-label="Course Name"
-            oninput="updateSimCourseRow('${item.id}', 'title', this.value)"
+            data-ui-input="updateSimCourseRow" data-ui-input-args="${JSON.stringify([item.id,"title","$value"])}"
             class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-uiu-500"
           />
         </div>
@@ -2210,24 +2031,24 @@ function renderCalculator(metricsOverride = null) {
           <select
             id="sim-credits-${item.id}"
             aria-label="Course credits"
-            onchange="updateSimCourseRow('${item.id}', 'credits', this.value)"
+            data-ui-change="updateSimCourseRow" data-ui-change-args="${JSON.stringify([item.id,"credits","$value"])}"
             class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold"
           >
-            ${[1.0, 1.5, 2.0, 3.0, 4.0, 6.0].map(cr => `<option value="${cr}" ${Number(item.credits) === cr ? 'selected' : ''}>${cr.toFixed(1)} Cr</option>`).join('')}
+            ${joinHtml([1.0, 1.5, 2.0, 3.0, 4.0, 6.0].map(cr => html`<option value="${cr}" ${Number(item.credits) === cr ? 'selected' : ''}>${cr.toFixed(1)} Cr</option>`),'')}
           </select>
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Expected Grade</label>
           <select
             aria-label="Expected grade"
-            onchange="updateSimCourseRow('${item.id}', 'grade', this.value)"
+            data-ui-change="updateSimCourseRow" data-ui-change-args="${JSON.stringify([item.id,"grade","$value"])}"
             class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold text-uiu-500"
           >
-            ${GRADE_KEYS.slice(0, 10).map(g => `<option value="${g}" ${item.grade === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`).join('')}
+            ${joinHtml(GRADE_KEYS.slice(0, 10).map(g => html`<option value="${g}" ${item.grade === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`),'')}
           </select>
         </div>
         <div class="sm:col-span-1 flex sm:justify-end items-end pt-4">
-          <button onclick="removeSimCourseRow('${item.id}')" aria-label="Remove course row" title="Remove Course" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+          <button data-ui-click="removeSimCourseRow" data-ui-click-args="${JSON.stringify([item.id])}" aria-label="Remove course row" title="Remove Course" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>
@@ -2239,7 +2060,7 @@ function renderCalculator(metricsOverride = null) {
       </div>
     </div>
   `;
-  }).join('');
+  }),'');
 
   updateCalculatorSummaryTotals(metrics);
 }
@@ -2253,11 +2074,11 @@ function renderCoursesByGradeInspector(metricsOverride = null) {
 
   const box = document.getElementById('courses-by-grade-list');
   if (matching.length === 0) {
-    box.innerHTML = `<span class="text-slate-400">No courses recorded under grade ${gFilter}.</span>`;
+    box.innerHTML = html`<span class="text-slate-400">No courses recorded under grade ${gFilter}.</span>`;
   } else {
-    box.innerHTML = matching.map(c =>
-      `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm"><strong>${c.code}</strong>: ${c.record.grade} (${c.credits} Cr)</span>`
-    ).join('');
+    box.innerHTML = joinHtml(matching.map(c =>
+      html`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm"><strong>${c.code}</strong>: ${c.record.grade} (${c.credits} Cr)</span>`
+    ),'');
   }
 }
 
@@ -2291,13 +2112,13 @@ function calculateTargetGoal(metricsOverride = null, baseCgpaOverride = null, ba
 
   const box = document.getElementById('goal-result-box');
   if (reqGpa <= 0) {
-    box.innerHTML = `<div class="font-bold text-emerald-500">Target ${targetCgpa.toFixed(2)} is already achieved (Current: ${baseCgpa.toFixed(2)})!</div>`;
+    box.innerHTML = html`<div class="font-bold text-emerald-500">Target ${targetCgpa.toFixed(2)} is already achieved (Current: ${baseCgpa.toFixed(2)})!</div>`;
   } else if (reqGpa > 4.00) {
     const rawMax = finalCr > 0 ? ((basePts + futureCr * 4.0) / finalCr) : 4.0;
     const maxCgpa = Math.round((rawMax + Number.EPSILON) * 100) / 100;
-    box.innerHTML = `<div class="font-bold text-rose-500">Unreachable by future courses alone (Requires ${reqGpa.toFixed(2)} avg GPA &gt; 4.00). Max possible over ${futureCr} Cr is ${maxCgpa.toFixed(2)}. Combine with Retakes!</div>`;
+    box.innerHTML = html`<div class="font-bold text-rose-500">Unreachable by future courses alone (Requires ${reqGpa.toFixed(2)} avg GPA &gt; 4.00). Max possible over ${futureCr} Cr is ${maxCgpa.toFixed(2)}. Combine with Retakes!</div>`;
   } else {
-    box.innerHTML = `<div class="font-bold text-emerald-600 dark:text-emerald-400">Reachable Target! Required Average GPA: <span class="font-mono text-base text-uiu-500">${reqGpa.toFixed(2)}</span> across next ${futureCr} Cr.</div>`;
+    box.innerHTML = html`<div class="font-bold text-emerald-600 dark:text-emerald-400">Reachable Target! Required Average GPA: <span class="font-mono text-base text-uiu-500">${reqGpa.toFixed(2)}</span> across next ${futureCr} Cr.</div>`;
   }
 
   // Render What-If Future Grade Scenarios
@@ -2308,17 +2129,17 @@ function calculateTargetGoal(metricsOverride = null, baseCgpaOverride = null, ba
     { label: 'If Future Avg = B+ (3.33)', gpa: 3.33 },
     { label: 'If Future Avg = B (3.00)', gpa: 3.00 }
   ];
-  const presetHtml = presets.map(p => {
+  const presetHtml = joinHtml(presets.map(p => {
     const res = finalCr > 0 ? ((basePts + futureCr * p.gpa) / finalCr) : p.gpa;
-    return `<div class="flex justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50"><span>${p.label}</span><span class="font-mono font-bold text-uiu-500">${res.toFixed(2)} CGPA</span></div>`;
-  }).join('');
+    return html`<div class="flex justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50"><span>${p.label}</span><span class="font-mono font-bold text-uiu-500">${res.toFixed(2)} CGPA</span></div>`;
+  }),'');
 
-  const savedHtml = (appState.savedCgpaScenarios || []).map(s => `
+  const savedHtml = joinHtml((appState.savedCgpaScenarios || []).map(s => html`
     <div class="flex items-center justify-between p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
       <span><strong>${s.name}</strong> (Target ${s.targetCgpa.toFixed(2)}, ${s.futureCredits} Cr &rarr; Need ${s.reqGpa.toFixed(2)})</span>
-      <button onclick="deleteSavedCgpaScenario('${s.id}')" class="text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+      <button data-ui-click="deleteSavedCgpaScenario" data-ui-click-args="${JSON.stringify([s.id])}" class="text-rose-500"><i class="fa-solid fa-xmark"></i></button>
     </div>
-  `).join('');
+  `),'');
 
   scTable.innerHTML = presetHtml + savedHtml;
 }
@@ -2369,7 +2190,9 @@ function renderRetakePlanner(metricsOverride = null) {
 
   const projection = window.UIU_LOGIC.retakeProjection(metrics.classifiedCourses, appState.courseHistory, selectedRetakes, appState.profile.retakePolicy, tuitionRate);
   const retakeCr = projection.credits;
-  const afterCgpa = Math.round(((projection.after.cgpa || 0) + Number.EPSILON) * 100) / 100;
+  const projectedCredits = metrics.gradedCredits + projection.after.graded - projection.before.graded;
+  const projectedPoints = metrics.totalGradePoints + projection.after.gradePoints - projection.before.gradePoints;
+  const afterCgpa = Math.round(((projectedCredits > 0 ? projectedPoints / projectedCredits : 0) + Number.EPSILON) * 100) / 100;
   const gain = Math.round((afterCgpa - metrics.cgpa + Number.EPSILON) * 1000) / 1000;
   const estFee = projection.fee;
 
@@ -2380,45 +2203,48 @@ function renderRetakePlanner(metricsOverride = null) {
   document.getElementById('retake-est-fee').textContent = `Tk ${estFee.toLocaleString()} (first repeat 50%; later repeats full fee)`;
 
   const candidates = metrics.classifiedCourses.filter(c =>
-    c.record.status === 'FAILED' || (c.record.status === 'COMPLETED' && c.record.point <= 3.33)
+    c.record.status === 'FAILED' || (c.record.status === 'COMPLETED' && c.record.point !== null && c.record.point <= 3.33)
   ).sort((a, b) => (a.record.point || 0) - (b.record.point || 0));
 
   const listEl = document.getElementById('retake-candidates-list');
   if (candidates.length === 0) {
-    listEl.innerHTML = `<div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-center text-sm text-slate-400">No courses with B+ or lower found in your record.</div>`;
+    listEl.innerHTML = html`<div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-center text-sm text-slate-400">No courses with B+ or lower found in your record.</div>`;
     return;
   }
 
-  listEl.innerHTML = candidates.map(c => {
+  listEl.innerHTML = joinHtml(candidates.map(c => {
     const isSel = Boolean(selectedRetakes[c.code]);
     const targetG = selectedRetakes[c.code] || 'A';
     const oldPt = c.record.point || 0;
-    const newPt = UIU_GRADES[targetG].point;
-    const singleBoost = metrics.gradedCredits > 0 ? ((c.credits * Math.max(0, newPt - oldPt)) / metrics.gradedCredits) : 0;
-    const courseFee50 = c.credits * tuitionRate * 0.5;
+    const single = window.UIU_LOGIC.retakeProjection([c], appState.courseHistory, { [c.code]: targetG }, appState.profile.retakePolicy, tuitionRate);
+    const singleCredits = metrics.gradedCredits + single.after.graded - single.before.graded;
+    const singlePoints = metrics.totalGradePoints + single.after.gradePoints - single.before.gradePoints;
+    const singleBoost = (singleCredits > 0 ? singlePoints / singleCredits : 0) - metrics.cgpa;
+    const courseFee50 = single.fee;
+    const firstRepeat = c.record.gradedCount === 1;
 
-    return `
+    return html`
       <div class="p-3.5 rounded-2xl border ${isSel ? 'border-uiu-500 bg-uiu-500/10' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="flex items-center gap-3">
-          <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleRetakeSimulation('${c.code}', '${targetG}')" class="w-4 h-4 accent-uiu-500 rounded" />
+          <input type="checkbox" ${isSel ? 'checked' : ''} data-ui-change="toggleRetakeSimulation" data-ui-change-args="${JSON.stringify([c.code,targetG])}" class="w-4 h-4 accent-uiu-500 rounded" />
           <div>
             <div class="font-bold"><span class="font-mono">${c.code}</span> — ${c.title} (${c.credits} Cr)</div>
             <div class="text-sm text-slate-500">
               Old Grade: <strong class="text-rose-500 font-mono">${c.record.grade} (${oldPt.toFixed(2)})</strong>
-              &bull; Boost: <strong class="text-emerald-500 font-mono">+${singleBoost.toFixed(3)} CGPA</strong>
-              &bull; 1st Retake Fee (50%): <strong class="font-mono">Tk ${courseFee50.toLocaleString()}</strong>
+              &bull; CGPA change: <strong class="font-mono">${singleBoost >= 0 ? '+' : ''}${singleBoost.toFixed(3)}</strong>
+              &bull; ${firstRepeat ? 'First repeat fee (50%)' : 'Later repeat fee (100%)'}: <strong class="font-mono">Tk ${courseFee50.toLocaleString()}</strong>
             </div>
           </div>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-400">Expected Grade:</span>
-          <select aria-label="Expected retake grade for ${c.code}" onchange="if(!selectedRetakes['${c.code}']) toggleRetakeSimulation('${c.code}', this.value); else updateRetakeTargetGrade('${c.code}', this.value);" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold">
-            ${['A', 'A-', 'B+', 'B'].map(g => `<option value="${g}" ${targetG === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`).join('')}
+          <select aria-label="Expected retake grade for ${c.code}" data-ui-change="changeRetakeTarget" data-ui-change-args="${JSON.stringify([c.code,"$value"])}" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold">
+            ${joinHtml(['A', 'A-', 'B+', 'B'].map(g => html`<option value="${g}" ${targetG === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`),'')}
           </select>
         </div>
       </div>
     `;
-  }).join('');
+  }),'');
 }
 
 // ============================================================================
@@ -2427,6 +2253,10 @@ function renderRetakePlanner(metricsOverride = null) {
 function handleFeeRateOverride() {
   const val = parseFloat(document.getElementById('fee-per-credit').value);
   const prog = getActiveProgram();
+  if (!Number.isFinite(val) || val < 0) {
+    showToast('Enter a valid non-negative tuition rate.', 'error');
+    return;
+  }
   if (!isNaN(val) && val !== prog.tuitionPerCredit) {
     appState.profile.customTuitionOverride = val;
   } else {
@@ -2499,7 +2329,7 @@ function renderFeeCalculator(metricsOverride = null) {
   const nonWaivCr = Math.max(0, parseFloat(document.getElementById('fee-nonwaivable-credits').value) || 0);
   const retakeCr = Math.max(0, parseFloat(document.getElementById('fee-retake-credits').value) || 0);
   const perCredit = Math.max(0, parseFloat(document.getElementById('fee-per-credit').value) || prog.tuitionPerCredit);
-  const waiverPct = Math.max(0, parseFloat(document.getElementById('fee-waiver-pct').value) || 0);
+  const waiverPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('fee-waiver-pct').value) || 0));
   const isFirstRetake = document.getElementById('fee-first-retake').value === 'yes';
 
   const termFee = Math.max(0, parseFloat(document.getElementById('fee-term-charge').value) || 0);
@@ -2511,18 +2341,19 @@ function renderFeeCalculator(metricsOverride = null) {
   const paidAmt = Math.max(0, parseFloat(document.getElementById('fee-paid-amount').value) || 0);
 
   const waiverEligibleTuition = regCr * perCredit;
-  const waiverDiscount = waiverEligibleTuition * (waiverPct / 100);
+  const feeResult = window.UIU_LOGIC.calculateFees({ regularCredits: regCr, nonWaivableCredits: nonWaivCr, retakeCredits: retakeCr, perCredit, waiverPercent: waiverPct, firstRetake: isFirstRetake, fixedCharges: termFee + labFee + busFee + gymFee + admFee, previousBalance: prevBal, paid: paidAmt });
+  const waiverDiscount = feeResult.waiverDiscount;
   const netRegularTuition = waiverEligibleTuition - waiverDiscount;
 
   const nonWaivableTuition = nonWaivCr * perCredit;
   const grossRetakeTuition = retakeCr * perCredit;
-  const retakeAdjustment = isFirstRetake ? grossRetakeTuition * 0.5 : 0;
+  const retakeAdjustment = feeResult.retakeDiscount;
   const netRetakeTuition = grossRetakeTuition - retakeAdjustment;
 
   const grossTuition = waiverEligibleTuition + nonWaivableTuition + grossRetakeTuition;
   const nonWaivableFixedCharges = termFee + labFee + busFee + gymFee + admFee;
-  const totalPayable = netRegularTuition + nonWaivableTuition + netRetakeTuition + nonWaivableFixedCharges + prevBal;
-  const remainingBalance = Math.max(0, totalPayable - paidAmt);
+  const totalPayable = feeResult.total;
+  const remainingBalance = feeResult.remaining;
 
   // UIU requires the Tk 20,000 registration payment only from batch 252 onward.
   const registrationPaymentRequired = studentBatch >= 252;
@@ -2530,11 +2361,11 @@ function renderFeeCalculator(metricsOverride = null) {
   const installPool = Math.max(0, remainingBalance - regDownPayment);
 
   const rateSourceBadge = appState.profile.customTuitionOverride
-    ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 text-xs font-bold">Student-entered override</span>`
-    : `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-xs font-bold">Official published rate (${prog.code})</span>`;
+    ? html`<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 text-xs font-bold">Student-entered override</span>`
+    : html`<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-xs font-bold">Official published rate (${prog.code})</span>`;
 
   const installmentsHtml = prog.termSystem === 'Semester'
-    ? `
+    ? html`
       <div class="grid grid-cols-5 gap-2 text-center font-mono text-sm pt-2">
         <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">${registrationPaymentRequired ? 'Registration payment' : 'No fixed advance'}</div><strong>Tk ${Math.round(regDownPayment).toLocaleString()}</strong></div>
         <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">1st (25%)</div><strong>Tk ${Math.round(installPool * 0.25).toLocaleString()}</strong></div>
@@ -2543,7 +2374,7 @@ function renderFeeCalculator(metricsOverride = null) {
         <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">4th (25%)</div><strong>Tk ${Math.round(installPool * 0.25).toLocaleString()}</strong></div>
       </div>
     `
-    : `
+    : html`
       <div class="grid grid-cols-4 gap-2 text-center font-mono text-sm pt-2">
         <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">${registrationPaymentRequired ? 'Registration payment' : 'No fixed advance'}</div><strong>Tk ${Math.round(regDownPayment).toLocaleString()}</strong></div>
         <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">1st Inst (40%)</div><strong>Tk ${Math.round(installPool * 0.40).toLocaleString()}</strong></div>
@@ -2552,7 +2383,7 @@ function renderFeeCalculator(metricsOverride = null) {
       </div>
     `;
 
-  document.getElementById('fee-breakdown-container').innerHTML = `
+  document.getElementById('fee-breakdown-container').innerHTML = html`
     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2 text-sm">
       <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-700">
         <span class="font-bold">Transparent Fee Breakdown (${prog.termSystem})</span>
@@ -2562,9 +2393,9 @@ function renderFeeCalculator(metricsOverride = null) {
       <div class="flex justify-between"><span>Gross Tuition (${(regCr + nonWaivCr + retakeCr).toFixed(1)} Cr × Tk ${perCredit.toLocaleString()}):</span><span class="font-mono font-semibold">Tk ${grossTuition.toLocaleString()}</span></div>
       <div class="flex justify-between"><span>Waiver-Eligible Tuition (${regCr.toFixed(1)} Cr):</span><span class="font-mono">Tk ${waiverEligibleTuition.toLocaleString()}</span></div>
       <div class="flex justify-between text-emerald-600 dark:text-emerald-400"><span>Tuition Waiver Discount (${waiverPct}%):</span><span class="font-mono font-bold">- Tk ${waiverDiscount.toLocaleString()}</span></div>
-      ${retakeCr > 0 ? `<div class="flex justify-between text-sky-500"><span>First-Retake 50% Concession (${retakeCr.toFixed(1)} Cr):</span><span class="font-mono font-bold">- Tk ${retakeAdjustment.toLocaleString()}</span></div>` : ''}
+      ${retakeCr > 0 ? html`<div class="flex justify-between text-sky-500"><span>First-Retake 50% Concession (${retakeCr.toFixed(1)} Cr):</span><span class="font-mono font-bold">- Tk ${retakeAdjustment.toLocaleString()}</span></div>` : ''}
       <div class="flex justify-between"><span>Non-Waivable Fixed Charges (${prog.termSystem} Fee Tk ${termFee.toLocaleString()} + Lab/Bus/Gym):</span><span class="font-mono">Tk ${nonWaivableFixedCharges.toLocaleString()}</span></div>
-      ${prevBal !== 0 ? `<div class="flex justify-between"><span>Previous Balance:</span><span class="font-mono">Tk ${prevBal.toLocaleString()}</span></div>` : ''}
+      ${prevBal !== 0 ? html`<div class="flex justify-between"><span>Previous Balance:</span><span class="font-mono">Tk ${prevBal.toLocaleString()}</span></div>` : ''}
       <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between text-base font-extrabold">
         <span>Total Payable Estimate:</span>
         <span class="font-mono text-uiu-500">Tk ${Math.round(totalPayable).toLocaleString()}</span>
@@ -2585,7 +2416,7 @@ function renderFeeCalculator(metricsOverride = null) {
   const remTuitionNet = remCredits * perCredit * (1 - waiverPct / 100);
   const remTotalCost = remTuitionNet + remTerms * repeatedFixedPerTerm;
 
-  document.getElementById('remaining-degree-cost-box').innerHTML = `
+  document.getElementById('remaining-degree-cost-box').innerHTML = html`
     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
       <div class="flex justify-between"><span>Remaining Degree Credits:</span><span class="font-mono font-bold">${remCredits.toFixed(1)} Cr</span></div>
       <div class="flex justify-between"><span>Estimated Remaining ${prog.termSystem}s:</span><span class="font-mono font-bold">${remTerms} ${prog.termSystem}(s)</span></div>
@@ -2614,37 +2445,17 @@ function renderScholarshipTracker(metricsOverride = null) {
   const hasIncompleteOrImp = document.getElementById('sch-has-incomplete').checked;
   const regCr = parseFloat(document.getElementById('fee-reg-credits').value) || 0;
 
-  const rulesMap = {
-    MERIT_100: { pct: 100, minGpa: 3.50, minCr: prog.minScholarshipCredits, name: 'Merit Scholarship (Top 2% — 100%)' },
-    MERIT_50:  { pct: 50,  minGpa: 3.50, minCr: prog.minScholarshipCredits, name: 'Merit Scholarship (Next 4% — 50%)' },
-    MERIT_25:  { pct: 25,  minGpa: 3.50, minCr: prog.minScholarshipCredits, name: 'Merit Scholarship (Next 4% — 25%)' },
-    ADM_50:    { pct: 50,  minGpa: 3.50, minCr: prog.minScholarshipCredits, name: 'Admission Result Waiver (50%)' },
-    ADM_25:    { pct: 25,  minGpa: 3.50, minCr: prog.minScholarshipCredits, name: 'Admission Result Waiver (25%)' },
-    FF_100:    { pct: 100, minGpa: 2.50, minCr: prog.minScholarshipCredits, name: 'Freedom Fighters Children Quota (100%)' },
-    REGIONAL_100: { pct: 100, minGpa: 3.00, minCr: prog.minUnderdevelopedQuotaCredits, name: 'Underdeveloped Region Meritorious Quota (100%)' },
-    SIBLING_20: { pct: 20, minGpa: 3.00, minCr: prog.minScholarshipCredits, name: 'Sibling / Spouse / Alumni Sibling Waiver (20%)' },
-    DIPLOMA_25: { pct: 25, minGpa: 3.00, minCr: prog.minScholarshipCredits, name: 'Diploma / Ethnic & Tribal Waiver (25%)' },
-    EMP_40:     { pct: 40, minGpa: 3.00, minCr: prog.minScholarshipCredits, name: 'UIU Employee Family Waiver (40%)' }
-  };
+  const { rule, missing, estSavings } = window.UIU_LOGIC.calculateScholarship(prog, cat, qualGpa, hasIncompleteOrImp, regCr, appState.profile.customTuitionOverride || prog.tuitionPerCredit);
 
-  const rule = rulesMap[cat] || rulesMap.MERIT_50;
-  const missing = [];
-  if (qualGpa < rule.minGpa) missing.push(`Minimum GPA ${rule.minGpa.toFixed(2)} required (Entered: ${qualGpa.toFixed(2)})`);
-  if (regCr < rule.minCr) missing.push(`Minimum ${rule.minCr} registered credits required for ${prog.code} (Entered: ${regCr} Cr)`);
-  if (hasIncompleteOrImp) missing.push(`Students applying for 'I' grade or improvement exam are ineligible in the following term`);
-
-  const perCredit = appState.profile.customTuitionOverride || prog.tuitionPerCredit;
-  const estSavings = missing.length === 0 ? (regCr * perCredit * (rule.pct / 100)) : 0;
-
-  document.getElementById('scholarship-status-box').innerHTML = `
+  document.getElementById('scholarship-status-box').innerHTML = html`
     <div class="p-3.5 rounded-2xl border ${missing.length === 0 ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-amber-500/40 bg-amber-500/10'} text-sm space-y-1.5">
       <div class="flex items-center justify-between">
         <span class="font-bold">${rule.name}</span>
         <span class="px-2 py-0.5 rounded font-bold ${missing.length === 0 ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'}">${missing.length === 0 ? 'Potentially Eligible' : 'Conditions Missing'}</span>
       </div>
       ${missing.length === 0
-        ? `<div class="text-emerald-600 dark:text-emerald-400 font-semibold">Meets ${prog.code} credit (${rule.minCr} Cr) &amp; GPA (${rule.minGpa.toFixed(2)}) continuation thresholds. Est. Savings: <strong>Tk ${Math.round(estSavings).toLocaleString()}</strong></div>`
-        : `<ul class="list-disc pl-4 text-amber-600 dark:text-amber-400 space-y-0.5">${missing.map(m => `<li>${m}</li>`).join('')}</ul>`
+        ? html`<div class="text-emerald-600 dark:text-emerald-400 font-semibold">Meets ${prog.code} credit (${rule.minCr} Cr) &amp; GPA (${rule.minGpa.toFixed(2)}) continuation thresholds. Est. Savings: <strong>Tk ${Math.round(estSavings).toLocaleString()}</strong></div>`
+        : html`<ul class="list-disc pl-4 text-amber-600 dark:text-amber-400 space-y-0.5">${joinHtml(missing.map(m => html`<li>${m}</li>`),'')}</ul>`
       }
       <div class="text-xs text-slate-400 pt-1">Source: <a href="${prog.feeSourceUrl}" target="_blank" rel="noopener noreferrer" class="underline text-uiu-500">Official UIU Scholarship &amp; Waiver Policy (Effective Spring 2025)</a> • Verified ${prog.lastVerified}</div>
     </div>
@@ -2697,7 +2508,7 @@ function renderGraduationAudit(metricsOverride = null) {
     }
   ];
 
-  document.getElementById('graduation-audit-checks-grid').innerHTML = checks.map(ch => `
+  document.getElementById('graduation-audit-checks-grid').innerHTML = joinHtml(checks.map(ch => html`
     <div class="p-4 rounded-2xl border ${ch.passed ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-amber-500/40 bg-amber-500/5'} flex items-start gap-3 text-sm">
       <div class="w-7 h-7 rounded-xl ${ch.passed ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'} flex items-center justify-center shrink-0">
         <i class="fa-solid ${ch.passed ? 'fa-check' : 'fa-hourglass-half'}"></i>
@@ -2707,16 +2518,16 @@ function renderGraduationAudit(metricsOverride = null) {
         <p class="text-slate-500 dark:text-slate-400 mt-0.5">${ch.detail}</p>
       </div>
     </div>
-  `).join('');
+  `),'');
 
   const tracksEl = document.getElementById('graduation-tracks-detail');
   const tracksList = Object.values(metrics.trackStats);
   if (tracksList.length === 0) {
-    tracksEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-400">No separate specialization tracks defined for this curriculum version.</div>`;
+    tracksEl.innerHTML = html`<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-400">No separate specialization tracks defined for this curriculum version.</div>`;
   } else {
-    tracksEl.innerHTML = tracksList.map(tr => {
+    tracksEl.innerHTML = joinHtml(tracksList.map(tr => {
       const avail = metrics.classifiedCourses.filter(c => c.track === tr.id && c.academicStatus !== 'COMPLETED');
-      return `
+      return html`
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border ${tr.qualified ? 'border-emerald-500/50' : 'border-slate-200 dark:border-slate-700'} space-y-2 text-sm">
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-base">${tr.name}</h4>
@@ -2728,7 +2539,7 @@ function renderGraduationAudit(metricsOverride = null) {
           <div class="text-sm text-uiu-500">Recommended Available: ${avail.slice(0, 4).map(c => c.code).join(', ') || 'All completed'}</div>
         </div>
       `;
-    }).join('');
+    }),'');
   }
 }
 
@@ -2775,17 +2586,17 @@ function renderExamRoutine(metricsOverride = null) {
   const catalog = [...(metrics.classifiedCourses || []), ...programCourses, ...(appState.offerings || [])];
   const matches = q ? catalog.filter(c => normalizeCourseCode(c.code || '').includes(q)) : [];
   const uniqueMatches = [...new Map(matches.map(c => [normalizeCourseCode(c.code), c])).values()].slice(0, 8);
-  document.getElementById('exam-available-list').innerHTML = uniqueMatches.length ? uniqueMatches.map(course => {
+  document.getElementById('exam-available-list').innerHTML = uniqueMatches.length ? joinHtml(uniqueMatches.map(course => {
     const code = normalizeCourseCode(course.code);
     const id = `plan:${code}`;
     const isSel = appState.examSelection.includes(id);
-    return `
+    return html`
       <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-sm">
         <div class="min-w-0"><span class="font-mono font-bold">${code}</span><div class="truncate text-xs text-slate-500">${course.title || course.name || 'Course'}</div></div>
-        <button onclick="toggleExamCourseSelection('${id}')" class="shrink-0 px-2.5 py-1 rounded-lg font-bold text-sm ${isSel ? 'bg-rose-500 text-white' : 'bg-uiu-500 text-white'}">${isSel ? 'Remove' : '+ Add'}</button>
+        <button data-ui-click="toggleExamCourseSelection" data-ui-click-args="${JSON.stringify([id])}" class="shrink-0 px-2.5 py-1 rounded-lg font-bold text-sm ${isSel ? 'bg-rose-500 text-white' : 'bg-uiu-500 text-white'}">${isSel ? 'Remove' : '+ Add'}</button>
       </div>
     `;
-  }).join('') : `<p class="rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-3 text-xs text-slate-500">${q ? 'No matching course in your selected program. You can still add its code below.' : 'Type a course code to search your program catalog.'}</p>`;
+  }),'') : html`<p class="rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-3 text-xs text-slate-500">${q ? 'No matching course in your selected program. You can still add its code below.' : 'Type a course code to search your program catalog.'}</p>`;
 
   // Resolve already-listed course codes before building the combined list.
   // The advising rows are merged into `entries` below, so they cannot inspect
@@ -2867,7 +2678,7 @@ function renderExamRoutine(metricsOverride = null) {
   // Detect same-slot clashes and same-day / consecutive-day alerts
   const { clashCount, sameDayCount, alertsById } = detectPlannedExamConflicts(entries);
 
-  document.getElementById('exam-alerts-banner').innerHTML = `
+  document.getElementById('exam-alerts-banner').innerHTML = html`
     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm">
       <div class="text-xs font-bold uppercase text-slate-400">Courses in plan</div>
       <div class="text-base font-extrabold font-mono text-uiu-500 mt-0.5">${entries.length} course(s)</div>
@@ -2884,25 +2695,25 @@ function renderExamRoutine(metricsOverride = null) {
 
   const tbody = document.getElementById('exam-routine-tbody');
   if (entries.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No exams in your personal routine yet. Add courses on the left.</td></tr>`;
+    tbody.innerHTML = html`<tr><td colspan="6" class="py-6 text-center text-slate-400">No exams in your personal routine yet. Add courses on the left.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = entries.map(e => {
+  tbody.innerHTML = joinHtml(entries.map(e => {
     const al = alertsById[e.id];
-    return `
+    return html`
       <tr>
         <td class="py-2.5 px-3"><strong class="font-mono">${e.code} (${e.section})</strong><div class="text-sm text-slate-500">${e.title}</div></td>
-        <td class="py-2.5 px-3 font-mono font-bold"><select onchange="setPlannedExamSlot('${e.id}', 'day', this.value)" aria-label="${e.code} exam day" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="">Day</option>${Array.from({length:7}, (_,i) => `<option value="Day ${i+1}" ${e.examDay === `Day ${i+1}` ? 'selected' : ''}>Day ${i+1}</option>`).join('')}</select>${/^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? `<div class="text-[11px] font-normal text-slate-500">${e.date}</div>` : ''}</td>
-        <td class="py-2.5 px-3 font-mono"><select onchange="setPlannedExamSlot('${e.id}', 'slot', this.value)" aria-label="${e.code} exam time slot" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="">Slot</option>${['T1','T2','T3','T4'].map(slot => `<option value="${slot}" ${e.examSlot === slot ? 'selected' : ''}>${slot}</option>`).join('')}</select><div class="text-[11px] text-slate-500">${e.examSlot ? UIU_EXAM_SLOT_TIMES[e.examSlot] : 'No published slot — choose manually'}</div></td>
+        <td class="py-2.5 px-3 font-mono font-bold"><select data-ui-change="setPlannedExamSlot" data-ui-change-args="${JSON.stringify([e.id,"day","$value"])}" aria-label="${e.code} exam day" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="">Day</option>${joinHtml(Array.from({length:7}, (_,i) => html`<option value="Day ${i+1}" ${e.examDay === `Day ${i+1}` ? 'selected' : ''}>Day ${i+1}</option>`),'')}</select>${/^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? html`<div class="text-[11px] font-normal text-slate-500">${e.date}</div>` : ''}</td>
+        <td class="py-2.5 px-3 font-mono"><select data-ui-change="setPlannedExamSlot" data-ui-change-args="${JSON.stringify([e.id,"slot","$value"])}" aria-label="${e.code} exam time slot" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="">Slot</option>${joinHtml(['T1','T2','T3','T4'].map(slot => html`<option value="${slot}" ${e.examSlot === slot ? 'selected' : ''}>${slot}</option>`),'')}</select><div class="text-[11px] text-slate-500">${e.examSlot ? UIU_EXAM_SLOT_TIMES[e.examSlot] : 'No published slot — choose manually'}</div></td>
         <td class="py-2.5 px-3">${e.room} <span class="block text-xs text-slate-400">${e.source}</span></td>
         <td class="py-2.5 px-3 font-bold ${al && al.includes('CONFLICT') ? 'text-rose-500' : al ? 'text-amber-500' : 'text-emerald-500'}">${al || 'Clear'}</td>
         <td class="py-2.5 px-3 text-right no-print">
-          <button onclick="removeExamSlot('${e.id}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
+          <button data-ui-click="removeExamSlot" data-ui-click-args="${JSON.stringify([e.id])}" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
         </td>
       </tr>
     `;
-  }).join('');
+  }),'');
 }
 
 function toggleExamCourseSelection(offId) {
@@ -3069,12 +2880,17 @@ function getActiveCoverLogoSrc() {
 
 function getOfficialUiuLogoSvg(sizeClass = "w-28 h-24") {
   const src = getActiveCoverLogoSrc();
-  return `<img id="cover-logo-img" src="${src}" alt="United International University Official Logo" class="${sizeClass} mx-auto object-contain" />`;
+  return html`<img id="cover-logo-img" src="${src}" alt="United International University Official Logo" class="${sizeClass} mx-auto object-contain" />`;
 }
 
 function handleCoverLogoUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
+  if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    showToast('Choose a PNG, JPEG, GIF or WebP image under 5 MB.', 'error');
+    event.target.value = '';
+    return;
+  }
   const reader = new FileReader();
   reader.onload = function(e) {
     customCoverLogoDataUrl = e.target.result;
@@ -3105,11 +2921,11 @@ function renderCoverPreview() {
   const groupRaw = document.getElementById('cov-group-members').value.trim();
 
   const groupHtml = groupRaw
-    ? `<div class="mt-3.5 pt-2.5 border-t border-slate-200"><div class="text-xs font-extrabold uppercase text-slate-500 mb-1">Group Members</div>${groupRaw.split(/\r?\n/).map(g => `<div class="text-sm font-mono font-medium text-slate-800">${g}</div>`).join('')}</div>`
+    ? html`<div class="mt-3.5 pt-2.5 border-t border-slate-200"><div class="text-xs font-extrabold uppercase text-slate-500 mb-1">Group Members</div>${joinHtml(groupRaw.split(/\r?\n/).map(g => html`<div class="text-sm font-mono font-medium text-slate-800">${g}</div>`),'')}</div>`
     : '';
 
   const previewEl = document.getElementById('cover-page-a4-preview');
-  previewEl.innerHTML = `
+  previewEl.innerHTML = html`
     <div class="text-center space-y-2.5 border-b-4 border-uiu-500 pb-6">
       <div class="mb-2.5">
         ${getOfficialUiuLogoSvg('w-32 h-28')}
@@ -3267,7 +3083,7 @@ function renderReports(metricsOverride = null) {
     : `${cp.studentName || 'UIU Student'} (${cp.studentId || 'N/A'})`;
 
   const el = document.getElementById('comprehensive-report-content');
-  el.innerHTML = `
+  el.innerHTML = html`
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
       <div>
         <div class="text-xs uppercase font-bold text-slate-400">Student &amp; Program</div>
@@ -3301,7 +3117,7 @@ function renderReports(metricsOverride = null) {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200/60 dark:divide-slate-800">
-            ${PROGRAMS.map(p => `
+            ${joinHtml(PROGRAMS.map(p => html`
               <tr>
                 <td class="py-2 px-3 font-bold">${p.code}</td>
                 <td class="py-2 px-3 font-mono">${p.defaultCredits} Cr</td>
@@ -3310,7 +3126,7 @@ function renderReports(metricsOverride = null) {
                 <td class="py-2 px-3 font-bold ${p.verificationStatus === 'Verified' ? 'text-emerald-500' : 'text-amber-500'}">${p.verificationStatus} (${p.lastVerified})</td>
                 <td class="py-2 px-3"><a href="${p.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-uiu-500 underline">Curriculum</a> &bull; <a href="${p.feeSourceUrl}" target="_blank" rel="noopener noreferrer" class="text-uiu-500 underline">Tuition Policy</a></td>
               </tr>
-            `).join('')}
+            `),'')}
           </tbody>
         </table>
       </div>
@@ -3334,6 +3150,9 @@ function exportProfileJson() {
 }
 
 function previewRestoreJson(event) {
+  const requestId = ++restoreRequestId;
+  pendingRestorePayload = null;
+  document.getElementById('json-restore-confirm-box').classList.add('hidden');
   const file = event.target.files[0];
   if (!file) return;
   if (file.size > 5 * 1024 * 1024) {
@@ -3343,6 +3162,7 @@ function previewRestoreJson(event) {
   }
   const reader = new FileReader();
   reader.onload = function(e) {
+    if (requestId !== restoreRequestId) return;
     try {
       const parsed = JSON.parse(e.target.result);
       const candidateState = window.UIU_LOGIC.validateBackup(parsed, createDefaultState(), DATA_BUNDLE);
@@ -3367,11 +3187,13 @@ function previewRestoreJson(event) {
 function confirmApplyRestoreJson() {
   if (!pendingRestorePayload) return;
   const validated = window.UIU_LOGIC.validateBackup({ schemaVersion: 2, state: pendingRestorePayload }, createDefaultState(), DATA_BUNDLE);
-  safeSetStorage('uiu_compass_before_restore', JSON.stringify(appState));
+  if (!safeSetStorage('uiu_compass_before_restore', JSON.stringify(appState)) || !safeSetStorage(STORAGE_KEY_V2, JSON.stringify(validated))) {
+    showToast('Restore cancelled because browser storage is unavailable. Current records were not replaced.', 'error');
+    return;
+  }
   appState = validated;
   pendingRestorePayload = null;
   document.getElementById('json-restore-confirm-box').classList.add('hidden');
-  saveAppState();
   populateProgramAndCurriculumSelectors();
   syncSetupInputsFromState();
   refreshAllViews();
@@ -3379,6 +3201,7 @@ function confirmApplyRestoreJson() {
 }
 
 function cancelRestoreJson() {
+  restoreRequestId++;
   pendingRestorePayload = null;
   document.getElementById('json-restore-confirm-box').classList.add('hidden');
 }
@@ -3432,6 +3255,7 @@ function confirmClearAllProgress() {
 // BUILT-IN 30+ AUTOMATED DOMAIN UNIT TEST SUITE (SECTION 30)
 // ============================================================================
 function runBuiltInUnitTests() {
+  if (new URLSearchParams(window.location.search).get('debug') !== '1') return;
   const results = [];
   function assertTest(name, fn) {
     try {
@@ -3553,8 +3377,8 @@ function runBuiltInUnitTests() {
 
   const passCount = results.filter(r => r.passed).length;
   const box = document.getElementById('unit-test-results-box');
-  box.innerHTML = `<div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold mb-2">Passed ${passCount} / ${results.length} Automated Domain Suites</div>` +
-    results.map(r => `<div class="p-1.5 rounded ${r.passed ? 'text-emerald-500' : 'text-rose-500'}">${r.passed ? '✅ PASS' : '❌ FAIL'} — ${r.name}</div>`).join('');
+  box.innerHTML = html`<div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold mb-2">Passed ${passCount} / ${results.length} Automated Domain Suites</div>` +
+    joinHtml(results.map(r => html`<div class="p-1.5 rounded ${r.passed ? 'text-emerald-500' : 'text-rose-500'}">${r.passed ? '✅ PASS' : '❌ FAIL'} — ${r.name}</div>`),'');
   showToast(`Unit Test Suite: ${passCount}/${results.length} Passed!`, 'success');
 }
 
@@ -3696,7 +3520,7 @@ function showToast(message, type = 'info') {
     info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
   };
   toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-  toast.innerHTML = `<i class="fa-solid fa-compass"></i><span>${message}</span>`;
+  toast.innerHTML = html`<i class="fa-solid fa-compass"></i><span>${message}</span>`;
   container.appendChild(toast);
   setTimeout(() => {
     toast.style.opacity = '0';

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 2,
+  "state": {
+    "schemaVersion": 2,
+    "profile": { "programId": "CSE", "curriculumId": "cse-summer-2026" },
+    "courseHistory": [],
+    "coverProfile": { "constructor": { "prototype": { "polluted": true } } }
+  }
+}

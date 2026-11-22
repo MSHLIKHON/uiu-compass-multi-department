@@ -18,7 +18,12 @@ test('UCAM vertical records preserve course credits', () => {
   assert.equal(rows[0].credits, 3);
   assert.equal(rows[1].credits, 1);
 });
+test('markdown-style records preserve repeats and ongoing courses', () => {
+  const rows = parseUcam('| 241 | CSE 1111 | Structured Programming Language | 3.00 | C | 2.00 |\n| 242 | CSE 1111 | Structured Programming Language | 3.00 | A | 4.00 |\nCSE 1112 Programming Laboratory 1.00 Running', catalog);
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].grade, 'C'); assert.equal(rows[1].grade, 'A'); assert.equal(rows[2].grade, 'RUNNING');
+});
 test('HTML helpers escape text and attribute delimiters', () => {
   assert.equal(escapeHtml('<img src=x onerror="evil()">'), '&lt;img src=x onerror=&quot;evil()&quot;&gt;');
-  assert.equal(html`<p>${'<script>'}</p>`, '<p>&lt;script&gt;</p>');
+  assert.equal(String(html`<p>${'<script>'}</p>`), '<p>&lt;script&gt;</p>');
 });

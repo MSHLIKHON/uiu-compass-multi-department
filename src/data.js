@@ -1,10 +1,9 @@
-// Load the academic catalog once, then start the app as a classic script so
-// existing inline UI actions remain globally available.
+// Validate the catalog and load pure modules before starting UI adapters.
 const loaderScriptUrl = document.currentScript.src;
 
 Promise.all([
-  fetch(new URL('./data.json', loaderScriptUrl)),
-  fetch(new URL('./exam-routines.json', loaderScriptUrl))
+  fetch(new URL('./data.json?v=2.5.0', loaderScriptUrl)),
+  fetch(new URL('./exam-routines.json?v=2.5.0', loaderScriptUrl))
 ])
   .then(async ([dataResponse, routineResponse]) => {
     if (!dataResponse.ok) throw new Error(`Academic data request failed (${dataResponse.status}).`);
@@ -17,11 +16,15 @@ Promise.all([
     const state = await import('./lib/state.js');
     const planner = await import('./lib/planner.js');
     const ucam = await import('./lib/ucam.js');
-    window.UIU_LOGIC = { ...academic, ...finance, ...state, ...planner, ...ucam };
+    const markup = await import('./lib/html.js');
+    const events = await import('./lib/events.js');
+    const { validateDatasets } = await import('./lib/schema.js');
+    validateDatasets(data, routines);
+    window.UIU_LOGIC = { ...academic, ...finance, ...state, ...planner, ...ucam, ...markup, ...events };
     window.UIU_COMPASS_DATA = data;
     window.UIU_COMPASS_EXAM_ROUTINES = routines;
     const app = document.createElement('script');
-    app.src = new URL('./app.js?v=2.3.0', loaderScriptUrl).href;
+    app.src = new URL('./app.js?v=2.5.0', loaderScriptUrl).href;
     app.onerror = () => showDataError('The application script could not be loaded. Refresh the page and try again.');
     document.body.appendChild(app);
   })
@@ -31,5 +34,11 @@ Promise.all([
   });
 
 function showDataError(message) {
-  document.body.innerHTML = `<main style="max-width:42rem;margin:4rem auto;padding:2rem;font:16px/1.6 system-ui,sans-serif"><h1>UIU Compass could not start</h1><p>${message}</p></main>`;
+  const main = document.createElement('main');
+  const title = document.createElement('h1');
+  title.textContent = 'UIU Compass could not start';
+  const detail = document.createElement('p');
+  detail.textContent = message;
+  main.append(title, detail);
+  document.body.replaceChildren(main);
 }
