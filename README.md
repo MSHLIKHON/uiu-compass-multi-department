@@ -41,7 +41,7 @@ Open the [live UIU Compass app](https://mshlikhon.github.io/uiu-compass-multi-de
 This is a static site. Serve the repository root over HTTP so the browser can load `src/data.json`:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Then open <http://localhost:8000>. The app uses public CDNs for some fonts and interface libraries, so those resources require an internet connection.
@@ -54,13 +54,13 @@ npm start
 
 ## Quality checks
 
-The repository includes dependency-free syntax and smoke tests for the academic data files, unique HTML IDs, and matching desktop/mobile navigation targets.
+The repository includes dependency-free Node tests for CGPA and retake rules, non-GPA statuses, credit totals, prerequisite/corequisite eligibility, graduation audits, fees and scholarships, UCAM parsing, state migration, hostile backups, safe HTML rendering, delegated events and dataset schemas. Syntax and structural smoke checks run in the same command.
 
 ```bash
 npm test
 ```
 
-GitHub Actions runs these checks for every pull request and every push to `main`. The app also includes a browser-based academic domain suite under **More → Settings & Backup → App diagnostics**.
+GitHub Actions runs these checks for every pull request and every push to `main`. Browser diagnostics are available under **Settings & backup → App diagnostics** only when the URL includes `?debug=1`.
 
 ## Project layout
 
@@ -69,14 +69,15 @@ GitHub Actions runs these checks for every pull request and every push to `main`
 ├── assets/
 │   └── compass-mark.svg       # App and repository icon
 ├── src/
-│   ├── app.js                 # UI, planning tools, and calculations
+│   ├── app.js                 # UI adapters and event handlers
+│   ├── lib/                   # Pure academic, finance, parser, state and schema modules; HTML/event helpers
 │   ├── data.js                # Loads the academic data, then starts the app
 │   ├── data.json              # Programs, curricula, grade policy, and sample data
 │   ├── exam-routines.json     # Published program exam-day/slot lookup data
 │   └── styles.css             # App-specific styles
 ├── .github/workflows/
-│   ├── ci.yml                 # Runs syntax and smoke checks
-│   └── pages.yml              # Deploys the site to GitHub Pages
+│   ├── ci.yml                 # Runs the complete test suite
+│   └── pages.yml              # Manual-only GitHub Pages publication
 ├── tests/
 │   └── smoke-test.mjs         # Dependency-free structural checks
 ├── index.html                 # Page structure and library setup
@@ -88,11 +89,17 @@ GitHub Actions runs these checks for every pull request and every push to `main`
 
 ## Deployment
 
-GitHub Actions deploys the contents of `main` to GitHub Pages whenever a commit is pushed. The workflow is in [`.github/workflows/pages.yml`](.github/workflows/pages.yml). You can also run it manually from the repository's **Actions** tab.
+Deployment is manual-only. Pushes and pull requests run quality checks without publishing. An explicitly authorized publication can be started using **Actions → Deploy static site to GitHub Pages → Run workflow**; tests must pass first. No Phase 1 work has been deployed.
 
 ## Data and privacy
 
 The app is browser-based and does not require a server account. Academic records are stored in the browser's local storage. They are not automatically synchronized between devices. Treat imports and exported backups as personal academic information and store them accordingly.
+
+Backups are validated before confirmation and again before replacement. The previous state is retained in `uiu_compass_before_restore`; replace-mode UCAM imports retain `uiu_compass_before_import`. Malformed saved state is preserved rather than deleted. These recovery copies are local storage keys, not additional downloadable backups, and cannot survive clearing browser data.
+
+HTML values use central escaping and composed template helpers. Events use a fixed delegated-handler registry. The Content Security Policy disallows inline scripts and eval; inline styles remain allowed for the existing interface and runtime Tailwind. Fonts and interface libraries still load from the explicitly allowed public CDNs. This is not an offline or third-party-free build.
+
+See [PHASE1.md](PHASE1.md) for validation results, limitations and manual verification steps.
 
 ## Feedback
 
