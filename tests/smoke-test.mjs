@@ -22,15 +22,14 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML IDs must be unique');
 
 const navTargets = [...html.matchAll(/id="tab-btn-([^"]+)"/g)].map(match => match[1]);
-assert.ok(navTargets.length >= 10, 'expected the complete workspace navigation');
+assert.deepEqual(navTargets, ['dashboard', 'record', 'advising', 'cgpa', 'tools'], 'primary navigation has exactly five destinations');
 for (const tab of navTargets) {
   assert.ok(ids.includes(`tab-${tab}`), `navigation target #tab-${tab} must exist`);
 }
 
-const mobileOptions = [...html.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
-for (const tab of navTargets) {
-  assert.ok(mobileOptions.includes(tab), `mobile navigation must include ${tab}`);
-}
+assert.ok(!ids.includes('more-sections'), 'duplicate More menu must be removed');
+assert.ok(!ids.includes('mobile-tab-select'), 'mobile uses the same five navigation buttons');
+assert.equal([...html.matchAll(/class="tab-panel\b/g)].length, 13, 'all existing workspace tools remain available');
 
 assert.match(appSource, /function switchTab\(/, 'tab navigation controller must exist');
 assert.ok(Array.isArray(academicData.programs) && academicData.programs.length > 1, 'academic data must contain multiple programs');

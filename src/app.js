@@ -20,13 +20,13 @@ const I18N = {
   en: {
     hud_actual_cr: 'Actual Credits',
     hud_cgpa: 'Current CGPA',
-    hud_pace: 'Pace vs Expected',
+    hud_pace: 'Credit progress',
     btn_demo: 'Demo',
-    nav_dashboard: 'Overview',
-    nav_record: 'My Record',
+    nav_dashboard: 'Home',
+    nav_record: 'My courses',
     nav_curriculum: 'Courses',
-    nav_advising: 'Plan Courses',
-    nav_cgpa: 'CGPA',
+    nav_advising: 'Plan next term',
+    nav_cgpa: 'CGPA and retakes',
     nav_retakes: 'Retake Calculator',
     nav_fees: 'Fees',
     nav_graduation: 'Graduation',
@@ -268,7 +268,7 @@ function changeRetakeTarget(code, grade) {
 }
 
 function initApp() {
-  window.UIU_LOGIC.installEvents({ addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, dismissDemoBanner, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, fillSampleUcamPaste, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, toggleUcamPreviewRow, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
+  window.UIU_LOGIC.installEvents({ explainNumber, closeNumberExplanation, dismissOnboardingComplete, focusCourseImport, onboardingNext, onboardingBack, trySampleData, addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, dismissDemoBanner, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, fillSampleUcamPaste, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, toggleUcamPreviewRow, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
   const diagnostics = document.getElementById('unit-test-results-box')?.closest('details');
   if (diagnostics) diagnostics.hidden = new URLSearchParams(window.location.search).get('debug') !== '1';
   const savedTheme = safeGetStorage(THEME_KEY) || 'light';
@@ -310,7 +310,11 @@ function initApp() {
   syncSetupInputsFromState();
   syncRunningToSimulator(false);
   applyLanguageStrings();
+  document.addEventListener('input', queueNumberHelp);
+  document.addEventListener('change', queueNumberHelp);
+  initializeWorkspaceUX();
   refreshAllViews();
+  switchTab(onboardingStep === 2 ? 'record' : 'dashboard', false);
 }
 
 function populateProgramAndCurriculumSelectors() {
@@ -477,7 +481,7 @@ function refreshAllViews() {
   const dashboard = document.getElementById('tab-dashboard');
   dashboard.classList.toggle('workspace-empty', !hasRecord);
   dashboard.classList.toggle('workspace-ready', hasRecord);
-  document.getElementById('getting-started-note').classList.toggle('hidden', hasRecord);
+  document.getElementById('getting-started-note').classList.toggle('hidden', hasRecord || onboardingStep < 3);
   renderHeaderAndSetupStrip(metrics);
   renderDashboard(metrics);
   renderAcademicRecordTab(metrics);
@@ -491,6 +495,7 @@ function refreshAllViews() {
   renderExamRoutine(metrics);
   renderCoverPreview();
   renderReports(metrics);
+  refreshWorkspaceUX(metrics);
 }
 
 function renderHeaderAndSetupStrip(metrics) {
@@ -509,7 +514,7 @@ function renderHeaderAndSetupStrip(metrics) {
   document.getElementById('hud-earned-cr').textContent = actualCompletedCredits.toFixed(1);
   document.getElementById('hud-req-cr').textContent = reqDegreeCredits.toFixed(1);
   document.getElementById('hud-earned-pct').textContent = `(${pct}%)`;
-  document.getElementById('hud-cgpa').textContent = cgpa.toFixed(2);
+  document.getElementById('hud-cgpa').textContent = (gradedCredits > 0 ? cgpa.toFixed(2) : '—');
 
   const standing = getStandingInfo(cgpa, gradedCredits);
   const stBadge = document.getElementById('hud-standing-badge');
@@ -570,7 +575,7 @@ function getStandingInfo(cgpa, gradedCredits) {
   if (cgpa >= 2.00) {
     return { badge: 'Good Standing', title: 'Good Academic Standing', desc: 'Meets UIU graduation minimum CGPA (≥ 2.00)', colorClass: 'bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/30', icon: 'fa-circle-check' };
   }
-  return { badge: 'Probation Alert', title: 'Academic Probation Warning (< 2.00)', desc: 'Below 2.00 graduation requirement; review Retake Planner', colorClass: 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30', icon: 'fa-triangle-exclamation' };
+  return { badge: 'Probation Alert', title: 'Academic Probation Warning (< 2.00)', desc: 'Below 2.00 graduation requirement; review Retake calculator', colorClass: 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30', icon: 'fa-triangle-exclamation' };
 }
 
 // ============================================================================
@@ -617,7 +622,7 @@ function renderDashboard(metrics) {
   paceBanner.innerHTML = html`<span>${paceStatus}</span><span class="font-mono text-sm">${metrics.effectiveAttendedTerms} Attended Terms × ${avgLoad} Cr</span>`;
 
   // CGPA & Audit Snapshot
-  document.getElementById('dash-cgpa-big').textContent = cgpa.toFixed(2);
+  document.getElementById('dash-cgpa-big').textContent = (gradedCredits > 0 ? cgpa.toFixed(2) : '—');
   const targetVal = parseFloat(document.getElementById('goal-target-cgpa').value) || 3.50;
   document.getElementById('dash-target-cgpa').textContent = targetVal.toFixed(2);
 
@@ -630,7 +635,7 @@ function renderDashboard(metrics) {
   document.getElementById('audit-overall-badge').className = `font-bold text-${metrics.auditBadgeColor}-500`;
   document.getElementById('audit-cgpa').innerHTML = metrics.cgpaMet
     ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${cgpa.toFixed(2)} Pass</span>`
-    : html`<span class="text-amber-500">${cgpa.toFixed(2)} / 2.00</span>`;
+    : html`<span class="text-amber-500">${gradedCredits > 0 ? cgpa.toFixed(2) : '—'} / 2.00</span>`;
   document.getElementById('audit-credits').innerHTML = metrics.creditsMet
     ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)}</span>`
     : html`<span>${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)} Cr</span>`;
@@ -740,7 +745,7 @@ function renderDashboard(metrics) {
         <span class="font-bold text-amber-500">${retakeList.length} Retake Candidate(s)</span>
         <span class="text-slate-500 block text-sm">Courses with B- or lower / F</span>
       </div>
-      <button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify(["retakes"])}" class="px-2.5 py-1 rounded-xl text-sm font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition">Retake Planner &rarr;</button>
+      <button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify(["retakes"])}" class="px-2.5 py-1 rounded-xl text-sm font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition">Retake calculator &rarr;</button>
     `;
   } else {
     retakeAlert.innerHTML = html`<div class="text-sm text-emerald-500 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Zero low-grade retake alerts</div>`;
@@ -1006,7 +1011,7 @@ function renderAcademicRecordTab(metrics) {
 
   const tbody = document.getElementById('academic-record-tbody');
   if (codes.length === 0) {
-    tbody.innerHTML = html`<tr><td colspan="6" class="py-6 text-center text-slate-400">No course attempts recorded yet. Paste your UCAM history above or select grades in the Curriculum tab.</td></tr>`;
+    tbody.innerHTML = html`<tr><td colspan="6" class="py-6 text-center text-slate-400">Your course record is empty. Paste UCAM history or add a course above. <button class="primary-button" data-ui-click="focusCourseImport">Paste course history</button></td></tr>`;
     return;
   }
 
@@ -1548,24 +1553,12 @@ function renderAdvising(metricsOverride = null) {
     prereqWarnings.length + coreqWarnings.length === 0 ? 'Prereqs & Coreqs OK' : `${prereqWarnings.length + coreqWarnings.length} Prereq/Coreq Alert(s)`;
 
   // Connected Live Estimates (CGPA, Fee, Post-Term Graduation %)
-  let liveAdvPts = metrics.totalGradePoints;
-  let liveAdvCr = metrics.gradedCredits;
-  selectedObjs.forEach(o => {
-    const code = o.code;
-    const cr = o.credits || 3.0;
-    const existing = metrics.classifiedCourses.find(c => c.code === code && (c.record.status === 'COMPLETED' || c.record.status === 'FAILED'));
-    if (existing && existing.record.point !== null) {
-      if (3.67 > existing.record.point) {
-        liveAdvPts += cr * (3.67 - existing.record.point);
-      }
-    } else {
-      liveAdvCr += cr;
-      liveAdvPts += cr * 3.67;
-    }
-  });
+  const termProjection = window.UIU_LOGIC.projectTerm(metrics.classifiedCourses, appState.courseHistory, selectedObjs.map(o => ({ code: o.code, credits: o.credits || 3, grade: 'A-' })), {}, appState.profile.retakePolicy);
+  const liveAdvPts = metrics.totalGradePoints + termProjection.pointDelta;
+  const liveAdvCr = metrics.gradedCredits + termProjection.creditDelta;
   const rawLiveCgpa = liveAdvCr > 0 ? (liveAdvPts / liveAdvCr) : 0;
   const projCgpa = Math.round((rawLiveCgpa + Number.EPSILON) * 100) / 100;
-  document.getElementById('adv-live-cgpa').textContent = `${projCgpa.toFixed(2)} (@A-)`;
+  document.getElementById('adv-live-cgpa').textContent = liveAdvCr > 0 ? `${projCgpa.toFixed(2)} (assuming A−)` : '—';
 
   const estPayable = selectedCr * (appState.profile.customTuitionOverride || program.tuitionPerCredit) + program.termFee + program.labFeePerTerm;
   document.getElementById('adv-live-fee').textContent = `Tk ${estPayable.toLocaleString()}`;
@@ -1603,7 +1596,7 @@ function renderAdvising(metricsOverride = null) {
     diagBox.innerHTML = joinHtml(allAlerts.map(a => html`<div class="p-2 rounded-xl ${a.startsWith('TIME CONFLICT') ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'} text-sm font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${a}</div>`),'');
   }
 
-  // Render Saved Advising Plans
+  // Render Saved Saved term plans
   const savedEl = document.getElementById('saved-advising-plans-list');
   savedEl.innerHTML = joinHtml((appState.savedAdvisingPlans || []).map(pl => html`
     <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-sm">
@@ -1634,7 +1627,7 @@ function toggleAdvisingByCourseCode(code) {
   if (!appState.advisingSelection.includes(normalizedCode)) appState.advisingSelection.push(normalizedCode);
   saveAppState();
   refreshAllViews();
-  showToast(`Added ${normalizedCode} to Advising Plan!`, 'success');
+  showToast(`Added ${normalizedCode} to Saved term plan!`, 'success');
 }
 
 function setAdvisingExamSlot(code, field, value) {
@@ -1654,7 +1647,7 @@ function clearAdvisingSelection() {
 
 function saveCurrentAdvisingPlan() {
   const nameInput = document.getElementById('adv-plan-name-input');
-  const name = (nameInput.value || '').trim() || `Advising Plan #${appState.savedAdvisingPlans.length + 1}`;
+  const name = (nameInput.value || '').trim() || `Saved term plan #${appState.savedAdvisingPlans.length + 1}`;
   appState.savedAdvisingPlans.push({
     id: 'plan-' + Date.now(),
     name,
@@ -1977,12 +1970,12 @@ function updateCalculatorSummaryTotals(metricsOverride = null) {
   const projectedCgpa = Math.round((rawProjectedCgpa + Number.EPSILON) * 100) / 100;
   const delta = Math.round((projectedCgpa - baseCgpa + Number.EPSILON) * 100) / 100;
 
-  document.getElementById('calc-current-cgpa').textContent = baseCgpa.toFixed(2);
+  document.getElementById('calc-current-cgpa').textContent = baseCredits > 0 ? baseCgpa.toFixed(2) : '—';
   document.getElementById('calc-graded-credits').textContent = baseCredits.toFixed(1);
-  document.getElementById('calc-projected-tgpa').textContent = tgpa.toFixed(2);
+  document.getElementById('calc-projected-tgpa').textContent = nextCr > 0 ? tgpa.toFixed(2) : '—';
   document.getElementById('calc-next-credits').textContent = nextCr.toFixed(1);
-  document.getElementById('calc-projected-cgpa').textContent = projectedCgpa.toFixed(2);
-  document.getElementById('calc-cgpa-delta').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`;
+  document.getElementById('calc-projected-cgpa').textContent = simTotalCr > 0 ? projectedCgpa.toFixed(2) : '—';
+  document.getElementById('calc-cgpa-delta').textContent = baseCredits > 0 && simTotalCr > 0 ? `${delta >= 0 ? '+' : ''}${delta.toFixed(2)}` : '—';
 
   renderCoursesByGradeInspector(metrics);
   calculateTargetGoal(metrics, baseCgpa, baseCredits, basePoints);
@@ -2196,11 +2189,11 @@ function renderRetakePlanner(metricsOverride = null) {
   const gain = Math.round((afterCgpa - metrics.cgpa + Number.EPSILON) * 1000) / 1000;
   const estFee = projection.fee;
 
-  document.getElementById('retake-cgpa-before').textContent = metrics.cgpa.toFixed(2);
-  document.getElementById('retake-cgpa-after').textContent = afterCgpa.toFixed(2);
-  document.getElementById('retake-cgpa-gain').textContent = `${gain >= 0 ? '+' : ''}${gain.toFixed(3)}`;
+  document.getElementById('retake-cgpa-before').textContent = metrics.gradedCredits > 0 ? metrics.cgpa.toFixed(2) : '—';
+  document.getElementById('retake-cgpa-after').textContent = projectedCredits > 0 ? afterCgpa.toFixed(2) : '—';
+  document.getElementById('retake-cgpa-gain').textContent = metrics.gradedCredits > 0 ? `${gain >= 0 ? '+' : ''}${gain.toFixed(3)}` : '—';
   document.getElementById('retake-total-cr').textContent = `${retakeCr.toFixed(1)} Cr`;
-  document.getElementById('retake-est-fee').textContent = `Tk ${estFee.toLocaleString()} (first repeat 50%; later repeats full fee)`;
+  document.getElementById('retake-est-fee').textContent = `Tk ${estFee.toLocaleString()}`;
 
   const candidates = metrics.classifiedCourses.filter(c =>
     c.record.status === 'FAILED' || (c.record.status === 'COMPLETED' && c.record.point !== null && c.record.point <= 3.33)
@@ -2208,7 +2201,7 @@ function renderRetakePlanner(metricsOverride = null) {
 
   const listEl = document.getElementById('retake-candidates-list');
   if (candidates.length === 0) {
-    listEl.innerHTML = html`<div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-center text-sm text-slate-400">No courses with B+ or lower found in your record.</div>`;
+    listEl.innerHTML = html`<div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-center text-sm text-slate-400">No retake candidates. Add graded courses in My courses to compare retakes.<br><button class="primary-button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]">Open My courses</button></div>`;
     return;
   }
 
@@ -2311,7 +2304,7 @@ function syncAdvisingToFees() {
     document.getElementById('fee-retake-credits').value = retakeCr;
   }
   renderFeeCalculator(metrics);
-  showToast('Loaded selected Advising credits into Fee Calculator!', 'success');
+  showToast('Loaded selected Plan next term credits into Fee Calculator!', 'success');
 }
 
 function renderFeeCalculator(metricsOverride = null) {
@@ -2482,7 +2475,7 @@ function renderGraduationAudit(metricsOverride = null) {
     {
       title: `2. Minimum Graduation CGPA (≥ ${curriculum.minGraduationCgpa.toFixed(2)})`,
       passed: metrics.cgpaMet,
-      detail: `Current Official Record CGPA: ${cgpa.toFixed(2)}`
+      detail: `Current record CGPA: ${metrics.gradedCredits > 0 ? cgpa.toFixed(2) : '—'}`
     },
     {
       title: '3. Category Credit Minimums',
@@ -3097,7 +3090,7 @@ function renderReports(metricsOverride = null) {
       </div>
       <div>
         <div class="text-xs uppercase font-bold text-slate-400">CGPA &amp; Audit Verdict</div>
-        <div class="font-bold text-base font-mono mt-0.5">CGPA: ${metrics.cgpa.toFixed(2)}</div>
+        <div class="font-bold text-base font-mono mt-0.5">CGPA: ${metrics.gradedCredits > 0 ? metrics.cgpa.toFixed(2) : '—'}</div>
         <div class="text-uiu-500 font-bold">${metrics.auditOverallStatus}</div>
       </div>
     </div>
@@ -3219,15 +3212,14 @@ function loadDemoProfile(notify = true) {
 }
 
 function removeDemoData() {
-  appState = createDefaultState();
-  appState.isDemo = false;
-  appState.courseHistory = {};
-  appState.advisingSelection = [];
-  appState.examSelection = [];
+  if (!appState.isDemo) return;
+  const original = safeGetStorage('uiu_compass_before_demo');
+  try { appState = original ? window.UIU_LOGIC.validateBackup({ schemaVersion: 2, state: JSON.parse(original) }, createDefaultState(), DATA_BUNDLE) : createDefaultState(); }
+  catch { showToast('The previous workspace could not be restored. Export a backup before resetting.', 'error'); return; }
   saveAppState();
-  syncSetupInputsFromState();
-  refreshAllViews();
-  showToast('Demo data removed. Your workspace is now clean!', 'info');
+  selectedRetakes = {}; simNextCourses = [];
+  populateProgramAndCurriculumSelectors(); syncSetupInputsFromState(); refreshAllViews(); switchTab('dashboard');
+  showToast('Returned to your workspace.', 'success');
 }
 
 function dismissDemoBanner() {
@@ -3385,29 +3377,142 @@ function runBuiltInUnitTests() {
 // ============================================================================
 // NAVIGATION, LANGUAGE (EN/BN), THEME & UTILITIES
 // ============================================================================
-function switchTab(tabId) {
+const WORKSPACE_GROUPS = {
+  dashboard: { name: 'Home', description: 'Your academic progress, in one place.', sections: [['dashboard', 'Progress'], ['graduation', 'Graduation check']] },
+  record: { name: 'My courses', description: 'Import your results, add grades or browse your curriculum.', sections: [['record', 'Course record'], ['curriculum', 'Course catalog']] },
+  advising: { name: 'Plan next term', description: 'Choose courses you are eligible to take. A corequisite must be taken before or in the same term.', sections: [['advising', 'Plan next term']] },
+  cgpa: { name: 'CGPA and retakes', description: 'Compare your current record with a possible next term or retake. TGPA means the average for one term.', sections: [['cgpa', 'Term simulator'], ['retakes', 'Retake calculator']] },
+  tools: { name: 'Tools', description: 'Fees, exam clashes and documents for your studies.', sections: [['fees', 'Fees'], ['exams', 'Exam clashes'], ['tools', 'Cover page'], ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']] }
+};
+function workspaceGroup(tabId) {
+  return Object.keys(WORKSPACE_GROUPS).find(key => WORKSPACE_GROUPS[key].sections.some(([id]) => id === tabId)) || 'dashboard';
+}
+function switchTab(tabId, focus = true) {
   const target = document.getElementById(`tab-${tabId}`);
   if (!target) return;
+  const group = workspaceGroup(tabId);
   currentTab = tabId;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   target.classList.remove('hidden');
+  for (const [key] of Object.entries(WORKSPACE_GROUPS)) {
+    const button = document.getElementById(`tab-btn-${key}`);
+    if (key === group) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  const config = WORKSPACE_GROUPS[group];
+  document.getElementById('workspace-title').textContent = config.name;
+  document.getElementById('workspace-description').textContent = config.description;
+  const nav = document.getElementById('section-nav');
+  nav.hidden = config.sections.length === 1;
+  nav.setAttribute('aria-label', `${config.name} sections`);
+  nav.innerHTML = joinHtml(config.sections.map(([id, name]) => html`<button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}" ${tabId === id ? trustedHtml('aria-current="page"') : ''}>${name}</button>`));
+  document.getElementById('onboarding-complete').hidden = !showOnboardingComplete || appState.isDemo || tabId !== 'dashboard';
+  installNumberExplanations();
+  refreshCalculationHelp();
+  if (focus) document.getElementById('workspace-title').focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
 
-  document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-    btn.className = 'nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition';
-  });
-  const activeBtn = document.getElementById(`tab-btn-${tabId}`);
-  if (activeBtn) {
-    activeBtn.className = 'nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-uiu-500 text-uiu-600 dark:text-uiu-400 whitespace-nowrap flex items-center gap-1.5 transition';
-    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+const ONBOARDING_KEY = 'uiu_compass_onboarding_v1';
+let onboardingStep = 3;
+let showOnboardingComplete = false;
+function hasAcademicRecord() { return Object.values(appState.courseHistory || {}).some(rows => rows.length > 0) || appState.profile.transferCredits > 0; }
+function initializeWorkspaceUX() {
+  const saved = safeGetStorage(ONBOARDING_KEY);
+  // Existing records and migrated workspaces need no onboarding decision.
+  onboardingStep = hasAcademicRecord() || saved === 'done' ? 3 : saved === 'courses' ? 2 : 1;
+  if (hasAcademicRecord()) safeSetStorage(ONBOARDING_KEY, 'done');
+}
+function onboardingNext() {
+  if (onboardingStep === 1) {
+    const year = Number(document.getElementById('setup-admission-year').value);
+    if (!Number.isInteger(year) || year < 2015 || year > 2030) { showToast('Enter an admission year from 2015 to 2030.', 'error'); return; }
+    onboardingStep = 2; safeSetStorage(ONBOARDING_KEY, 'courses');
+    document.getElementById('program-setup').open = false;
+    switchTab('record');
+  } else {
+    onboardingStep = 3; showOnboardingComplete = true; safeSetStorage(ONBOARDING_KEY, 'done'); switchTab('dashboard');
   }
-  const mobileSelect = document.getElementById('mobile-tab-select');
-  if (mobileSelect && mobileSelect.value !== tabId) mobileSelect.value = tabId;
-  const more = document.getElementById('more-sections');
-  if (more) {
-    more.open = false;
-    more.classList.toggle('has-active-section', !!activeBtn && more.contains(activeBtn));
+  refreshAllViews();
+}
+function onboardingBack() {
+  onboardingStep = 1; safeSetStorage(ONBOARDING_KEY, 'profile'); switchTab('dashboard'); refreshAllViews();
+}
+function trySampleData() {
+  if (hasAcademicRecord() && !appState.isDemo) { showToast('Sample mode is available in an empty workspace. Export your records before changing workspaces.', 'info'); return; }
+  if (!appState.isDemo && !safeSetStorage('uiu_compass_before_demo', JSON.stringify(appState))) return;
+  onboardingStep = 3; safeSetStorage(ONBOARDING_KEY, 'done');
+  loadDemoProfile(false); switchTab('dashboard');
+}
+function refreshWorkspaceUX(metrics) {
+  const onboarding = document.getElementById('onboarding');
+  onboarding.hidden = onboardingStep === 3 || appState.isDemo;
+  document.body.classList.toggle('onboarding-first', onboardingStep === 1);
+  if (onboardingStep === 1) document.getElementById('program-setup').open = true;
+  document.getElementById('onboarding-step').textContent = `Step ${onboardingStep} of 3 · Program → Courses → Home`;
+  document.getElementById('onboarding-title').textContent = onboardingStep === 1 ? 'Choose your program and admission term' : 'Import or add your courses';
+  document.getElementById('onboarding-description').textContent = onboardingStep === 1 ? 'Use your admission term to choose the right curriculum. You can change it later.' : 'Paste UCAM history below or add courses manually. Then continue to Home to see your progress.';
+  document.getElementById('onboarding-next').textContent = onboardingStep === 1 ? 'Continue to My courses' : 'Continue to Home';
+  document.getElementById('onboarding-back').hidden = onboardingStep !== 2;
+  document.getElementById('onboarding-sample').hidden = onboardingStep !== 2 || hasAcademicRecord();
+  document.getElementById('getting-started-note').classList.toggle('hidden', hasAcademicRecord() || onboardingStep < 3);
+  // One contextual message at a time: first-run guidance or sample status.
+  document.getElementById('demo-banner').classList.toggle('hidden', !appState.isDemo);
+  document.getElementById('onboarding-complete').hidden = !showOnboardingComplete || appState.isDemo || currentTab !== 'dashboard';
+  document.getElementById('migration-banner').hidden = true;
+  for (const button of document.querySelectorAll('#main-tab-nav button')) button.disabled = onboardingStep === 1 && button.id !== 'tab-btn-dashboard';
+  installNumberExplanations();
+  refreshCalculationHelp();
+}
+const CALCULATION_HELP = {
+  dashboard: 'Completed credits count passed, S, waived and transfer courses once; running and planned courses are separate. Degree completion = completed credits ÷ required degree credits, capped at 100%. Remaining credits = required − completed. Terms left = remaining ÷ your average term load, rounded up. Pace compares completed credits with attended terms minus breaks × average load; it is an estimate, not a registration requirement. Grade distribution counts courses under the selected repeat rule. Each category is capped at its required credits; elective and specialization requirements follow the selected curriculum.',
+  record: 'Course credits come from your imported attempts or the selected curriculum. Course totals count each completed course once. CGPA = sum of grade points × credits ÷ graded credits, using your selected repeat rule. W, I, dropped, running and planned work does not add earned credits. S, waived and transfer credits do not add GPA points.',
+  curriculum: 'Eligibility checks completed prerequisites and credit gates. A corequisite can be completed earlier or planned in the same term. Category requirements and course credits come from the selected curriculum. Search and status filters change the displayed counts, not your record.',
+  advising: 'Planned credits add the credits of selected courses. The projected CGPA assumes A− for selected work and applies the selected repeat rule. Estimated tuition uses the program rate or your override. Same exam day and time slot produces a clash; these are exam slots, not class schedules. Eligibility checks prerequisites and corequisites against your completed record and planned courses.',
+  cgpa: 'CGPA = total credit-weighted grade points ÷ graded credits. TGPA = simulated term grade points ÷ simulated term credits. A dash means there are no applicable graded credits. Projections replace or include repeat attempts using your selected counting rule; a repeated course is not added twice. Required target GPA = (target CGPA × final graded credits − current points) ÷ remaining graded credits. A required GPA above 4.00 is not achievable with those inputs.',
+  retakes: 'Highest grade uses the best graded attempt; Latest grade uses the last graded attempt; All attempts averages graded attempts by credit weight. Before and after CGPA use total grade points ÷ graded credits under that rule. Boost = after − before. Earned degree credits count a passed course once. First retake tuition is 50% of course credits × per-credit rate; later repeats use 100%. Ordinary waivers do not reduce retake fees.',
+  fees: 'Regular tuition = regular credits × per-credit rate. Waiver savings = eligible regular tuition × waiver percentage. Non-waivable credits receive no waiver. First retake credits receive a 50% concession; later retakes use full tuition. Total adds tuition, term/lab/other charges and previous balance, then subtracts concessions. Remaining payable is total minus payments, floored at zero. Scholarship estimates use the selected category, qualifying GPA, minimum registered credits and incomplete/improvement conditions. Check UIU billing before paying.',
+  graduation: 'Graduation checks CGPA, completed degree credits, required categories, capstone and specialization rules from the selected curriculum. Category credits count completed eligible courses once and are capped at the requirement. A partial or unverified curriculum cannot establish graduation readiness.',
+  exams: 'A clash is two or more selected courses sharing an exam day and slot. Courses with missing slots remain unverified. Published CSE offering data is used only where available; manual overrides take precedence. Displayed slot times map to the routine’s T1–T4 definitions.',
+  reports: 'This report uses the same completed-credit, CGPA, category and graduation calculations as Home. Source verification dates describe the stored dataset, not a live university check.',
+  tools: 'The cover page uses the text you enter. It does not calculate academic results.',
+  settings: 'Backup course counts are the number of course codes with history. Restore validates the entire backup before replacing data; a local recovery copy is kept.',
+  manual: 'Calculations are explained in context. Open a section and select “How are these numbers calculated?”.'
+};
+function refreshCalculationHelp() {
+  const help = document.getElementById('calculation-help');
+  if (!help) return;
+  help.hidden = onboardingStep === 1;
+  document.getElementById('calculation-explanation').textContent = CALCULATION_HELP[currentTab] || CALCULATION_HELP.dashboard;
+}
+
+function focusCourseImport() { switchTab('record'); document.getElementById('ucam-paste-input').focus(); }
+function dismissOnboardingComplete() { showOnboardingComplete = false; document.getElementById('onboarding-complete').hidden = true; }
+function closeNumberExplanation() { document.getElementById('number-explanation').close(); }
+function explainNumber(event) {
+  const button = event.target.closest('.number-help');
+  const target = button?.parentElement;
+  document.getElementById('number-explanation-value').textContent = target ? `Displayed value: ${target.textContent.trim()}` : '';
+  const panel = target?.closest('.tab-panel')?.id.replace('tab-', '') || currentTab;
+  document.getElementById('number-explanation-text').textContent = CALCULATION_HELP[panel] || CALCULATION_HELP.dashboard;
+  document.getElementById('number-explanation').showModal();
+}
+let numberHelpQueued = false;
+function queueNumberHelp() { if (numberHelpQueued) return; numberHelpQueued = true; queueMicrotask(() => { numberHelpQueued = false; installNumberExplanations(); }); }
+function installNumberExplanations() {
+  document.querySelectorAll('.number-help').forEach(button => button.replaceWith(document.createTextNode(button.textContent)));
+  // Numeric outputs, not editable inputs or course identifiers. Each opens the
+  // same contextual explanation as the section help, without changing state.
+  const candidates = document.querySelectorAll('.tab-panel [id], .tab-panel .font-mono, .tab-panel span, .tab-panel strong, #specialization-tracks-container p');
+  for (const element of candidates) {
+    if (element.closest('#tab-tools,#tab-settings,#tab-manual') || !/^(?:[+−~\-]?\d|Tk |CGPA:)/.test(element.textContent.trim()) || element.matches('input,select,textarea,svg,circle,option,datalist,button,a') || element.closest('button,a,label,thead,summary,details:not([open])') || element.children.length || !/[0-9]/.test(element.textContent) || /[A-Z]{2,6}\s*\d{3,4}/.test(element.textContent)) continue;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'number-help'; button.textContent = element.textContent;
+    button.setAttribute('aria-label', `How ${element.textContent.trim()} is calculated`);
+    button.setAttribute('data-ui-click', 'explainNumber'); button.setAttribute('data-ui-click-args', '["$event"]');
+    button.title = 'How this is calculated';
+    element.replaceChildren(button);
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleLanguage() {

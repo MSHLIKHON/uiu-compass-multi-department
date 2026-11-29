@@ -16,12 +16,12 @@
   <!-- JSZip 3.10.1 for client-side Chrome & Firefox Extension ZIP packaging -->
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
-  <script src="./src/tailwind-config.js?v=2.5.0"></script>
+  <script src="./src/tailwind-config.js?v=2.6.0"></script>
 
   <link rel="icon" type="image/svg+xml" href="./assets/compass-mark.svg" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="description" content="A multi-department academic planning workspace for UIU students." />
-  <link rel="stylesheet" href="./src/styles.css?v=2.5.0" />
+  <link rel="stylesheet" href="./src/styles.css?v=2.6.0" />
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-uiu-500 selection:text-white transition-colors duration-200 flex flex-col overflow-x-hidden">
@@ -49,7 +49,7 @@
               </span>
             </div>
             <p id="hud-subtitle" class="text-sm text-slate-500 dark:text-slate-400 font-medium truncate">
-              Multi-Department Academic Planning Platform • United International University
+              Academic planner • United International University
             </p>
           </div>
         </div>
@@ -79,7 +79,7 @@
             <div>
               <div class="text-xs uppercase tracking-wider font-semibold text-slate-400" data-i18n="hud_cgpa">Current CGPA</div>
               <div class="flex items-center gap-1.5">
-                <span id="hud-cgpa" class="text-sm font-bold font-mono text-slate-900 dark:text-white">0.00</span>
+                <span id="hud-cgpa" class="text-sm font-bold font-mono text-slate-900 dark:text-white">—</span>
                 <span id="hud-standing-badge" class="text-xs px-1.5 py-0.5 rounded font-semibold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">N/A</span>
               </div>
             </div>
@@ -92,7 +92,7 @@
               <i class="fa-solid fa-scale-balanced"></i>
             </div>
             <div>
-              <div class="text-xs uppercase tracking-wider font-semibold text-slate-400" data-i18n="hud_pace">Pace vs Expected</div>
+              <div class="text-xs uppercase tracking-wider font-semibold text-slate-400" data-i18n="hud_pace">Credit progress</div>
               <div id="hud-pace-badge" class="text-sm font-bold text-emerald-500">On Track</div>
             </div>
           </div>
@@ -113,145 +113,39 @@
         </div>
       </div>
 
-      <!-- Responsive workspace navigation -->
-      <div class="mobile-section-picker border-t border-slate-100 dark:border-slate-800/60 py-2">
-        <label for="mobile-tab-select" class="sr-only">Choose a workspace section</label>
-        <div class="relative">
-          <i class="fa-solid fa-compass absolute left-3 top-1/2 -translate-y-1/2 text-uiu-500 pointer-events-none"></i>
-          <select id="mobile-tab-select" data-ui-change="switchTab" data-ui-change-args="[&quot;$value&quot;]" class="w-full appearance-none pl-9 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
-            <optgroup label="My progress">
-              <option value="dashboard">Overview</option>
-              <option value="record">My record</option>
-              <option value="curriculum">Courses</option>
-              <option value="graduation">Graduation</option>
-            </optgroup>
-            <optgroup label="Plan ahead">
-              <option value="advising">Plan courses</option>
-              <option value="cgpa">CGPA</option>
-              <option value="retakes">Retake calculator</option>
-              <option value="fees">Fees</option>
-              <option value="exams">Exam routine</option>
-            </optgroup>
-            <optgroup label="More tools">
-              <option value="tools">Student tools</option>
-              <option value="reports">Reports</option>
-              <option value="settings">Settings &amp; backup</option>
-              <option value="manual">Help</option>
-            </optgroup>
-          </select>
-          <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
-        </div>
-      </div>
-
-      <nav id="main-tab-nav" aria-label="Main Platform Sections" class="desktop-section-nav flex items-center gap-1 pt-1 border-t border-slate-100 dark:border-slate-800/60">
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;dashboard&quot;]" id="tab-btn-dashboard" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-uiu-500 text-uiu-600 dark:text-uiu-400 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-chart-pie"></i><span data-i18n="nav_dashboard">Overview</span>
-        </button>
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" id="tab-btn-record" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-cloud-arrow-up"></i><span data-i18n="nav_record">My Record</span>
-        </button>
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;curriculum&quot;]" id="tab-btn-curriculum" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-layer-group"></i><span data-i18n="nav_curriculum">Courses</span>
-          <span id="nav-eligible-badge" class="px-1.5 py-0.2 text-xs rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono">0</span>
-        </button>
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" id="tab-btn-advising" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-compass-drafting"></i><span data-i18n="nav_advising">Plan Courses</span>
-          <span id="nav-advising-badge" class="px-1.5 py-0.2 text-xs rounded-full bg-uiu-500/15 text-uiu-500 font-mono">0 Cr</span>
-        </button>
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]" id="tab-btn-cgpa" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-calculator"></i><span data-i18n="nav_cgpa">CGPA</span>
-        </button>
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;retakes&quot;]" id="tab-btn-retakes" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-rotate-left"></i><span data-i18n="nav_retakes">Retake Calculator</span>
-        </button>
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;fees&quot;]" id="tab-btn-fees" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-coins"></i><span data-i18n="nav_fees">Fees</span>
-        </button>
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" id="tab-btn-graduation" class="nav-tab-btn px-3 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-user-graduate"></i><span data-i18n="nav_graduation">Graduation</span>
-        </button>
-        <details id="more-sections" class="more-sections ml-auto">
-          <summary id="more-sections-summary" class="nav-tab-btn flex items-center gap-1.5" aria-label="More sections"><i class="fa-solid fa-ellipsis"></i> More <i class="fa-solid fa-chevron-down text-xs"></i></summary>
-          <div class="more-sections-menu" aria-label="More tools">
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;exams&quot;]" id="tab-btn-exams" class="nav-tab-btn"><i class="fa-solid fa-calendar-check"></i><span data-i18n="nav_exams">Exam Routine</span></button>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;tools&quot;]" id="tab-btn-tools" class="nav-tab-btn"><i class="fa-solid fa-file-signature"></i><span data-i18n="nav_tools">Student Tools</span></button>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;reports&quot;]" id="tab-btn-reports" class="nav-tab-btn"><i class="fa-solid fa-file-contract"></i><span data-i18n="nav_reports">Reports</span></button>
-            <div class="more-sections-divider"></div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;settings&quot;]" id="tab-btn-settings" class="nav-tab-btn"><i class="fa-solid fa-sliders"></i><span data-i18n="nav_settings">Settings &amp; Backup</span></button>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;manual&quot;]" id="tab-btn-manual" class="nav-tab-btn"><i class="fa-solid fa-circle-question"></i><span data-i18n="nav_manual">Help</span></button>
-          </div>
-        </details>
-      </nav>
+<nav id="main-tab-nav" aria-label="Primary navigation" class="desktop-section-nav">
+<button id="tab-btn-dashboard" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;dashboard&quot;]"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></button>
+<button id="tab-btn-record" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>My courses</span></button>
+<button id="tab-btn-advising" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span>Plan next term</span></button>
+<button id="tab-btn-cgpa" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>CGPA and retakes</span></button>
+<button id="tab-btn-tools" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;fees&quot;]"><i class="fa-solid fa-toolbox" aria-hidden="true"></i><span>Tools</span></button>
+</nav>
+<span id="nav-eligible-badge" hidden></span><span id="nav-advising-badge" hidden></span>
     </div>
   </header>
 
-  <!-- ==================== DEMO MODE & MIGRATION BANNERS ==================== -->
-  <div id="demo-banner" class="hidden bg-uiu-500/10 border-b border-uiu-500/25 text-slate-800 dark:text-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded bg-uiu-500 text-white font-bold uppercase text-xs">Sample Data Mode</span>
-        <span>You are exploring a sample student profile demonstrating charts, prerequisites, advising, fees, and exam conflict detection. Demo data is isolated from real student records.</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="font-semibold text-uiu-600 dark:text-uiu-400 hover:underline">Import My UCAM Data &rarr;</button>
-        <button data-ui-click="removeDemoData" data-ui-click-args="[]" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-500 hover:text-white transition">Remove Demo in 1 Click</button>
-        <button data-ui-click="dismissDemoBanner" data-ui-click-args="[]" aria-label="Dismiss Demo Banner" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-  </div>
-
-  <div id="migration-banner" class="hidden bg-sky-500/10 border-b border-sky-500/25 text-slate-800 dark:text-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-bold uppercase text-xs">Legacy Data Migrated</span>
-        <span>Your existing UIU Compass v1 course history and 141.0-credit profile were safely preserved. Please review or confirm your admission trimester and curriculum version below.</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <button data-ui-click="confirmMigratedCurriculum" data-ui-click-args="[]" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold hover:bg-sky-500 transition">Confirm Curriculum</button>
-      </div>
-    </div>
-  </div>
-
+  <div id="demo-banner" class="hidden context-notice"><strong>Sample data</strong> — These are example records, not your results. <button data-ui-click="removeDemoData">Exit sample</button></div>
+  <div id="migration-banner" hidden></div>
   <!-- ==================== MAIN CONTENT AREA ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-6">
+    <section id="onboarding" class="onboarding-card" aria-labelledby="onboarding-title" hidden>
+      <p id="onboarding-step" class="eyebrow">Step 1 of 3</p>
+      <h2 id="onboarding-title">Choose your program</h2>
+      <p id="onboarding-description">Choose your program and admission term below. We will suggest a curriculum.</p>
+      <div class="onboarding-actions"><button id="onboarding-back" data-ui-click="onboardingBack" class="quiet-button" hidden>Back</button><button id="onboarding-next" data-ui-click="onboardingNext" class="primary-button">Continue</button><button id="onboarding-sample" data-ui-click="trySampleData" class="quiet-button" hidden>Try with sample data</button></div>
+    </section>
+    <p id="onboarding-complete" class="context-notice" hidden>Step 3 of 3 · Home — Your workspace is ready. <button data-ui-click="dismissOnboardingComplete">Got it</button></p>
+    <div class="workspace-heading"><h2 id="workspace-title" tabindex="-1">Home</h2><p id="workspace-description">Your academic progress, in one place.</p></div>
+    <nav id="section-nav" class="section-nav" aria-label="Home sections"></nav>
+    <details id="calculation-help" class="context-help"><summary>How are these numbers calculated?</summary><div id="calculation-explanation"></div></details>
 
     <!-- ======================================================================= -->
     <!-- TAB 1: DASHBOARD & ANALYTICS                                            -->
     <!-- ======================================================================= -->
     <section id="tab-dashboard" class="tab-panel space-y-6">
-      <!-- Clear first-step paths for the most common student tasks -->
-      <section class="welcome-panel" aria-labelledby="welcome-title">
-        <div class="welcome-copy">
-          <span class="eyebrow"><i class="fa-solid fa-location-arrow"></i> Your academic workspace</span>
-          <h2 id="welcome-title">Plan your degree without the guesswork.</h2>
-          <p>Import your academic record once, then use Compass to see progress, choose courses, calculate CGPA, and avoid exam conflicts.</p>
-        </div>
-        <div class="quick-start-grid" aria-label="Quick start actions">
-          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="quick-start-card quick-start-primary">
-            <span class="quick-start-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-            <span><strong>Import record</strong><small>Start with UCAM data</small></span>
-            <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
-          </button>
-          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" class="quick-start-card">
-            <span class="quick-start-icon"><i class="fa-solid fa-compass-drafting"></i></span>
-            <span><strong>Plan courses</strong><small>Build a safe trimester</small></span>
-            <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
-          </button>
-          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]" class="quick-start-card">
-            <span class="quick-start-icon"><i class="fa-solid fa-calculator"></i></span>
-            <span><strong>Check CGPA</strong><small>Project your target</small></span>
-            <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
-          </button>
-          <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;retakes&quot;]" class="quick-start-card">
-            <span class="quick-start-icon"><i class="fa-solid fa-rotate-left"></i></span>
-            <span><strong>Retake calculator</strong><small>Compare CGPA improvement</small></span>
-            <i class="fa-solid fa-arrow-right quick-start-arrow"></i>
-          </button>
-        </div>
-      </section>
-
       <!-- Curriculum & Admission Setup Bar -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <details id="program-setup" class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <summary class="font-bold cursor-pointer">Program and admission settings</summary>
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-xl bg-uiu-500/15 text-uiu-500 flex items-center justify-center text-base">
@@ -276,13 +170,13 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label for="setup-program" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">1. UIU Program / Department</label>
+            <label for="setup-program" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">Program</label>
             <select id="setup-program" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;program&quot;]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
             </select>
           </div>
 
           <div>
-            <label for="setup-admission-term" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">2. Admission Term &amp; Year</label>
+            <label for="setup-admission-term" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">Admission term and year</label>
             <div class="grid grid-cols-2 gap-1.5">
               <select id="setup-admission-term" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;admission&quot;]" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uiu-500">
                 <option value="Spring">Spring</option>
@@ -293,30 +187,29 @@
             </div>
           </div>
 
-          <div class="sm:col-span-2">
-            <label for="setup-curriculum" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">3. Curriculum Version (Reversible anytime)</label>
+          <details class="sm:col-span-2 lg:col-span-3"><summary class="font-semibold cursor-pointer">Curriculum and credit settings</summary>
+          <div>
+            <label for="setup-curriculum" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">Curriculum</label>
             <select id="setup-curriculum" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;curriculum&quot;]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-uiu-500">
             </select>
           </div>
 
           <div>
-            <label for="setup-degree-credits" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">4. Total Degree Credits</label>
+            <label for="setup-degree-credits" class="block text-sm font-bold text-slate-500 dark:text-slate-400 mb-1">Degree credits</label>
             <div class="flex items-center gap-1.5">
               <input id="setup-degree-credits" type="number" step="0.5" min="30" max="240" data-ui-change="updateProfileSetup" data-ui-change-args="[&quot;credits&quot;]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-extrabold text-uiu-500 focus:outline-none focus:ring-2 focus:ring-uiu-500" />
               <span class="text-sm font-mono text-slate-400 shrink-0">Cr</span>
             </div>
           </div>
+          </details>
         </div>
 
         <!-- Dataset Source & Verification Metadata Strip -->
         <div id="curriculum-meta-strip" class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 dark:text-slate-400">
         </div>
-      </div>
+      </details>
 
-      <div id="getting-started-note" class="hidden rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-700 dark:border-sky-900 dark:bg-sky-950/40 dark:text-slate-200">
-        Your record is empty. Choose your program above, then <button type="button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="font-bold text-uiu-600 dark:text-uiu-400 underline underline-offset-2">import UCAM data or add a course</button> to see your real progress.
-      </div>
-
+      <div id="getting-started-note" class="empty-state hidden"><h3>Your progress starts with your courses</h3><p>Add grades to see your CGPA, completed credits and charts.</p><button class="primary-button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]">Add courses</button><button class="quiet-button" data-ui-click="trySampleData">Try with sample data</button></div>
       <!-- Top Analytics Grid: Progress Ring (4 cols) + Actual vs Expected Pace (4 cols) + CGPA & Audit (4 cols) -->
       <div class="requires-record grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Card 1: Degree Completion Progress Ring -->
@@ -386,10 +279,10 @@
         <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-bold uppercase tracking-wider text-sky-500">Actual vs. Expected Pace</span>
+              <span class="text-sm font-bold uppercase tracking-wider text-sky-500">Completed credits vs. expected</span>
               <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Estimate Only</span>
             </div>
-            <h3 class="text-lg sm:text-lg font-bold mt-0.5">Credit Pacing Tracker</h3>
+            <h3 class="text-lg sm:text-lg font-bold mt-0.5">Credit progress</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400">Actual credits come strictly from passed courses + transfer credits, never guessed from admission date.</p>
 
             <div class="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -445,13 +338,13 @@
             <div class="flex items-center justify-between">
               <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">CGPA &amp; Audit Snapshot</span>
               <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">
-                Full Audit &rarr;
+                Graduation check
               </button>
             </div>
 
             <div class="mt-3 flex items-baseline justify-between gap-2">
               <div>
-                <span id="dash-cgpa-big" class="text-4xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">0.00</span>
+                <span id="dash-cgpa-big" class="text-4xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">—</span>
                 <span class="text-sm text-slate-400 font-medium">/ 4.00</span>
               </div>
               <div class="text-right">
@@ -504,7 +397,7 @@
               <i class="fa-solid fa-cubes-stacked text-uiu-500"></i>
               <span data-i18n="cat_progress_title">Curriculum Category Progress</span>
             </h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Click any category card to filter and manage its courses in the Curriculum Matrix</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Click any category card to filter and manage its courses in the Course catalog</p>
           </div>
           <span id="dash-completed-cats-count" class="px-3 py-1 rounded-full text-sm font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
             0 Categories Fulfilled
@@ -523,7 +416,7 @@
               <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Major / Minor / Track Rules</span>
               <h3 class="text-lg font-bold mt-0.5">Specialization Progress</h3>
             </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">Details &rarr;</button>
+            <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">Graduation check</button>
           </div>
           <div id="specialization-tracks-container" class="space-y-3"></div>
         </div>
@@ -546,14 +439,14 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-sm font-bold uppercase tracking-wider text-emerald-500">Next-Term Advisor</span>
-              <button data-ui-click="filterCurriculumBy" data-ui-click-args="[&quot;ELIGIBLE&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">All Eligible &rarr;</button>
+              <button data-ui-click="filterCurriculumBy" data-ui-click-args="[&quot;ELIGIBLE&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">Plan next term</button>
             </div>
             <h3 class="text-lg font-bold">Eligible Next-Trimester Courses</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Prerequisites satisfied based on your completed record:</p>
             <div id="dash-eligible-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
           </div>
           <button data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" class="mt-3 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-uiu-500 hover:bg-uiu-600 text-white transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-compass-drafting"></i> Open Course Advising Planner
+            <i class="fa-solid fa-compass-drafting"></i> Plan next term
           </button>
         </div>
       </div>
@@ -568,14 +461,14 @@
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-uiu-500/15 text-uiu-500">Zero-Setup Mobile &amp; Firefox Friendly</span>
-              <h2 class="text-lg font-bold mt-1">UCAM Copy-Paste Parser &amp; Review</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-uiu-500/15 text-uiu-500">UCAM course history</span>
+              <h2 class="text-lg font-bold mt-1">Import courses</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400">
                 Copy visible text from your signed-in UCAM Course History or Result page and paste it below. Never enter or share your UCAM password.
               </p>
             </div>
             <button data-ui-click="fillSampleUcamPaste" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">
-              <i class="fa-solid fa-flask mr-1"></i> Load Sample UCAM Paste
+              <i class="fa-solid fa-flask mr-1"></i> Show example paste
             </button>
           </div>
 
@@ -628,7 +521,8 @@
 
         <!-- Right 5 Cols: Chrome & Firefox Extension ZIP Downloads + Manual Record Adder -->
         <div class="lg:col-span-5 space-y-5">
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <details id="advanced-import" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <summary class="font-bold cursor-pointer">Other import methods</summary>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/15 text-sky-500">Browser Extensions &amp; Console Script</span>
             <h3 class="text-lg font-bold">Download UCAM Sync WebExtension Packages</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400">
@@ -648,11 +542,11 @@
               </button>
               <pre id="ucam-extractor-code" class="hidden">/* UIU Compass UCAM Safe Extractor */</pre>
             </div>
-          </div>
+          </details>
 
           <!-- Manual Course Attempt Entry -->
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h3 class="text-lg font-bold">Add / Update Course in Academic Record</h3>
+            <h3 class="text-lg font-bold">Add a course</h3>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label for="manual-rec-code" class="block text-sm font-semibold text-slate-500 mb-1">Course Code</label>
@@ -707,7 +601,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-lg font-bold">Saved Academic Course Record &amp; Attempts</h3>
+            <h3 class="text-lg font-bold">Your course record</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400">Supports multiple attempts (retakes/repeats), Running, Planned, Withdrawn (W), and Incomplete (I) statuses.</p>
           </div>
           <div class="flex items-center gap-2">
@@ -797,7 +691,7 @@
         <div id="prereq-diagnostics-strip" class="text-sm text-slate-500 dark:text-slate-400 pt-1"></div>
       </div>
 
-      <!-- Curriculum Matrix Container -->
+      <!-- Course catalog Container -->
       <div id="curriculum-matrix-container" class="space-y-5"></div>
     </section>
 
@@ -810,7 +704,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Integrated 9-Step Advising Workflow</span>
-            <h2 class="text-lg font-bold">Course Advising Planner &amp; Live Schedule Conflict Checker</h2>
+            <h2 class="text-lg font-bold">Plan next term</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">
               Disclaimer: UIU Compass does not officially register courses. Final course selection must be confirmed in UCAM and with your departmental academic adviser.
             </p>
@@ -863,7 +757,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <span class="text-sm font-bold uppercase tracking-wider text-emerald-500">Priority Engine (1. Retakes &rarr; 2. High Unlocks &rarr; 3. Core &rarr; 4. Category/Track)</span>
-                <h3 class="text-lg font-bold">Smart Advising Recommendations</h3>
+                <h3 class="text-lg font-bold">Suggested courses</h3>
               </div>
               <div class="flex items-center gap-2 text-sm">
                 <label for="adv-min-cr" class="text-slate-400">Min Cr:</label>
@@ -922,7 +816,7 @@
           <div>
             <span class="text-sm uppercase tracking-wider text-uiu-400 font-bold">Current Academic Record</span>
             <div class="flex items-baseline gap-2 mt-1">
-              <span id="calc-current-cgpa" class="text-3xl font-extrabold font-mono">0.00</span>
+              <span id="calc-current-cgpa" class="text-3xl font-extrabold font-mono">—</span>
               <span class="text-sm text-slate-400">CGPA</span>
             </div>
             <p class="text-sm text-slate-400 mt-1">GPA Credits: <span id="calc-graded-credits" class="font-mono text-white font-semibold">0.0</span> Cr</p>
@@ -930,7 +824,7 @@
           <div class="md:border-l md:border-slate-700 md:pl-5">
             <span class="text-sm uppercase tracking-wider text-sky-400 font-bold">Projected Term GPA</span>
             <div class="flex items-baseline gap-2 mt-1">
-              <span id="calc-projected-tgpa" class="text-3xl font-extrabold font-mono text-sky-400">0.00</span>
+              <span id="calc-projected-tgpa" class="text-3xl font-extrabold font-mono text-sky-400">—</span>
               <span class="text-sm text-slate-400">TGPA</span>
             </div>
             <p class="text-sm text-slate-400 mt-1">Simulated Credits: <span id="calc-next-credits" class="font-mono text-white font-semibold">0.0</span> Cr</p>
@@ -938,7 +832,7 @@
           <div class="md:border-l md:border-slate-700 md:pl-5">
             <span class="text-sm uppercase tracking-wider text-emerald-400 font-bold">Projected New CGPA</span>
             <div class="flex items-baseline gap-2 mt-1">
-              <span id="calc-projected-cgpa" class="text-3xl font-extrabold font-mono text-emerald-400">0.00</span>
+              <span id="calc-projected-cgpa" class="text-3xl font-extrabold font-mono text-emerald-400">—</span>
               <span id="calc-cgpa-delta" class="text-sm font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+0.00</span>
             </div>
             <p class="text-sm text-slate-400 mt-1">Includes Simulated Courses + Retakes</p>
@@ -1060,17 +954,17 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="text-sm font-bold uppercase tracking-wider text-rose-500">Retake Policy &amp; Cost-Impact Planner</span>
-            <h2 class="text-lg font-bold">Explicit Retake Policy &amp; Combination Optimizer</h2>
+            <h2 class="text-lg font-bold">CGPA and retakes</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">
               Official UIU tuition policy waives 50% of the course fee on the first retake/repeat attempt, while regular scholarships/waivers do not apply to retake courses.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label for="retake-policy-select" class="text-sm font-bold text-slate-500">Transcript Counting Rule:</label>
+            <label for="retake-policy-select" class="text-sm font-bold text-slate-500">How repeat grades count:</label>
             <select id="retake-policy-select" data-ui-change="updateRetakePolicy" data-ui-change-args="[&quot;$value&quot;]" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
-              <option value="highest">Highest / Better Grade Replaces (UIU Official Policy)</option>
-              <option value="latest">Latest Graded Attempt Replaces</option>
-              <option value="all">Average All Attempts (Historical Audit)</option>
+              <option value="highest">Highest grade</option>
+              <option value="latest">Latest grade</option>
+              <option value="all">All attempts</option>
             </select>
           </div>
         </div>
@@ -1079,11 +973,11 @@
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm">
           <div>
             <span class="text-xs uppercase font-bold text-slate-400">CGPA Before Retakes</span>
-            <div id="retake-cgpa-before" class="text-lg font-extrabold font-mono mt-0.5">0.00</div>
+            <div id="retake-cgpa-before" class="text-lg font-extrabold font-mono mt-0.5">—</div>
           </div>
           <div>
             <span class="text-xs uppercase font-bold text-slate-400">CGPA After Retakes</span>
-            <div id="retake-cgpa-after" class="text-lg font-extrabold font-mono text-emerald-500 mt-0.5">0.00</div>
+            <div id="retake-cgpa-after" class="text-lg font-extrabold font-mono text-emerald-500 mt-0.5">—</div>
           </div>
           <div>
             <span class="text-xs uppercase font-bold text-slate-400">Net CGPA Boost</span>
@@ -1093,7 +987,7 @@
             <span class="text-xs uppercase font-bold text-slate-400">Selected Retake Cr</span>
             <div id="retake-total-cr" class="text-lg font-extrabold font-mono mt-0.5">0.0 Cr</div>
           </div>
-          <div>
+          <div class="col-span-2 sm:col-span-1">
             <span class="text-xs uppercase font-bold text-slate-400">Est. Retake Tuition</span>
             <div id="retake-est-fee" class="text-lg font-extrabold font-mono text-amber-500 mt-0.5">Tk 0</div>
           </div>
@@ -1112,8 +1006,8 @@
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Program- &amp; Batch-Aware Financial Estimator</span>
-              <h2 class="text-lg font-bold">Multi-Department Tuition &amp; Fee Calculator</h2>
+              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Tuition estimate</span>
+              <h2 class="text-lg font-bold">Fees</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400">
                 Disclaimer: This is an estimate based on published UIU rates (<a href="https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/" target="_blank" rel="noopener noreferrer" class="text-uiu-500 underline">Official UIU Tuition Policy</a>), not an official UCAM invoice.
               </p>
@@ -1265,7 +1159,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Curriculum-Specific Graduation Audit</span>
-            <h2 class="text-lg font-bold">Degree Requirements, Capstone &amp; Track Qualification Audit</h2>
+            <h2 class="text-lg font-bold">Graduation check</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">
               Checks total credits, minimum CGPA, compulsory courses, category caps, major/track rules, capstone grade minimums, and unresolved F/I/retake states.
             </p>
@@ -1293,7 +1187,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Course Pre-advising</span>
-            <h2 class="text-lg font-bold">Check Course Exam Conflicts</h2>
+            <h2 class="text-lg font-bold">Exam clashes</h2>
             <p id="exam-metadata-line" class="text-sm text-slate-500 dark:text-slate-400"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1374,8 +1268,8 @@
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5 no-print">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">6 Clean A4 Academic Templates</span>
-              <h2 class="text-lg font-bold">Cover-Page Generator</h2>
+              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Assignment and report documents</span>
+              <h2 class="text-lg font-bold">Cover page</h2>
             </div>
             <button data-ui-click="resetUnsavedCoverFields" data-ui-click-args="[]" class="px-2.5 py-1 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-500">
               Reset Unsaved
@@ -1403,39 +1297,39 @@
             </div>
             <div class="col-span-2">
               <label for="cov-title" class="block text-xs font-bold text-slate-400 mb-1">Report / Assignment Title</label>
-              <input id="cov-title" type="text" value="Design and Implementation of Relational Database Schema" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+              <input id="cov-title" type="text" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
             </div>
             <div>
               <label for="cov-code" class="block text-xs font-bold text-slate-400 mb-1">Course Code</label>
-              <input id="cov-code" type="text" list="uiu-course-catalog-datalist" value="CSE 3521" data-ui-input="handleCoverCourseCodeInput" data-ui-input-args="[&quot;$value&quot;]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input id="cov-code" type="text" list="uiu-course-catalog-datalist" value="" data-ui-input="handleCoverCourseCodeInput" data-ui-input-args="[&quot;$value&quot;]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
               <label for="cov-sec" class="block text-xs font-bold text-slate-400 mb-1">Section &amp; Trimester</label>
-              <input id="cov-sec" type="text" value="Section A • Fall 2026" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input id="cov-sec" type="text" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             </div>
             <div class="col-span-2">
               <label for="cov-course-title" class="block text-xs font-bold text-slate-400 mb-1">Course Title</label>
-              <input id="cov-course-title" type="text" value="Database Management Systems" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input id="cov-course-title" type="text" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             </div>
             <div>
               <label for="cov-fac-name" class="block text-xs font-bold text-slate-400 mb-1">Submitted To (Faculty)</label>
-              <input id="cov-fac-name" type="text" value="Dr. Mohammad Rezwanul Islam" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+              <input id="cov-fac-name" type="text" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
             </div>
             <div>
               <label for="cov-fac-desig" class="block text-xs font-bold text-slate-400 mb-1">Faculty Designation</label>
-              <input id="cov-fac-desig" type="text" value="Associate Professor, Dept. of CSE, UIU" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input id="cov-fac-desig" type="text" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             </div>
             <div>
               <label for="cov-stu-name" class="block text-xs font-bold text-slate-400 mb-1">Student Name</label>
-              <input id="cov-stu-name" type="text" value="Mahmudul Hasan Likhon" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+              <input id="cov-stu-name" type="text" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
             </div>
             <div>
               <label for="cov-stu-id" class="block text-xs font-bold text-slate-400 mb-1">Student ID &amp; Batch</label>
-              <input id="cov-stu-id" type="text" value="011231001 • Batch 231" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+              <input id="cov-stu-id" type="text" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
             </div>
             <div>
               <label for="cov-date" class="block text-xs font-bold text-slate-400 mb-1">Submission Date</label>
-              <input id="cov-date" type="date" value="2026-10-23" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+              <input id="cov-date" type="date" value="" data-ui-input="renderCoverPreview" data-ui-input-args="[]" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
             </div>
             <div class="flex items-end">
               <button data-ui-click="saveReusableCoverProfile" data-ui-click-args="[]" class="w-full py-1.5 px-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold hover:bg-emerald-500 hover:text-white transition">
@@ -1489,7 +1383,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Comprehensive Academic &amp; Financial Dossier</span>
-            <h2 class="text-xl font-bold">UIU Compass — Student Progress, Audit &amp; Source Report</h2>
+            <h2 class="text-xl font-bold">Reports</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">
               Generated for personal planning and academic advising review. Does not replace official UCAM transcripts or bills.
             </p>
@@ -1517,8 +1411,8 @@
         <!-- Left 6 Cols: Versioned JSON Backup, Restore & Safe Migration -->
         <div class="lg:col-span-12 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
           <div>
-            <span class="text-sm font-bold uppercase tracking-wider text-emerald-500">Schema v2.0 • Full State Portability</span>
-            <h2 class="text-lg font-bold mt-0.5">Complete JSON Backup, Restore &amp; Migration</h2>
+            <span class="text-sm font-bold uppercase tracking-wider text-emerald-500">Keep a copy of your records</span>
+            <h2 class="text-lg font-bold mt-0.5">Backup</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">
               Includes Profile, Program, Curriculum Version, Academic History, Running/Planned Courses, Advising Plans, Fee &amp; Scholarship Inputs, CGPA/Retake Scenarios, Exam Routine, Cover-Page Profile, and Preferences.
             </p>
@@ -1572,296 +1466,18 @@
     <!-- TAB 13: SMART USER MANUAL & QUICK WORKFLOW GUIDE                        -->
     <!-- ======================================================================= -->
     <section id="tab-manual" class="tab-panel hidden space-y-6">
-      <!-- Top Hero Banner -->
-      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-lg relative overflow-hidden">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div class="space-y-2 max-w-3xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-uiu-500 text-white">
-              <i class="fa-solid fa-bolt"></i> Smart &amp; Short User Manual (ব্যবহারবিধি)
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              UIU Compass v2.0 — কীভাবে স্মার্টলি ব্যবহার করবেন?
-            </h2>
-            <p class="text-slate-300 text-base leading-relaxed">
-              UIU-এর ১৩টি ডিপার্টমেন্টের শিক্ষার্থীদের জন্য তৈরি সম্পূর্ণ অফলাইন-রেডি একাডেমিক প্ল্যানিং প্ল্যাটফর্ম। নিচে মাত্র ৩টি ধাপে শুরু করার গাইড এবং প্রতিটি ফিচারের সংক্ষিপ্ত কাজের বর্ণনা দেওয়া হলো।
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2.5 shrink-0">
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="px-4 py-2.5 rounded-2xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold text-sm transition flex items-center gap-2 shadow-md">
-              <i class="fa-solid fa-cloud-arrow-up"></i> UCAM ডাটা ইমপোর্ট করুন
-            </button>
-            <button data-ui-click="printPage" data-ui-click-args="[]" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-600 transition flex items-center gap-2">
-              <i class="fa-solid fa-print"></i> Print Manual
-            </button>
-          </div>
-        </div>
-
-        <!-- 3-Step Quick Start Strip -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-700/80">
-          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-uiu-400">Step 1 • প্রোগ্রাম সেটআপ</div>
-            <div class="text-base font-bold text-white">ডিপার্টমেন্ট ও ভর্তি ব্যাচ নির্বাচন</div>
-            <p class="text-sm text-slate-300">ড্যাশবোর্ডে আপনার প্রোগ্রাম (CSE,DS, EEE, BBA, Pharmacy ইত্যাদি) ও ভর্তি ট্রাইমিস্টার সিলেক্ট করলে অটোমেটিক সঠিক কারিকুলাম ও ডিগ্রি ক্রেডিট সেট হবে।</p>
-          </div>
-          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Step 2 • কোর্স রেকর্ড যুক্তকরণ</div>
-            <div class="text-base font-bold text-white">UCAM কপি-পেস্ট অথবা গ্রেড ইনপুট</div>
-            <p class="text-sm text-slate-300">UCAM Course History পেজের টেক্সট কপি করে <strong>Academic Record</strong>-এ পেস্ট করুন অথবা <strong>Curriculum</strong> ট্যাবে গিয়ে সরাসরি কোর্সের গ্রেড সিলেক্ট করুন।</p>
-          </div>
-          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Step 3 • প্ল্যানিং ও টুলস</div>
-            <div class="text-base font-bold text-white">অ্যাডভাইজিং, সিজিপিএ, ফি ও কভার পেজ</div>
-            <p class="text-sm text-slate-300">প্রিরিকুইজিট চেক করে পরবর্তী ট্রাইমিস্টারের কোর্স সাজান, টিউশন ফি ও ওয়েভার হিসাব করুন এবং অ্যাসাইনমেন্টের A4 কভার পেজ তৈরি করুন।</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- All 12 Features Smart Summary Grid -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">All-in-One Feature Guide</span>
-            <h3 class="text-xl font-bold text-slate-900 dark:text-white">প্রতিটি সেকশনের কাজের সংক্ষিপ্ত ও স্মার্ট বর্ণনা</h3>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-bold bg-uiu-500/15 text-uiu-600 dark:text-uiu-400">12 Connected Modules</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- 1. Dashboard -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-uiu-500/15 text-uiu-500 flex items-center justify-center font-bold"><i class="fa-solid fa-chart-pie"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">01 • DASHBOARD</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Dashboard &amp; Pace Tracker</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                ডিগ্রি সম্পন্ন হওয়ার রিং চার্ট, অর্জিত ক্রেডিট বনাম প্রত্যাশিত ক্রেডিট (Actual vs Expected Pace), বর্তমান CGPA, এবং ক্যাটাগরি ও মেজর ট্র্যাকের অগ্রগতি এক নজরে দেখায়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;dashboard&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Dashboard &rarr;
-            </button>
-          </div>
-
-          <!-- 2. Academic Record & UCAM Sync -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-bold"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">02 • UCAM SYNC</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Academic Record &amp; UCAM Parser</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                পাসওয়ার্ড ছাড়াই UCAM-এর রেজাল্ট পেজ থেকে টেক্সট কপি-পেস্ট করলে স্বয়ংক্রিয়ভাবে সব কোর্স, রিটেক অ্যাটেম্পট ও গ্রেড শনাক্ত করে। Chrome/Firefox এক্সটেনশনও ডাউনলোড করা যায়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Academic Record &rarr;
-            </button>
-          </div>
-
-          <!-- 3. Curriculum Matrix -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center font-bold"><i class="fa-solid fa-layer-group"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">03 • CURRICULUM</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Curriculum Matrix &amp; Prerequisites</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                ক্যাটাগরি, ট্রাইমিস্টার বা মেজর ট্র্যাক অনুযায়ী সব কোর্স দেখায়। কোন কোর্স <strong>Eligible</strong>, কোনটি প্রিরিকুইজিটের কারণে <strong>Locked</strong> এবং কোন কোর্স পাস করলে কী আনলক হবে তা জানায়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;curriculum&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Curriculum Matrix &rarr;
-            </button>
-          </div>
-
-          <!-- 4. Course Advising Planner -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold"><i class="fa-solid fa-compass-drafting"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">04 • ADVISING</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Smart Advising &amp; Clash Checker</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                আগামী ট্রাইমিস্টারে কোন কোর্সগুলো আগে নেওয়া উচিত তার প্রায়োরিটি সাজেশন দেয়। সেকশন সিলেক্ট করলে ক্লাস টাইম ও পরীক্ষার রুটিনের কনফ্লিক্ট এবং সম্ভাব্য ফি লাইভ দেখায়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Advising Planner &rarr;
-            </button>
-          </div>
-
-          <!-- 5. CGPA Calculator -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center font-bold"><i class="fa-solid fa-calculator"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">05 • CGPA &amp; GOAL</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">CGPA Calculator (Auto Course Name)</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                কোর্স কোড (যেমন <code>CSE 2215</code>) লিখলেই স্বয়ংক্রিয়ভাবে কোর্সের নাম ও ক্রেডিট বসে যায়। কাঙ্ক্ষিত টার্গেট CGPA (যেমন 3.50) পেতে ভবিষ্যতে গড়ে কত GPA লাগবে তাও হিসাব করে।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open CGPA Calculator &rarr;
-            </button>
-          </div>
-
-          <!-- 6. Retake Planner -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center font-bold"><i class="fa-solid fa-rotate-left"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">06 • RETAKES</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Retake Impact &amp; Cost Optimizer</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                কম গ্রেড পাওয়া কোন কোর্সটি রিটেক দিলে CGPA সবচেয়ে বেশি বাড়বে এবং প্রথম রিটেকে ৫০% ওয়েভারসহ কত টাকা খরচ হবে তা এক ক্লিকে তুলনা করে দেখায়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;retakes&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Retake Planner &rarr;
-            </button>
-          </div>
-
-          <!-- 7. Fees & Scholarship -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-500 flex items-center justify-center font-bold"><i class="fa-solid fa-coins"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">07 • FEES &amp; WAIVER</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Tuition, Installment &amp; Scholarship</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                ডিপার্টমেন্টভেদে ক্রেডিট ফি, ল্যাব/সেমিস্টার ফি, ওয়েভার ছাড়, রেজিস্ট্রেশন ডাউনপেমেন্ট (Tk 20,000) এবং ৩ কিস্তির (40%/30%/30%) পূর্ণাঙ্গ হিসাব ও স্কলারশিপ শর্ত যাচাই করে।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;fees&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Fee Calculator &rarr;
-            </button>
-          </div>
-
-          <!-- 8. Graduation Audit -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center font-bold"><i class="fa-solid fa-user-graduate"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">08 • GRADUATION</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Graduation &amp; Major Track Audit</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                গ্র্যাজুয়েশনের ৬টি প্রধান শর্ত (মোট ক্রেডিট, ন্যূনতম ২.০০ CGPA, সব ক্যাটাগরি ক্রেডিট, FYDP/Internship ন্যূনতম গ্রেড ও মেজর ট্র্যাক) পূরণ হয়েছে কি না তা অডিট করে।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Graduation Audit &rarr;
-            </button>
-          </div>
-
-          <!-- 9. Exam Routine -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center font-bold"><i class="fa-solid fa-calendar-check"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">09 • EXAM ROUTINE</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Exam Routine, Clash &amp; .ICS Export</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                Midterm ও Final পরীক্ষার ব্যক্তিগত রুটিন তৈরি করে। একই দিনে বা একই সময়ে দুটি পরীক্ষা পড়লে সতর্কবার্তা দেয় এবং Google/Apple Calendar-এর জন্য <code>.ICS</code> ও PNG ডাউনলোড দেয়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;exams&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Exam Routine &rarr;
-            </button>
-          </div>
-
-          <!-- 10. Student Tools (Cover Page) -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-uiu-500/15 text-uiu-500 flex items-center justify-center font-bold"><i class="fa-solid fa-file-signature"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">10 • COVER PAGE</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Official UIU Logo A4 Cover Generator</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও প্রজেক্টের জন্য আসল UIU লোগোসহ প্রিন্ট-রেডি A4 কভার পেজ তৈরি করে। প্রোফাইল সেভ করে রাখা যায় এবং PDF বা High-Res PNG আকারে নামানো যায়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;tools&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Cover Generator &rarr;
-            </button>
-          </div>
-
-          <!-- 11. Academic Reports -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-500 flex items-center justify-center font-bold"><i class="fa-solid fa-file-contract"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">11 • REPORTS</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">Advising Dossier &amp; Source Register</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                একাডেমিক অ্যাডভাইজারের সাথে পরামর্শ করার জন্য আপনার সম্পূর্ণ প্রগ্রেস সামারি (Privacy-Safe মোডসহ) এবং ১৩টি প্রোগ্রামের অফিসিয়াল UIU সোর্স রেজিস্টার প্রিন্ট করার সুবিধা দেয়।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;reports&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Reports &rarr;
-            </button>
-          </div>
-
-          <!-- 12. Settings & Backup -->
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-slate-500/15 text-slate-500 flex items-center justify-center font-bold"><i class="fa-solid fa-sliders"></i></span>
-                <span class="text-xs font-mono font-bold text-slate-400">12 • BACKUP &amp; QA</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-900 dark:text-white">JSON Backup, Restore &amp; Unit Tests</h4>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                আপনার সব ডেটা ব্রাউজারের লোকাল স্টোরেজে সুরক্ষিত থাকে। অন্য ডিভাইসে নেওয়ার জন্য <strong>Full JSON Backup</strong> ডাউনলোড বা রিস্টোর করতে পারবেন।
-              </p>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;settings&quot;]" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-uiu-500 hover:bg-uiu-500 hover:text-white transition">
-              Open Settings &rarr;
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Smart Interface Shortcuts & Tips Box -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-lightbulb text-amber-500"></i>
-          <span>স্মার্ট টিপস ও কুইক কন্ট্রোল (Smart Tips &amp; Interface Controls)</span>
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-sm">
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
-            <div class="font-bold text-uiu-500 mb-1"><i class="fa-solid fa-text-height mr-1"></i> A- / 100% / A+ ফন্ট জুম</div>
-            <p class="text-slate-600 dark:text-slate-300">উপরের হেডার বার থেকে যেকোনো সময় পুরো অ্যাপের ফন্ট সাইজ বড় বা ছোট করতে পারবেন।</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
-            <div class="font-bold text-emerald-500 mb-1"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto Course Name</div>
-            <p class="text-slate-600 dark:text-slate-300">CGPA ক্যালকুলেটর বা কভার পেজে শুধু কোর্স কোড (`CSE 3521`) লিখলেই কোর্সের নাম ও ক্রেডিট অটো বসে যাবে।</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
-            <div class="font-bold text-sky-500 mb-1"><i class="fa-solid fa-language mr-1"></i> বাংলা / English ও থিম</div>
-            <p class="text-slate-600 dark:text-slate-300">হেডারের বাটন দিয়ে এক ক্লিকে বাংলা/ইংরেজি ভাষা এবং ডার্ক/লাইট মোড পরিবর্তন করা যাবে।</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
-            <div class="font-bold text-purple-500 mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> ১০০% প্রাইভেসি ও অফলাইন</div>
-            <p class="text-slate-600 dark:text-slate-300">আপনার কোনো তথ্য সার্ভারে যায় না; সব ডেটা আপনার নিজস্ব ব্রাউজারে সেভ থাকে।</p>
-          </div>
-        </div>
-      </div>
+      <div class="help-card"><h3>Help</h3><p>Start in My courses, then use Home to review progress or Plan next term to choose courses.</p>
+      <details><summary>Where is my data saved?</summary><p>In this browser, on this device. No account or automatic sync. Download a backup before clearing browser data.</p><button data-ui-click="switchTab" data-ui-click-args="[&quot;settings&quot;]">Open Backup</button></details>
+      <details><summary>What do CGPA and TGPA mean?</summary><p>CGPA is your credit-weighted average across graded courses. TGPA is the average for one term. Non-GPA credits can count toward the degree without changing CGPA.</p></details>
+      <details><summary>How do I import UCAM results?</summary><p>Copy the visible Course History text in UCAM. Paste it into My courses, review the detected rows and confirm. Never share your UCAM password.</p><button data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]">Open My courses</button></details>
+      <details><summary>What is a corequisite?</summary><p>A course you must complete before, or take in the same term as, another course. Plan next term checks both prerequisites and corequisites.</p></details>
+      <details><summary>Why can my result differ from UCAM?</summary><p>Check the curriculum, counting rule and imported attempts. Estimates are not official results or bills. Confirm academic decisions with your adviser and fees with UIU.</p></details>
+      <details><summary>Can I undo a restore or import?</summary><p>Download a backup before replacing records. The app also keeps the previous state in local recovery storage; see the repository recovery instructions if needed.</p></details></div>
     </section>
 
   </main>
 
+  <dialog id="number-explanation" aria-labelledby="number-explanation-title" class="number-explanation"><h2 id="number-explanation-title">How this is calculated</h2><p id="number-explanation-value"></p><p id="number-explanation-text"></p><button class="primary-button" data-ui-click="closeNumberExplanation">Close</button></dialog>
   <!-- ==================== FOOTER ==================== -->
   <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-5 mt-10 bg-white/50 dark:bg-slate-900/50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
@@ -1969,6 +1585,6 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./src/data.js?v=2.5.0" defer></script>
+  <script src="./src/data.js?v=2.6.0" defer></script>
 </body>
 </html>
