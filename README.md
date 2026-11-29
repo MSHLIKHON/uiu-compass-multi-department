@@ -34,7 +34,11 @@ The planner does not use fixed calendar exam dates. The advising auto-fill datas
 
 ## Try the app
 
-Open the [live UIU Compass app](https://mshlikhon.github.io/uiu-compass-multi-department/). New visitors start with an empty record. Select your program, curriculum, and admission information, then import your UCAM history or add courses manually. Your planning data is saved in that browser, so use **More → Settings & Backup** before clearing browser data or switching devices.
+Open the [live UIU Compass app](https://mshlikhon.github.io/uiu-compass-multi-department/). The current Phase 2 improvements are local only and are not on that published version. New visitors start with an empty record: choose a program and admission term, import or add courses, then continue to Home. **Try with sample data** is optional and visibly labels the example workspace. Exiting sample mode restores the previous empty workspace and profile.
+
+The five primary destinations are **Home**, **My courses**, **Plan next term**, **CGPA and retakes**, and **Tools**. Desktop uses the workspace sidebar; mobile uses a fixed bottom navigation. Tools contains Fees, Exam clashes, Cover page, Reports, Backup and Help. Use **Tools → Backup** before clearing browser data or switching devices.
+
+Calculated outputs have a dotted underline: tap or keyboard-activate a number for its explanation. Each section also has **How are these numbers calculated?**. An empty CGPA is shown as a dash; an actual F-only record can still correctly show 0.00.
 
 ## Run locally
 
@@ -99,7 +103,7 @@ Backups are validated before confirmation and again before replacement. The prev
 
 HTML values use central escaping and composed template helpers. Events use a fixed delegated-handler registry. The Content Security Policy disallows inline scripts and eval; inline styles remain allowed for the existing interface and runtime Tailwind. Fonts and interface libraries still load from the explicitly allowed public CDNs. This is not an offline or third-party-free build.
 
-See [PHASE1.md](PHASE1.md) for validation results, limitations and manual verification steps.
+See [PHASE1.md](PHASE1.md) and [PHASE2.md](PHASE2.md) for validation results, limitations and manual verification steps.
 
 ## Feedback
 
