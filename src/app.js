@@ -503,6 +503,8 @@ function renderHeaderAndSetupStrip(metrics) {
   const pct = Math.min(100, Math.round((actualCompletedCredits / reqDegreeCredits) * 100));
 
   document.getElementById('hud-program-pill').textContent = `${program.code} • ${reqDegreeCredits.toFixed(1)} Cr`;
+  document.getElementById('program-summary-name').textContent = program.name;
+  document.getElementById('program-summary-meta').textContent = `${appState.profile.admissionTerm} ${appState.profile.admissionYear} admission · ${reqDegreeCredits.toFixed(1)} credits · ${curriculum.verificationStatus} curriculum`;
   const verPill = document.getElementById('hud-verification-pill');
   verPill.textContent = curriculum.verificationStatus;
   verPill.className = `px-2 py-0.5 text-xs font-bold rounded-full border ${
