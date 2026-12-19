@@ -228,7 +228,7 @@ function getEffectiveDegreeCredits() {
     return Number(p.manualDegreeCreditsOverride);
   }
   const curr = getActiveCurriculum();
-  return Number(curr.totalDegreeCredits || 141.0);
+  return window.UIU_LOGIC.cohortDegreeCredits(p, curr) || 141;
 }
 
 function normalizeCourseCode(rawCode) {
@@ -261,18 +261,30 @@ function computeAcademicMetrics() {
 // ============================================================================
 // INITIALIZATION & TOP-LEVEL UI CONTROLLERS
 // ============================================================================
-function printPage() { window.print(); }
+function printPage() {
+  const targets = { exams: 'exam-results', tools: 'cover-page-a4-preview', reports: 'comprehensive-report-content' };
+  const target = document.getElementById(targets[currentTab]);
+  if (target && (!target.getClientRects().length || target.hidden)) {
+    showToast('Add information before printing or saving a PDF.', 'info');
+    return;
+  }
+  window.print();
+}
 function changeRetakeTarget(code, grade) {
   selectedRetakes[code] = grade;
   refreshAllViews();
 }
 
 function initApp() {
-  window.UIU_LOGIC.installEvents({ explainNumber, closeNumberExplanation, dismissOnboardingComplete, focusCourseImport, onboardingNext, onboardingBack, trySampleData, addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, dismissDemoBanner, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, fillSampleUcamPaste, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, toggleUcamPreviewRow, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
+  window.UIU_LOGIC.installEvents({ readUcamFile, selectImportRows, undoCourseImport, filterRecordCourses, setRecordFilter, editRecordedGrade, compareSavedPlan, setTargetRange, stepExpectedGrade, openPalette, renderPalette, runPaletteCommand, skipSetup, explainNumber, closeNumberExplanation, chooseDataEntry, focusFirstControl, openGlossary, openFirstSetup, resetCourseFilters, focusCourseImport, onboardingNext, onboardingBack, trySampleData, addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, toggleUcamPreviewRow, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
+  installMetricTooltip();
+  installCoreFlowEvents();
   const diagnostics = document.getElementById('unit-test-results-box')?.closest('details');
   if (diagnostics) diagnostics.hidden = new URLSearchParams(window.location.search).get('debug') !== '1';
-  const savedTheme = safeGetStorage(THEME_KEY) || 'light';
-  setTheme(savedTheme);
+  const preference = window.matchMedia('(prefers-color-scheme: dark)');
+  const followSystem = () => setTheme(safeGetStorage(THEME_KEY) || (preference.matches ? 'dark' : 'light'));
+  preference.addEventListener('change', followSystem);
+  followSystem();
   applyUiFontScale(currentUiFontScale);
 
   const savedV2 = safeGetStorage(STORAGE_KEY_V2);
@@ -310,11 +322,24 @@ function initApp() {
   syncSetupInputsFromState();
   syncRunningToSimulator(false);
   applyLanguageStrings();
+  if (typeof ResizeObserver !== 'undefined') {
+    const header = document.getElementById('app-header');
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--sample-sticky-offset', Math.ceil(header.getBoundingClientRect().height) + 'px');
+    }).observe(header);
+  }
   document.addEventListener('input', queueNumberHelp);
   document.addEventListener('change', queueNumberHelp);
   initializeWorkspaceUX();
   refreshAllViews();
-  switchTab(onboardingStep === 2 ? 'record' : 'dashboard', false);
+  switchTab('dashboard', false);
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', registerOfflineWorkspace, { once: true });
+    if (document.readyState === 'complete') registerOfflineWorkspace();
+  }
+}
+function registerOfflineWorkspace() {
+  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline setup failed:', error));
 }
 
 function populateProgramAndCurriculumSelectors() {
@@ -346,7 +371,7 @@ function populateCurriculumDropdownForProgram(programId) {
   // Also populate Curriculum Category dropdown
   const curr = getActiveCurriculum();
   const catSelect = document.getElementById('curriculum-category-select');
-  catSelect.innerHTML = html`<option value="ALL">All ${curr.categories.length} Categories (${curr.totalDegreeCredits} Cr)</option>` +
+  catSelect.innerHTML = html`<option value="ALL">All ${curr.categories.length} Categories (${window.UIU_LOGIC.cohortDegreeCredits(appState.profile, curr)} Cr)</option>` +
     joinHtml(curr.categories.map(cat => html`<option value="${cat.id}">${cat.name} (${cat.requiredCredits} Cr)</option>`),'');
 
   // Populate custom course modal category dropdown
@@ -396,7 +421,7 @@ function updateProfileSetup(changeType) {
     p.curriculumId = recId;
     populateCurriculumDropdownForProgram(p.programId);
     if (p.degreeCreditsSource === 'curriculum-default') {
-      p.degreeCredits = getActiveCurriculum().totalDegreeCredits;
+      p.degreeCredits = window.UIU_LOGIC.cohortDegreeCredits(p, getActiveCurriculum());
       p.manualDegreeCreditsOverride = null;
     }
     p.customTuitionOverride = null;
@@ -408,7 +433,7 @@ function updateProfileSetup(changeType) {
     document.getElementById('setup-curriculum').value = recId;
     populateCurriculumDropdownForProgram(p.programId);
     if (p.degreeCreditsSource === 'curriculum-default') {
-      p.degreeCredits = getActiveCurriculum().totalDegreeCredits;
+      p.degreeCredits = window.UIU_LOGIC.cohortDegreeCredits(p, getActiveCurriculum());
     }
     // Suggest elapsed terms from admission date relative to Fall 2026
     const prog = getActiveProgram();
@@ -420,11 +445,11 @@ function updateProfileSetup(changeType) {
     p.curriculumId = document.getElementById('setup-curriculum').value;
     populateCurriculumDropdownForProgram(p.programId);
     if (p.degreeCreditsSource === 'curriculum-default') {
-      p.degreeCredits = getActiveCurriculum().totalDegreeCredits;
+      p.degreeCredits = window.UIU_LOGIC.cohortDegreeCredits(p, getActiveCurriculum());
     }
   } else if (changeType === 'credits') {
     const entered = parseFloat(document.getElementById('setup-degree-credits').value);
-    const officialDefault = getActiveCurriculum().totalDegreeCredits;
+    const officialDefault = window.UIU_LOGIC.cohortDegreeCredits(p, getActiveCurriculum());
     if (!isNaN(entered) && entered > 0 && Math.abs(entered - officialDefault) > 0.01) {
       p.degreeCreditsSource = 'manual-override';
       p.manualDegreeCreditsOverride = entered;
@@ -445,11 +470,11 @@ function resetDegreeCreditsToDefault() {
   const curr = getActiveCurriculum();
   appState.profile.degreeCreditsSource = 'curriculum-default';
   appState.profile.manualDegreeCreditsOverride = null;
-  appState.profile.degreeCredits = curr.totalDegreeCredits;
+  appState.profile.degreeCredits = window.UIU_LOGIC.cohortDegreeCredits(appState.profile, curr);
   saveAppState();
   syncSetupInputsFromState();
   refreshAllViews();
-  showToast(`Reset total degree credits to official default (${curr.totalDegreeCredits.toFixed(1)} Cr).`, 'success');
+  showToast(`Reset total degree credits to official default (${getEffectiveDegreeCredits().toFixed(1)} Cr).`, 'success');
 }
 
 function confirmMigratedCurriculum() {
@@ -481,7 +506,6 @@ function refreshAllViews() {
   const dashboard = document.getElementById('tab-dashboard');
   dashboard.classList.toggle('workspace-empty', !hasRecord);
   dashboard.classList.toggle('workspace-ready', hasRecord);
-  document.getElementById('getting-started-note').classList.toggle('hidden', hasRecord || onboardingStep < 3);
   renderHeaderAndSetupStrip(metrics);
   renderDashboard(metrics);
   renderAcademicRecordTab(metrics);
@@ -495,6 +519,8 @@ function refreshAllViews() {
   renderExamRoutine(metrics);
   renderCoverPreview();
   renderReports(metrics);
+  refreshImportUndo();
+  renderBackupReminder();
   refreshWorkspaceUX(metrics);
 }
 
@@ -502,43 +528,21 @@ function renderHeaderAndSetupStrip(metrics) {
   const { program, curriculum, reqDegreeCredits, actualCompletedCredits, cgpa, gradedCredits, paceStatus, paceColor } = metrics;
   const pct = Math.min(100, Math.round((actualCompletedCredits / reqDegreeCredits) * 100));
 
-  document.getElementById('hud-program-pill').textContent = `${program.code} • ${reqDegreeCredits.toFixed(1)} Cr`;
   document.getElementById('program-summary-name').textContent = program.name;
   document.getElementById('program-summary-meta').textContent = `${appState.profile.admissionTerm} ${appState.profile.admissionYear} admission · ${reqDegreeCredits.toFixed(1)} credits · ${curriculum.verificationStatus} curriculum`;
-  const verPill = document.getElementById('hud-verification-pill');
-  verPill.textContent = curriculum.verificationStatus;
-  verPill.className = `px-2 py-0.5 text-xs font-bold rounded-full border ${
-    curriculum.verificationStatus === 'Verified'
-      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-  }`;
-
-  document.getElementById('hud-earned-cr').textContent = actualCompletedCredits.toFixed(1);
-  document.getElementById('hud-req-cr').textContent = reqDegreeCredits.toFixed(1);
-  document.getElementById('hud-earned-pct').textContent = `(${pct}%)`;
-  document.getElementById('hud-cgpa').textContent = (gradedCredits > 0 ? cgpa.toFixed(2) : '—');
-
-  const standing = getStandingInfo(cgpa, gradedCredits);
-  const stBadge = document.getElementById('hud-standing-badge');
-  stBadge.textContent = standing.badge;
-  stBadge.className = `text-xs px-1.5 py-0.5 rounded font-bold ${standing.colorClass}`;
-
-  const paceBadge = document.getElementById('hud-pace-badge');
-  paceBadge.textContent = paceStatus;
-  paceBadge.className = `text-sm font-bold text-${paceColor}-500`;
-
   const eligibleCount = metrics.classifiedCourses.filter(c => c.academicStatus === 'ELIGIBLE' && !c.isCategoryFulfilled).length;
   document.getElementById('nav-eligible-badge').textContent = `${eligibleCount}`;
 
   // Credit source badge & reset button
+  const defaultCredits = window.UIU_LOGIC.cohortDegreeCredits(appState.profile, curriculum);
   const srcBadge = document.getElementById('setup-credit-source-badge');
   const resetBtn = document.getElementById('reset-credits-btn');
   if (appState.profile.degreeCreditsSource === 'manual-override' || appState.profile.degreeCreditsSource === 'migrated-legacy') {
-    srcBadge.textContent = `Manual override (Default: ${curriculum.totalDegreeCredits.toFixed(1)} Cr)`;
+    srcBadge.textContent = `Manual override (Default: ${defaultCredits.toFixed(1)} Cr)`;
     srcBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
     resetBtn.classList.remove('hidden');
   } else {
-    srcBadge.textContent = `Official Curriculum Default (${curriculum.totalDegreeCredits.toFixed(1)} Cr)`;
+    srcBadge.textContent = `Degree credit default (${defaultCredits.toFixed(1)} Cr)`;
     srcBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
     resetBtn.classList.add('hidden');
   }
@@ -547,7 +551,7 @@ function renderHeaderAndSetupStrip(metrics) {
   const recCurrId = recommendCurriculumForAdmission(program.id, appState.profile.admissionTerm, appState.profile.admissionYear);
   const recCurr = getCurriculumById(recCurrId);
   document.getElementById('setup-recommendation-text').textContent =
-    `Recommended for ${appState.profile.admissionTerm} ${appState.profile.admissionYear}: ${recCurr.name} • Switching curriculum preserves academic history.`;
+    `Recommended for ${appState.profile.admissionTerm} ${appState.profile.admissionYear}: ${recCurr.name.replace(/\([\d.]+ Cr\)/, '(' + window.UIU_LOGIC.cohortDegreeCredits(appState.profile, recCurr).toFixed(1) + ' Cr)')} • Switching curriculum preserves academic history.`;
 
   const metaStrip = document.getElementById('curriculum-meta-strip');
   metaStrip.innerHTML = html`
@@ -584,72 +588,8 @@ function getStandingInfo(cgpa, gradedCredits) {
 // TAB 1: DASHBOARD RENDERER
 // ============================================================================
 function renderDashboard(metrics) {
-  const { program, curriculum, reqDegreeCredits, actualCompletedCredits, runningCredits, plannedCredits, expectedCompletedCredits, paceDifference, paceStatus, paceColor, cgpa, gradedCredits } = metrics;
-
-  document.getElementById('dash-program-title').textContent = `${program.code} — ${curriculum.name}`;
-  document.getElementById('dash-req-summary').textContent = `Requires ${reqDegreeCredits.toFixed(1)} credits & minimum ${curriculum.minGraduationCgpa.toFixed(2)} CGPA (${program.termSystem} system)`;
-
-  const pct = Math.min(100, Math.round((actualCompletedCredits / reqDegreeCredits) * 100));
-  const runPct = Math.min(100 - pct, Math.round((runningCredits / reqDegreeCredits) * 100));
-  const planPct = Math.min(100 - pct - runPct, Math.round((plannedCredits / reqDegreeCredits) * 100));
-  const remCr = Math.max(0, reqDegreeCredits - actualCompletedCredits);
-  const avgLoad = Math.max(3, Number(appState.profile.avgCreditsPerTerm) || 12);
-  const estTermsLeft = remCr > 0 ? Math.ceil(remCr / avgLoad) : 0;
-
-  const circumference = 263.89;
-  document.getElementById('dash-progress-circle').style.strokeDashoffset = circumference - (pct / 100) * circumference;
-  document.getElementById('dash-ring-pct').textContent = `${pct}%`;
-
-  document.getElementById('dash-earned-cr').textContent = `${actualCompletedCredits.toFixed(1)} Cr`;
-  document.getElementById('dash-running-cr').textContent = `${runningCredits.toFixed(1)} Cr`;
-  document.getElementById('dash-planned-cr').textContent = `${plannedCredits.toFixed(1)} Cr`;
-  document.getElementById('dash-remaining-cr').textContent = `${remCr.toFixed(1)} Cr`;
-  document.getElementById('dash-est-trimesters').textContent = estTermsLeft === 0 ? '0 Terms Left' : `~${estTermsLeft} ${program.termSystem}s (@${avgLoad} Cr)`;
-
-  document.getElementById('dash-bar-completed').style.width = `${pct}%`;
-  document.getElementById('dash-bar-running').style.width = `${runPct}%`;
-  document.getElementById('dash-bar-planned').style.width = `${planPct}%`;
-
-  const gradPill = document.getElementById('dash-grad-status-pill');
-  gradPill.textContent = metrics.auditOverallStatus;
-  gradPill.className = `px-2.5 py-1 rounded-full text-sm font-bold border bg-${metrics.auditBadgeColor}-500/15 text-${metrics.auditBadgeColor}-600 dark:text-${metrics.auditBadgeColor}-400 border-${metrics.auditBadgeColor}-500/30`;
-
-  // Actual vs Expected Credit Progress Card
-  document.getElementById('pace-actual-cr').textContent = `${actualCompletedCredits.toFixed(1)} Cr`;
-  document.getElementById('pace-expected-cr').textContent = `${expectedCompletedCredits.toFixed(1)} Cr`;
-  document.getElementById('pace-diff-cr').textContent = `${paceDifference >= 0 ? '+' : ''}${paceDifference.toFixed(1)} Cr`;
-
-  const paceBanner = document.getElementById('pace-status-banner');
-  paceBanner.className = `mt-3 p-2.5 rounded-xl bg-${paceColor}-500/15 text-${paceColor}-600 dark:text-${paceColor}-400 text-sm font-bold flex items-center justify-between`;
-  paceBanner.innerHTML = html`<span>${paceStatus}</span><span class="font-mono text-sm">${metrics.effectiveAttendedTerms} Attended Terms × ${avgLoad} Cr</span>`;
-
-  // CGPA & Audit Snapshot
-  document.getElementById('dash-cgpa-big').textContent = (gradedCredits > 0 ? cgpa.toFixed(2) : '—');
-  const targetVal = parseFloat(document.getElementById('goal-target-cgpa').value) || 3.50;
-  document.getElementById('dash-target-cgpa').textContent = targetVal.toFixed(2);
-
-  const standing = getStandingInfo(cgpa, gradedCredits);
-  document.getElementById('dash-standing-title').textContent = standing.title;
-  document.getElementById('dash-standing-desc').textContent = standing.desc;
-  document.getElementById('dash-standing-icon').innerHTML = html`<i class="fa-solid ${standing.icon} text-lg"></i>`;
-
-  document.getElementById('audit-overall-badge').textContent = metrics.auditOverallStatus;
-  document.getElementById('audit-overall-badge').className = `font-bold text-${metrics.auditBadgeColor}-500`;
-  document.getElementById('audit-cgpa').innerHTML = metrics.cgpaMet
-    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${cgpa.toFixed(2)} Pass</span>`
-    : html`<span class="text-amber-500">${gradedCredits > 0 ? cgpa.toFixed(2) : '—'} / 2.00</span>`;
-  document.getElementById('audit-credits').innerHTML = metrics.creditsMet
-    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)}</span>`
-    : html`<span>${actualCompletedCredits.toFixed(1)} / ${reqDegreeCredits.toFixed(1)} Cr</span>`;
-  document.getElementById('audit-fydp').innerHTML = metrics.capstoneMet
-    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> Complete</span>`
-    : html`<span>${metrics.capstoneCreditsDone.toFixed(1)} / ${(curriculum.capstoneRule.requiredCredits || 6).toFixed(1)} Cr</span>`;
-  document.getElementById('audit-categories').innerHTML = metrics.categoriesMet
-    ? html`<span class="text-emerald-500"><i class="fa-solid fa-circle-check"></i> ${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length}</span>`
-    : html`<span>${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length} Met</span>`;
-
-  document.getElementById('dash-completed-cats-count').textContent = `${metrics.fulfilledCategoriesCount} / ${curriculum.categories.length} Categories Fulfilled`;
-
+  window.UIU_LOGIC.renderHome(metrics, appState, DATA_BUNDLE);
+  const { curriculum } = metrics;
   // Category Cards
   const catGrid = document.getElementById('category-progress-grid');
   catGrid.innerHTML = joinHtml(curriculum.categories.map(cat => {
@@ -658,7 +598,7 @@ function renderDashboard(metrics) {
     const rPct = Math.min(100 - cPct, Math.round((st.runningCredits / cat.requiredCredits) * 100));
     const isDone = st.completedCredits >= cat.requiredCredits;
     return html`
-      <div data-ui-click="jumpToCategory" data-ui-click-args="${JSON.stringify([cat.id])}" class="cursor-pointer p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 border ${isDone ? 'border-emerald-500/40' : 'border-slate-200/80 dark:border-slate-800'} transition flex flex-col justify-between">
+      <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 border ${isDone ? 'border-emerald-500/40' : 'border-slate-200/80 dark:border-slate-800'} transition flex flex-col justify-between">
         <div>
           <div class="flex items-start justify-between gap-2">
             <div class="w-8 h-8 rounded-xl ${isDone ? 'bg-emerald-500/15 text-emerald-500' : 'bg-uiu-500/15 text-uiu-500'} flex items-center justify-center text-base">
@@ -668,7 +608,7 @@ function renderDashboard(metrics) {
               ${st.completedCredits.toFixed(1)} / ${cat.requiredCredits.toFixed(1)} Cr
             </span>
           </div>
-          <h4 class="text-sm sm:text-base font-bold mt-2 text-slate-900 dark:text-white">${cat.name}</h4>
+          <h4 class="text-sm sm:text-base font-bold mt-2 text-slate-900 dark:text-white"><button class="category-link" data-ui-click="jumpToCategory" data-ui-click-args="${JSON.stringify([cat.id])}">${cat.name} →</button></h4>
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">${cat.note}</p>
         </div>
         <div class="mt-3">
@@ -715,7 +655,6 @@ function renderDashboard(metrics) {
 
   // Grade Distribution Bars
   const totalGradedCount = Object.values(metrics.gradeCounts).reduce((a, b) => a + b, 0);
-  document.getElementById('dash-graded-courses-count').textContent = `${totalGradedCount} Courses`;
   const groups = [
     { label: 'A / A- (3.67–4.00)', keys: ['A', 'A-'], bar: 'bg-emerald-500' },
     { label: 'B+ / B / B- (2.67–3.33)', keys: ['B+', 'B', 'B-'], bar: 'bg-sky-500' },
@@ -738,120 +677,84 @@ function renderDashboard(metrics) {
     `;
   }),'');
 
-  // Retake Watchlist Alert
-  const retakeList = metrics.classifiedCourses.filter(c => c.isRetakeCandidate);
-  const retakeAlert = document.getElementById('dash-retake-alert');
-  if (retakeList.length > 0) {
-    retakeAlert.innerHTML = html`
-      <div class="text-sm">
-        <span class="font-bold text-amber-500">${retakeList.length} Retake Candidate(s)</span>
-        <span class="text-slate-500 block text-sm">Courses with B- or lower / F</span>
-      </div>
-      <button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify(["retakes"])}" class="px-2.5 py-1 rounded-xl text-sm font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition">Retake calculator &rarr;</button>
-    `;
-  } else {
-    retakeAlert.innerHTML = html`<div class="text-sm text-emerald-500 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Zero low-grade retake alerts</div>`;
-  }
-
-  // Eligible Next-Term Courses
-  const eligPicks = metrics.classifiedCourses
-    .filter(c => (c.academicStatus === 'ELIGIBLE' || c.academicStatus === 'ELIGIBLE_COREQ') && !c.isCategoryFulfilled)
-    .sort((a, b) => a.trimester - b.trimester)
-    .slice(0, 6);
-
-  const eligEl = document.getElementById('dash-eligible-list');
-  if (eligPicks.length === 0) {
-    eligEl.innerHTML = html`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400 text-center">All curriculum courses are completed or in progress!</div>`;
-  } else {
-    eligEl.innerHTML = joinHtml(eligPicks.map(c => html`
-      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2 text-sm">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="font-mono font-bold">${c.code}</span>
-            <span class="text-xs px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-700 font-mono">${c.credits} Cr</span>
-            ${c.isOfferedNow ? trustedHtml('<span class="text-xs text-emerald-500 font-bold">• Offered</span>') : ''}
-          </div>
-          <div class="text-sm text-slate-500 truncate">${c.title}</div>
-        </div>
-        <button data-ui-click="setCourseStatus" data-ui-click-args="${JSON.stringify([c.code,"PLANNED"])}" class="px-2 py-1 rounded-lg text-xs font-bold bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white transition shrink-0">
-          + Plan
-        </button>
-      </div>
-    `),'');
-  }
 }
 
-// ============================================================================
 // TAB 2: ACADEMIC RECORD & UCAM COPY-PASTE PARSER (SECTION 12)
 // ============================================================================
-function fillSampleUcamPaste() {
-  const sample = `United International University - UCAM Student Course History
-Term   Course Code   Course Title                                Credits   Grade
-241    ENG 1011      English I                                   3.00      A-
-241    CSE 1111      Structured Programming Language             3.00      C
-242    CSE 1111      Structured Programming Language             3.00      A
-242    CSE 2215      Data Structure and Algorithms I             3.00      A-
-243    ECO 4101      Economics                                   3.00      W
-251    CSE 3521      Database Management Systems                 3.00      Running
-251    CSE 3522      Database Management Systems Laboratory      1.00      I`;
-  document.getElementById('ucam-paste-input').value = sample;
-  parseUcamRawText();
-}
-
-
 function parseUcamRawText() {
   const raw = document.getElementById('ucam-paste-input').value;
   const catalog = [...getActiveCurriculum().courses, ...CURRICULA.flatMap(c => c.courses)];
   parsedUcamRows = window.UIU_LOGIC.parseUcam(raw, catalog);
   document.getElementById('ucam-parse-preview-container').classList.toggle('hidden', !raw.trim());
   if (raw.trim()) renderUcamPreviewTable();
+  else updateUcamSummaryStatsOnly();
 }
-function getUcamParsedSummaryStats() {
-  const chosen = parsedUcamRows.filter(r => r.selected);
-  const droppedCount = parsedUcamRows.filter(r => r.grade === 'DROPPED').length;
-
-  const grouped = {};
-  chosen.forEach(r => {
-    if (r.grade === 'DROPPED') return;
-    if (!grouped[r.code]) grouped[r.code] = [];
-    grouped[r.code].push(r);
-  });
-
-  let completedCredits = 0;
-  let runningCredits = 0;
-
-  Object.keys(grouped).forEach(code => {
-    const attempts = grouped[code];
-    const rec = resolveCourseRecord(code, 'highest', attempts);
-    const cr = attempts[attempts.length - 1].credits || 3.0;
-    if (rec.status === 'COMPLETED') {
-      completedCredits += cr;
-    } else if (rec.status === 'RUNNING') {
-      runningCredits += cr;
-    }
-  });
-
-  return {
-    totalRows: parsedUcamRows.length,
-    selectedRows: chosen.length,
-    completedCredits,
-    runningCredits,
-    droppedCount
-  };
-}
-
 function updateUcamSummaryStatsOnly() {
-  const summaryEl = document.getElementById('ucam-parse-summary');
-  if (!summaryEl || parsedUcamRows.length === 0) return;
-  const stats = getUcamParsedSummaryStats();
-  summaryEl.innerHTML = html`
-    <div class="flex flex-wrap items-center gap-2 text-sm">
-      <span class="font-bold text-slate-700 dark:text-slate-200">Detected ${stats.totalRows} Rows:</span>
-      <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono font-bold">${stats.completedCredits.toFixed(1)} Completed Cr</span>
-      <span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 font-mono font-bold">${stats.runningCredits.toFixed(1)} Running Cr</span>
-      ${stats.droppedCount > 0 ? html`<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono font-semibold">${stats.droppedCount} Dropped (Excluded)</span>` : ''}
-    </div>
-  `;
+  const summary = document.getElementById('ucam-parse-summary');
+  const selected = parsedUcamRows.filter(row => row.selected);
+  const blocked = selected.filter(row => row.grade === 'DROPPED' || ucamRowIssue(row)).length;
+  summary.textContent = parsedUcamRows.length
+    ? `${selected.length} of ${parsedUcamRows.length} selected${blocked ? ` · ${blocked} to fix or deselect` : ''}`
+    : 'No course rows found';
+  document.getElementById('ucam-confirm').disabled = !selected.length || blocked > 0;
+}
+
+function ucamRowIssue(row) {
+  return window.UIU_LOGIC.importRowIssue(row, window.UIU_LOGIC.normalizeCode);
+}
+
+function selectImportRows(select) {
+  for (const row of parsedUcamRows) row.selected = select && row.grade !== 'DROPPED' && !ucamRowIssue(row);
+  renderUcamPreviewTable();
+}
+
+let importFileRequest = 0;
+async function loadUcamFile(file) {
+  if (!file) return;
+  const request = ++importFileRequest;
+  const field = document.getElementById('ucam-paste-input');
+  const message = document.getElementById('ucam-file-message');
+  const previous = field.value;
+  if (!/\.(txt|tsv|csv)$/i.test(file.name) || file.size > 2_000_000) {
+    message.textContent = 'Choose a TXT, TSV or CSV file under 2 MB. For a PDF, copy the result rows and paste them below.';
+    return;
+  }
+  try {
+    const contents = await file.text();
+    if (request !== importFileRequest || field.value !== previous) return;
+    field.value = /\.csv$/i.test(file.name) ? window.UIU_LOGIC.ucamCsvToTsv(contents) : contents;
+    message.textContent = `Loaded ${file.name}. Check the rows below before saving.`;
+    parseUcamRawText();
+  } catch {
+    if (request === importFileRequest) message.textContent = 'The file could not be read. Paste your results below instead.';
+  }
+}
+
+function readUcamFile(event) {
+  loadUcamFile(event.target.files[0]);
+  event.target.value = '';
+}
+
+let importUndo;
+function undoCourseImport() {
+  if (!importUndo || appState.isDemo || JSON.stringify(appState.courseHistory) !== importUndo.after) {
+    showToast('Your course record has changed since the import. Undo is no longer available.', 'info');
+    return;
+  }
+  const nextState = { ...appState, courseHistory: importUndo.before };
+  if (!safeSetStorage(STORAGE_KEY_V2, JSON.stringify(nextState))) {
+    showToast('Could not save the restored course record.', 'error');
+    return;
+  }
+  appState = nextState;
+  importUndo = null;
+  refreshAllViews();
+  showToast('Import undone.', 'success');
+}
+
+function refreshImportUndo() {
+  const undo = document.getElementById('import-undo');
+  if (undo) undo.hidden = !importUndo || appState.isDemo || JSON.stringify(appState.courseHistory) !== importUndo.after;
 }
 
 function renderUcamPreviewTable() {
@@ -859,8 +762,9 @@ function renderUcamPreviewTable() {
   const tbody = document.getElementById('ucam-parse-tbody');
 
   if (parsedUcamRows.length === 0) {
-    summaryEl.textContent = 'Detected 0 Course Rows';
-    tbody.innerHTML = html`<tr><td colspan="8" class="py-4 px-3 text-center text-slate-400">No recognizable course rows found. Ensure text includes a course code (e.g. CSE 1111) and grade.</td></tr>`;
+    updateUcamSummaryStatsOnly();
+    summaryEl.textContent = 'No results found in this paste';
+    tbody.innerHTML = html`<tr><td colspan="8" class="py-4 px-3 text-center text-slate-400">Copy the rows from UCAM’s Course History or Result page. Include each course code, credits and grade.</td></tr>`;
     return;
   }
 
@@ -868,20 +772,18 @@ function renderUcamPreviewTable() {
 
   tbody.innerHTML = joinHtml(parsedUcamRows.map((r, i) => html`
     <tr>
-      <td class="py-2 px-2.5"><input type="checkbox" ${r.selected ? 'checked' : ''} data-ui-change="toggleUcamPreviewRow" data-ui-change-args="${JSON.stringify([i,"$checked"])}" class="accent-uiu-500 rounded" /></td>
-      <td class="py-2 px-2.5"><input type="text" value="${r.code}" data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"code","$value"])}" class="w-24 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
-      <td class="py-2 px-2.5"><input type="text" value="${r.title}" data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"title","$value"])}" class="w-40 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></td>
-      <td class="py-2 px-2.5"><input type="number" step="0.5" value="${r.credits}" data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"credits","$value"])}" class="w-14 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
+      <td class="py-2 px-2.5"><input type="checkbox" ${r.selected ? 'checked' : ''} data-ui-change="toggleUcamPreviewRow" data-ui-change-args="${JSON.stringify([i,"$checked"])}" aria-label="Include row ${i + 1}" class="accent-uiu-500 rounded" /></td>
+      <td class="py-2 px-2.5"><input type="text" value="${r.code}" data-ui-change="editUcamPreviewField" aria-label="Course code, row ${i + 1}" data-ui-change-args="${JSON.stringify([i,"code","$value"])}" class="w-24 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
+      <td class="py-2 px-2.5"><input type="text" value="${r.title}" data-ui-change="editUcamPreviewField" aria-label="Course title, row ${i + 1}" data-ui-change-args="${JSON.stringify([i,"title","$value"])}" class="w-40 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></td>
+      <td class="py-2 px-2.5"><input type="number" step="0.5" value="${r.credits}" data-ui-change="editUcamPreviewField" aria-label="Course credits, row ${i + 1}" data-ui-change-args="${JSON.stringify([i,"credits","$value"])}" class="w-14 px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></td>
       <td class="py-2 px-2.5 font-mono text-xs">${r.term}</td>
       <td class="py-2 px-2.5 font-mono">#${r.attemptNo}</td>
       <td class="py-2 px-2.5">
-        <select data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"grade","$value"])}" class="px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold">
+        <select aria-label="Grade, row ${i + 1}" data-ui-change="editUcamPreviewField" data-ui-change-args="${JSON.stringify([i,"grade","$value"])}" class="px-1.5 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold">
           ${joinHtml(['UNKNOWN','A','A-','B+','B','B-','C+','C','C-','D+','D','F','WAIVED','S','W','I','RUNNING','DROPPED','PLANNED'].map(g => html`<option value="${g}" ${r.grade === g ? 'selected' : ''}>${g === 'UNKNOWN' ? 'Select grade' : (g === 'WAIVED' ? 'WAIVED (Earns Credit)' : (g === 'DROPPED' ? 'DROPPED (Dp - 0 Cr)' : (g === 'RUNNING' ? 'RUNNING (Ongoing - 0 Earned Cr)' : g)))}</option>`),'')}
         </select>
       </td>
-      <td class="py-2 px-2.5 text-xs ${r.warnings.length ? 'text-amber-500 font-semibold' : 'text-emerald-500'}">
-        ${r.warnings.length ? r.warnings.join('; ') : '✓ Verified'}
-      </td>
+      <td id="import-row-note-${i}" class="py-2 px-2.5 text-xs import-row-note">${ucamRowIssue(r) || (r.grade === 'DROPPED' ? 'Dropped courses are skipped.' : 'Ready to save')}</td>
     </tr>
   `),'');
 }
@@ -893,31 +795,31 @@ function toggleUcamPreviewRow(idx, checked) {
 
 function editUcamPreviewField(idx, field, val) {
   if (!parsedUcamRows[idx]) return;
-  if (field === 'credits') parsedUcamRows[idx].credits = parseFloat(val) || 3.0;
-  else if (field === 'code') parsedUcamRows[idx].code = normalizeCourseCode(val);
-  else {
-    parsedUcamRows[idx][field] = val;
-    if (field === 'grade') {
-      if (val === 'DROPPED') parsedUcamRows[idx].selected = false;
-      else if (val !== 'UNKNOWN') parsedUcamRows[idx].selected = true;
-    }
+  const row = parsedUcamRows[idx];
+  row[field] = field === 'credits' ? parseFloat(val) : field === 'code' ? normalizeCourseCode(val) : val;
+  if (field === 'grade' && val === 'DROPPED') {
+    row.selected = false;
+    const checkbox = document.querySelector(`#ucam-parse-tbody tr:nth-child(${idx + 1}) input[type="checkbox"]`);
+    checkbox.checked = false;
   }
+  const note = document.getElementById(`import-row-note-${idx}`);
+  note.textContent = ucamRowIssue(row) || (row.grade === 'DROPPED' ? 'Dropped courses are skipped.' : 'Ready to save');
   updateUcamSummaryStatsOnly();
 }
 
 function applyParsedUcamCourses() {
+  if (appState.isDemo) { showToast('Exit sample before importing your own results.', 'info'); return; }
   const chosen = parsedUcamRows.filter(r => r.selected);
   if (chosen.length === 0) {
     showToast('No rows selected to import.', 'error');
     return;
   }
-  if (chosen.some(r => r.grade === 'UNKNOWN')) {
-    showToast('Select a grade for every checked row before importing.', 'error');
+  if (chosen.some(ucamRowIssue)) {
+    showToast('Fix the highlighted rows or deselect them before saving.', 'error');
     return;
   }
 
-  const replaceEl = document.getElementById('ucam-replace-records');
-  const shouldReplace = replaceEl ? replaceEl.checked : true;
+  const shouldReplace = document.getElementById('ucam-replace-records').checked;
 
   // De-duplicate identical attempts and group by course code
   const grouped = {};
@@ -938,7 +840,11 @@ function applyParsedUcamCourses() {
     });
   });
 
-  const replacement = shouldReplace || appState.isDemo;
+  if (!Object.keys(grouped).length) {
+    showToast('There are no course results to save in the selected rows.', 'error');
+    return;
+  }
+  const replacement = shouldReplace;
   const nextHistory = replacement ? {} : structuredClone(appState.courseHistory);
   for (const [code, attempts] of Object.entries(grouped)) {
     const combined = [...(nextHistory[code] || []), ...attempts];
@@ -953,16 +859,26 @@ function applyParsedUcamCourses() {
   if (replacement && !safeSetStorage('uiu_compass_before_import', JSON.stringify(appState))) {
     showToast('Import cancelled because a recovery copy could not be saved.', 'error'); return;
   }
-  appState.isDemo = false;
-  appState.courseHistory = nextHistory;
-
-  saveAppState();
+  const nextState = { ...appState, courseHistory: nextHistory };
+  if (!safeSetStorage(STORAGE_KEY_V2, JSON.stringify(nextState))) {
+    showToast('The import could not be saved. Your results are unchanged.', 'error');
+    return;
+  }
+  importUndo = { before: appState.courseHistory, after: JSON.stringify(nextHistory) };
+  appState = nextState;
+  markBackupDue();
+  const paste = document.getElementById('ucam-paste-input');
+  if (paste) {
+    paste.value = '';
+    parseUcamRawText();
+  }
   syncSetupInputsFromState();
   refreshAllViews();
-  showToast(`Imported ${chosen.length} course attempt(s) into your academic record!`, 'success');
+  if (!showFirstRealResult()) showToast(`Imported ${chosen.length} course results.`, 'success');
 }
 
 function clearAllCourseHistory() {
+  if (appState.isDemo) { removeDemoData(); return; }
   if (confirm('Are you sure you want to clear all recorded courses? This will reset your academic records so you can start fresh.')) {
     appState.courseHistory = {};
     appState.isDemo = false;
@@ -973,6 +889,7 @@ function clearAllCourseHistory() {
 }
 
 function addManualCourseAttempt() {
+  if (appState.isDemo) { showToast('Exit sample before adding your own results.', 'info'); return; }
   const rawCode = document.getElementById('manual-rec-code').value.trim();
   if (!rawCode) {
     showToast('Please enter a valid Course Code (e.g., CSE 2215).', 'error');
@@ -981,20 +898,23 @@ function addManualCourseAttempt() {
   const code = normalizeCourseCode(rawCode);
   const title = document.getElementById('manual-rec-title').value.trim();
   const credits = parseFloat(document.getElementById('manual-rec-credits').value) || 3.0;
-  const grade = document.getElementById('manual-rec-status').value;
+  const gradeInput = document.getElementById('manual-rec-status');
+  const grade = gradeInput.value;
+  if (!grade) {
+    showToast(appState.language === 'bn' ? 'কোর্সের গ্রেড বেছে নাও।' : 'Choose a grade before saving.', 'error');
+    gradeInput.focus();
+    return;
+  }
   const term = document.getElementById('manual-rec-term').value.trim() || 'Manual';
   const nextHistory = { ...appState.courseHistory, [code]: [...(appState.courseHistory[code] || []), { grade, term, credits, title }] };
   try { window.UIU_LOGIC.validateCourseHistory(nextHistory); }
   catch (error) { showToast(error.message, 'error'); return; }
 
-  if (appState.isDemo) {
-    appState.isDemo = false;
-  }
   appState.courseHistory = nextHistory;
 
   saveAppState();
   refreshAllViews();
-  showToast(`Recorded ${code} (${grade}) in Academic History!`, 'success');
+  if (!showFirstRealResult()) showToast(`Saved ${code} (${grade}).`, 'success');
 }
 
 function deleteCourseHistoryEntry(code) {
@@ -1002,6 +922,35 @@ function deleteCourseHistoryEntry(code) {
   saveAppState();
   refreshAllViews();
   showToast(`Removed ${code} from Academic Record.`, 'info');
+}
+
+let recordStatusFilter = 'ALL';
+let recordCategoryFilter = 'ALL';
+function filterRecordCourses() { renderAcademicRecordTab(computeAcademicMetrics()); }
+function setRecordFilter(type, value) {
+  if (type === 'status') recordStatusFilter = value;
+  else recordCategoryFilter = value;
+  filterRecordCourses();
+  for (const button of document.querySelectorAll('#record-' + type + '-filters button')) {
+    if (button.getAttribute('aria-pressed') === 'true') button.focus();
+  }
+}
+function editRecordedGrade(code, index, grade) {
+  const attempts = appState.courseHistory[code];
+  if (!attempts?.[index] || appState.isDemo) return;
+  const courseHistory = { ...appState.courseHistory,
+    [code]: attempts.map((row, i) => i === index ? { ...row, grade } : row) };
+  window.UIU_LOGIC.validateCourseHistory(courseHistory);
+  const next = { ...appState, courseHistory };
+  if (!safeSetStorage(STORAGE_KEY_V2, JSON.stringify(next))) {
+    filterRecordCourses();
+    showToast('Grade could not be saved. Your previous grade is still in the record.', 'error');
+    return;
+  }
+  appState = next;
+  markBackupDue();
+  refreshAllViews();
+  document.getElementById(`record-grade-${code.replace(/ /g, '-')}-${index}`)?.focus();
 }
 
 function renderAcademicRecordTab(metrics) {
@@ -1017,16 +966,34 @@ function renderAcademicRecordTab(metrics) {
     return;
   }
 
-  tbody.innerHTML = joinHtml(codes.map(code => {
+  const statuses = [['ALL','All statuses'], ['COMPLETED','Completed'], ['FAILED','Failed'], ['RUNNING','In progress'], ['PLANNED','Planned'], ['I','Incomplete'], ['W','Withdrawn'], ['DROPPED','Dropped']];
+  const categories = [['ALL', 'All categories'], ...metrics.curriculum.categories.map(c => [c.id, c.name]), ['other','Outside curriculum']];
+  if (!categories.some(([key]) => key === recordCategoryFilter)) recordCategoryFilter = 'ALL';
+  const filters = (type, options, value) => joinHtml(options.map(([key,label]) =>
+    html`<button class="flow-chip" aria-pressed="${value === key}" data-ui-click="setRecordFilter" data-ui-click-args="${JSON.stringify([type,key])}">${label}</button>`));
+  document.getElementById('record-status-filters').innerHTML = filters('status', statuses, recordStatusFilter);
+  document.getElementById('record-category-filters').innerHTML = filters('category', categories, recordCategoryFilter);
+  const query = document.getElementById('record-search').value.trim().toLowerCase();
+  const rows = codes.map(code => {
     const rec = resolveCourseRecord(code);
-    const catCourse = currMap.get(code) || lookupCourseByCodeSmart(code);
-    const lastAttempt = rec.attempts[rec.attempts.length - 1];
-    const title = catCourse ? catCourse.title : ((lastAttempt && lastAttempt.title) || 'Custom / Elective Course');
-    const credits = catCourse ? catCourse.credits : ((lastAttempt && lastAttempt.credits) || 3.0);
-    const attemptsBadges = joinHtml(rec.attempts.map((a, i) =>
-      html`<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">#${i + 1} (${a.term || 'Term'}): <strong>${a.grade}</strong></span>`
-    ),' ');
-
+    const catalogCourse = currMap.get(code);
+    const last = appState.courseHistory[code].at(-1);
+    return { code, rec, title: catalogCourse?.title || last.title || lookupCourseByCodeSmart(code)?.title || 'Custom course',
+      credits: last.credits, category: catalogCourse?.category || 'other', last };
+  }).filter(row => (!query || (row.code + ' ' + row.title).toLowerCase().includes(query)
+      || row.code.toLowerCase().replace(/\s/g, '').includes(query.replace(/\s/g, '')))
+    && (recordStatusFilter === 'ALL' || row.rec.status === recordStatusFilter || row.last.grade === recordStatusFilter)
+    && (recordCategoryFilter === 'ALL' || row.category === recordCategoryFilter));
+  document.getElementById('record-count-badge').textContent = `${rows.length} of ${codes.length} courses`;
+  tbody.innerHTML = joinHtml(rows.map(({ code, rec, title, credits }) => {
+    const attemptsBadges = joinHtml(appState.courseHistory[code].map((attempt, index) => html`
+      <label class="record-attempt"><span>${attempt.term || 'Attempt ' + (index + 1)}</span>
+        <select id="record-grade-${code.replace(/ /g, '-')}-${index}" aria-label="${code} grade, attempt ${index + 1}"
+          ${appState.isDemo ? 'disabled' : ''} data-ui-change="editRecordedGrade" data-ui-change-args="${JSON.stringify([code,index,'$value'])}">
+          ${joinHtml([...new Set([...GRADE_KEYS, ...ALL_STATUS_KEYS.filter(g => g !== 'NOT_TAKEN'), 'U','DROPPED',attempt.grade])].map(g =>
+            html`<option value="${g}" ${attempt.grade === g ? 'selected' : ''}>${g}</option>`))}
+        </select>
+      </label>`));
     return html`
       <tr>
         <td class="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white">${code}</td>
@@ -1040,6 +1007,7 @@ function renderAcademicRecordTab(metrics) {
       </tr>
     `;
   }),'');
+  if (!rows.length) tbody.innerHTML = html`<tr><td colspan="6" class="p-4">No courses match this search and filters.</td></tr>`;
 }
 
 async function downloadBrowserExtensionZip(browserType) {
@@ -1065,8 +1033,9 @@ async function downloadBrowserExtensionZip(browserType) {
   const popupHtml = html`<!DOCTYPE html><html><head><meta charset="utf-8"><title>UIU Compass Sync</title></head><body style="font-family:sans-serif;width:280px;padding:12px;background:#0f172a;color:#fff"><h3 style="color:#F37021;margin:0 0 8px">UIU Compass Sync</h3><p style="font-size:12px;color:#94a3b8">Open UCAM Course History and click below.</p><script src="popup.js"><\/script></body></html>`;
   const popupJs = `console.log("UIU Compass UCAM Safe Extension Ready");`;
 
-  if (typeof JSZip !== 'undefined') {
-    const zip = new JSZip();
+  const Zip = await loadZipLibrary();
+  if (Zip) {
+    const zip = new Zip();
     zip.file('manifest.json', JSON.stringify(manifest, null, 2));
     zip.file('popup.html', String(popupHtml));
     zip.file('popup.js', popupJs);
@@ -1086,6 +1055,7 @@ async function downloadBrowserExtensionZip(browserType) {
 function setCurriculumStatusFilter(filter) {
   curriculumStatusFilter = filter;
   document.querySelectorAll('.status-pill').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.id === `filter-pill-${filter}`));
     btn.className = 'status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap';
   });
   const active = document.getElementById(`filter-pill-${filter}`);
@@ -1100,6 +1070,7 @@ function setCurriculumGroupMode(mode) {
   ['category', 'trimester', 'track'].forEach(m => {
     const btn = document.getElementById(`group-btn-${m}`);
     if (btn) {
+      btn.setAttribute('aria-pressed', String(m === mode));
       btn.className = m === mode
         ? 'px-2.5 py-1 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-uiu-500 shadow-sm'
         : 'px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400';
@@ -1189,7 +1160,7 @@ function renderCurriculum(metricsOverride = null) {
 
   const container = document.getElementById('curriculum-matrix-container');
   if (filtered.length === 0) {
-    container.innerHTML = html`<div class="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800 text-sm text-slate-400">No courses match the active search/filter.</div>`;
+    container.innerHTML = sectionEmptyState('curriculum');
     return;
   }
 
@@ -1403,13 +1374,17 @@ function detectAdvisingConflicts(selectedCourses) {
   return { classConflicts: [], examConflicts, sameDayWarnings, duplicateCourses };
 }
 
-function getOfficialAdvisingExamSlot(code) {
-  const routine = EXAM_ROUTINES['cse-bscse-fall-2026'];
+const CURRENT_BSCSE_ROUTINE = 'cse-bscse-spring-2027';
+
+function getOfficialAdvisingExamSlot(code, examType = 'Final') {
+  const routine = EXAM_ROUTINES[CURRENT_BSCSE_ROUTINE];
   if (!routine || appState.profile.programId !== routine.programId) return null;
-  return routine.courses[normalizeCourseCode(code)] || null;
+  const entry = routine.courses[normalizeCourseCode(code)];
+  return examType === 'Midterm' && entry?.finalOnly ? { ...entry, day: null, slot: null } : entry || null;
 }
 
 function renderAdvising(metricsOverride = null) {
+  document.getElementById('tab-advising').classList.toggle('first-no-plan', !appState.advisingSelection.length);
   const metrics = metricsOverride || computeAcademicMetrics();
   const { program, classifiedCourses } = metrics;
 
@@ -1470,21 +1445,22 @@ function renderAdvising(metricsOverride = null) {
 
   document.getElementById('advising-offerings-list').innerHTML = joinHtml(filteredCourses.map(c => {
     const isSel = appState.advisingSelection.includes(c.code);
-    const stLabel = c.academicStatus || 'ELIGIBLE';
+    const [stLabel, reason] = window.UIU_LOGIC.courseAvailability(c, appState.advisingSelection);
     return html`
-      <div class="p-3 rounded-2xl border ${isSel ? 'border-uiu-500 bg-uiu-500/10' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} flex items-center justify-between gap-2 text-sm">
+      <article class="plan-picker-card p-3 rounded-2xl border ${isSel ? 'border-uiu-500 bg-uiu-500/10' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} flex items-center justify-between gap-2 text-sm">
         <div>
           <div class="flex items-center gap-2">
             <span class="font-mono font-bold text-slate-900 dark:text-white">${c.code}</span>
             <span class="px-1.5 py-0.2 rounded text-xs bg-slate-200 dark:bg-slate-700 font-mono">${c.credits.toFixed(1)} Cr</span>
-            <span class="text-xs font-bold text-emerald-500">${stLabel}</span>
+            <span class="text-xs font-bold">${stLabel}</span>
           </div>
           <div class="text-sm text-slate-600 dark:text-slate-300 font-medium">${c.title}</div>
+          <p class="text-xs mt-1">${reason}</p>
         </div>
-        <button data-ui-click="toggleAdvisingOffering" data-ui-click-args="${JSON.stringify([c.code])}" class="px-3 py-1.5 rounded-xl font-bold text-sm ${isSel ? 'bg-rose-500 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'}">
+        <button aria-pressed="${isSel}" data-ui-click="toggleAdvisingOffering" data-ui-click-args="${JSON.stringify([c.code])}" class="px-3 py-1.5 rounded-xl font-bold text-sm ${isSel ? 'bg-rose-500 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'}">
           ${isSel ? 'Remove' : '+ Add'}
         </button>
-      </div>
+      </article>
     `;
   }),'');
 
@@ -1517,7 +1493,7 @@ function renderAdvising(metricsOverride = null) {
 
   const limitEl = document.getElementById('adv-limit-status');
   if (selectedCr < minCr) {
-    limitEl.textContent = `Below min (${minCr} Cr)`;
+    limitEl.textContent = `Below range · ${minCr}–${maxCr} credits`;
     limitEl.className = 'text-xs text-amber-500 font-bold';
   } else if (selectedCr > maxCr) {
     limitEl.textContent = `Exceeds max (${maxCr} Cr)!`;
@@ -1548,7 +1524,7 @@ function renderAdvising(metricsOverride = null) {
 
   const totalConflictCount = conflicts.classConflicts.length + conflicts.examConflicts.length + conflicts.duplicateCourses.length;
   const confEl = document.getElementById('adv-live-conflicts');
-  confEl.textContent = totalConflictCount === 0 ? '0 Time Conflicts' : `${totalConflictCount} Conflict(s)!`;
+  confEl.textContent = selectedObjs.length === 0 ? 'Add courses to check' : totalConflictCount === 0 ? 'No known time conflicts' : `${totalConflictCount} Conflict(s)!`;
   confEl.className = `text-base font-bold mt-0.5 ${totalConflictCount === 0 ? 'text-emerald-500' : 'text-rose-500'}`;
 
   document.getElementById('adv-live-coreqs').textContent =
@@ -1560,17 +1536,17 @@ function renderAdvising(metricsOverride = null) {
   const liveAdvCr = metrics.gradedCredits + termProjection.creditDelta;
   const rawLiveCgpa = liveAdvCr > 0 ? (liveAdvPts / liveAdvCr) : 0;
   const projCgpa = Math.round((rawLiveCgpa + Number.EPSILON) * 100) / 100;
-  document.getElementById('adv-live-cgpa').textContent = liveAdvCr > 0 ? `${projCgpa.toFixed(2)} (assuming A−)` : '—';
+  document.getElementById('adv-live-cgpa').textContent = selectedCr > 0 && liveAdvCr > 0 ? `${projCgpa.toFixed(2)} at A−` : 'Add courses';
 
   const estPayable = selectedCr * (appState.profile.customTuitionOverride || program.tuitionPerCredit) + program.termFee + program.labFeePerTerm;
-  document.getElementById('adv-live-fee').textContent = `Tk ${estPayable.toLocaleString()}`;
+  document.getElementById('adv-live-fee').textContent = selectedCr ? `Tk ${estPayable.toLocaleString()}` : 'Add courses';
 
   const postPct = Math.min(100, Math.round(((metrics.actualCompletedCredits + selectedCr) / metrics.reqDegreeCredits) * 100));
   document.getElementById('adv-live-gradpct').textContent = `${postPct}%`;
 
   const selListEl = document.getElementById('advising-selected-list');
   if (selectedObjs.length === 0) {
-    selListEl.innerHTML = html`<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-400 text-center">No courses selected in advising worksheet.</div>`;
+    selListEl.innerHTML = sectionEmptyState('advising');
   } else {
     selListEl.innerHTML = joinHtml(selectedObjs.map(o => html`
       <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -1584,7 +1560,7 @@ function renderAdvising(metricsOverride = null) {
           <button data-ui-click="toggleAdvisingOffering" data-ui-click-args="${JSON.stringify([o.code])}" class="text-rose-500 hover:underline font-bold">Remove</button>
         </div>
         <div class="basis-full text-[11px] ${o.hasManualExamSlot ? 'text-sky-500' : o.officialSlot?.day ? 'text-emerald-500' : 'text-slate-400'}">
-          ${o.hasManualExamSlot ? 'Your routine override' : o.officialSlot?.day ? `Auto-filled from ${EXAM_ROUTINES['cse-bscse-fall-2026'].label}` : o.officialSlot ? 'Official listing has no exam slot (N/A)' : 'Not in this official routine — choose a slot manually'}
+          ${o.hasManualExamSlot ? 'Your routine override' : o.officialSlot?.day ? `Auto-filled from ${EXAM_ROUTINES[CURRENT_BSCSE_ROUTINE].label}` : o.officialSlot ? 'No exam slot listed' : 'Not in this official routine — choose a slot manually'}
         </div>
       </div>
     `),'');
@@ -1607,12 +1583,14 @@ function renderAdvising(metricsOverride = null) {
         <div class="text-xs text-slate-400 font-mono">${pl.items.length} Courses • ${pl.createdAt}</div>
       </div>
       <div class="flex items-center gap-1.5">
+        <button class="flow-chip" data-ui-click="compareSavedPlan" data-ui-click-args="${JSON.stringify([pl.id])}">Compare</button>
         <button data-ui-click="loadSavedAdvisingPlan" data-ui-click-args="${JSON.stringify([pl.id])}" class="px-2 py-1 rounded bg-uiu-500 text-white font-bold text-xs">Load</button>
         <button data-ui-click="duplicateSavedAdvisingPlan" data-ui-click-args="${JSON.stringify([pl.id])}" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-700 font-semibold text-xs">Copy</button>
         <button data-ui-click="deleteSavedAdvisingPlan" data-ui-click-args="${JSON.stringify([pl.id])}" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
       </div>
     </div>
   `),'');
+  renderPlanComparison(metrics);
 }
 
 function toggleAdvisingOffering(id) {
@@ -1659,7 +1637,7 @@ function saveCurrentAdvisingPlan() {
     createdAt: new Date().toISOString().slice(0, 10)
   });
   nameInput.value = '';
-  saveAppState();
+  if (saveAppState()) markBackupDue();
   renderAdvising();
   showToast(`Saved "${name}"!`, 'success');
 }
@@ -1972,6 +1950,9 @@ function updateCalculatorSummaryTotals(metricsOverride = null) {
   const projectedCgpa = Math.round((rawProjectedCgpa + Number.EPSILON) * 100) / 100;
   const delta = Math.round((projectedCgpa - baseCgpa + Number.EPSILON) * 100) / 100;
 
+  const empty = baseCredits <= 0 && nextCr <= 0 && simTotalCr <= 0;
+  document.getElementById('cgpa-summary').hidden = empty;
+  updateEntryState('cgpa', empty);
   document.getElementById('calc-current-cgpa').textContent = baseCredits > 0 ? baseCgpa.toFixed(2) : '—';
   document.getElementById('calc-graded-credits').textContent = baseCredits.toFixed(1);
   document.getElementById('calc-projected-tgpa').textContent = nextCr > 0 ? tgpa.toFixed(2) : '—';
@@ -2034,13 +2015,13 @@ function renderCalculator(metricsOverride = null) {
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Expected Grade</label>
-          <select
-            aria-label="Expected grade"
+          <div class="grade-stepper"><button class="flow-chip" aria-label="Lower expected grade" data-ui-click="stepExpectedGrade" data-ui-click-args="${JSON.stringify([item.id,1])}">−</button><select
+            id="sim-grade-${item.id}" aria-label="Expected grade"
             data-ui-change="updateSimCourseRow" data-ui-change-args="${JSON.stringify([item.id,"grade","$value"])}"
             class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold text-uiu-500"
           >
-            ${joinHtml(GRADE_KEYS.slice(0, 10).map(g => html`<option value="${g}" ${item.grade === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`),'')}
-          </select>
+            ${joinHtml(GRADE_KEYS.map(g => html`<option value="${g}" ${item.grade === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`),'')}
+          </select><button class="flow-chip" aria-label="Raise expected grade" data-ui-click="stepExpectedGrade" data-ui-click-args="${JSON.stringify([item.id,-1])}">+</button></div>
         </div>
         <div class="sm:col-span-1 flex sm:justify-end items-end pt-4">
           <button data-ui-click="removeSimCourseRow" data-ui-click-args="${JSON.stringify([item.id])}" aria-label="Remove course row" title="Remove Course" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
@@ -2097,7 +2078,7 @@ function calculateTargetGoal(metricsOverride = null, baseCgpaOverride = null, ba
     ? basePtsOverride
     : (baseCgpaOverride !== null ? (baseCgpa * baseCr) : metrics.totalGradePoints);
 
-  const targetCgpa = parseFloat(document.getElementById('goal-target-cgpa').value) || 3.50;
+  const targetCgpa = readTargetGrade();
   const futureCr = parseFloat(document.getElementById('goal-future-credits').value) || 30;
 
   const finalCr = baseCr + futureCr;
@@ -2105,15 +2086,16 @@ function calculateTargetGoal(metricsOverride = null, baseCgpaOverride = null, ba
   const rawReqGpa = futureCr > 0 ? (neededPts / futureCr) : 0;
   const reqGpa = Math.round((rawReqGpa + Number.EPSILON) * 100) / 100;
 
+  document.getElementById('goal-target-range').value = String(targetCgpa);
   const box = document.getElementById('goal-result-box');
   if (reqGpa <= 0) {
     box.innerHTML = html`<div class="font-bold text-emerald-500">Target ${targetCgpa.toFixed(2)} is already achieved (Current: ${baseCgpa.toFixed(2)})!</div>`;
-  } else if (reqGpa > 4.00) {
+  } else if (rawReqGpa > 4.00 + 1e-10) {
     const rawMax = finalCr > 0 ? ((basePts + futureCr * 4.0) / finalCr) : 4.0;
     const maxCgpa = Math.round((rawMax + Number.EPSILON) * 100) / 100;
     box.innerHTML = html`<div class="font-bold text-rose-500">Unreachable by future courses alone (Requires ${reqGpa.toFixed(2)} avg GPA &gt; 4.00). Max possible over ${futureCr} Cr is ${maxCgpa.toFixed(2)}. Combine with Retakes!</div>`;
   } else {
-    box.innerHTML = html`<div class="font-bold text-emerald-600 dark:text-emerald-400">Reachable Target! Required Average GPA: <span class="font-mono text-base text-uiu-500">${reqGpa.toFixed(2)}</span> across next ${futureCr} Cr.</div>`;
+    box.innerHTML = html`<div class="font-bold text-emerald-600 dark:text-emerald-400">You need an average of <strong>${(Math.ceil((rawReqGpa - 1e-10) * 100) / 100).toFixed(2)}</strong> over the next ${futureCr} credits.</div>`;
   }
 
   // Render What-If Future Grade Scenarios
@@ -2140,7 +2122,7 @@ function calculateTargetGoal(metricsOverride = null, baseCgpaOverride = null, ba
 }
 
 function saveCgpaScenario() {
-  const targetCgpa = parseFloat(document.getElementById('goal-target-cgpa').value) || 3.50;
+  const targetCgpa = readTargetGrade();
   const futureCredits = parseFloat(document.getElementById('goal-future-credits').value) || 30;
   const metrics = computeAcademicMetrics();
   const reqGpa = futureCredits > 0 ? ((targetCgpa * (metrics.gradedCredits + futureCredits) - metrics.totalGradePoints) / futureCredits) : 0;
@@ -2202,8 +2184,11 @@ function renderRetakePlanner(metricsOverride = null) {
   ).sort((a, b) => (a.record.point || 0) - (b.record.point || 0));
 
   const listEl = document.getElementById('retake-candidates-list');
+  document.getElementById('retake-summary').hidden = !candidates.length;
   if (candidates.length === 0) {
-    listEl.innerHTML = html`<div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-center text-sm text-slate-400">No retake candidates. Add graded courses in My courses to compare retakes.<br><button class="primary-button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]">Open My courses</button></div>`;
+    listEl.innerHTML = metrics.gradedCredits
+      ? window.UIU_LOGIC.emptyState('No repeat candidates', 'Your saved grades have no courses listed for repeat comparison.', 'View course record', 'switchTab', ['record'])
+      : sectionEmptyState('retakes');
     return;
   }
 
@@ -2541,7 +2526,7 @@ function renderGraduationAudit(metricsOverride = null) {
 // ============================================================================
 // TAB 9: VERSIONED EXAM ROUTINE & ICS/PNG EXPORT (SECTION 20)
 // ============================================================================
-const UIU_EXAM_SLOT_TIMES = { T1:'9:00–11:00 AM', T2:'11:30 AM–1:30 PM', T3:'2:00–4:00 PM', T4:'Check official routine' };
+const UIU_EXAM_SLOT_TIMES = { T1:'9:00–11:00 AM', T2:'11:45 AM–1:45 PM', T3:'2:30–4:30 PM', T4:'Check official routine' };
 
 function detectPlannedExamConflicts(entries) {
   let clashCount = 0;
@@ -2572,10 +2557,13 @@ function renderExamRoutine(metricsOverride = null) {
   const examType = document.getElementById('exam-type-select').value || 'Midterm';
   const prog = metrics.program;
 
+  const routine = prog.id === 'CSE' ? EXAM_ROUTINES[CURRENT_BSCSE_ROUTINE] : null;
   const metadataLine = document.getElementById('exam-metadata-line');
   metadataLine.textContent =
     `Program: ${prog.code} • Generic planner: add each course and select its day and time slot from your current official routine.`;
 
+  document.getElementById('spring-routine-sources').hidden = !routine;
+  if (routine) metadataLine.textContent = routine.label + ' · Revised exam template. On Friday, T1 starts at 8:30 AM and T2 at 11:00 AM.';
   const q = normalizeCourseCode(document.getElementById('exam-search-input').value || '');
   const programCourses = (DATA_BUNDLE.curricula || []).flatMap(c => c.courses || []);
   const catalog = [...(metrics.classifiedCourses || []), ...programCourses, ...(appState.offerings || [])];
@@ -2613,7 +2601,7 @@ function renderExamRoutine(metricsOverride = null) {
     ...appState.examSelection.map(id => {
       const code = id.startsWith('plan:') ? id.slice(5) : id;
       const custom = (appState.customExams || []).find(x => x.id === id);
-      if (custom) return custom;
+      if (custom) return { ...custom };
       const o = appState.offerings.find(x => x.id === id) || catalog.find(x => normalizeCourseCode(x.code || '') === code);
       if (!o) return null;
       const planned = (appState.customExams || []).find(x => x.id === `plan:${code}`);
@@ -2630,7 +2618,7 @@ function renderExamRoutine(metricsOverride = null) {
         examSlot: planned?.examSlot || o.examSlot || ''
       };
     }).filter(Boolean),
-    ...(appState.customExams || []).filter(e => !e.id.startsWith('plan:') && !appState.examSelection.includes(e.id)),
+    ...(appState.customExams || []).filter(e => !e.id.startsWith('plan:') && !appState.examSelection.includes(e.id)).map(exam => ({ ...exam })),
     // Advising is the source of truth for selected courses; mirror its day/slot
     // into this view so students can see and check conflicts without re-adding.
     ...[...new Set((appState.advisingSelection || []).map(id => {
@@ -2642,7 +2630,7 @@ function renderExamRoutine(metricsOverride = null) {
       const course = catalog.find(c => normalizeCourseCode(c.code || '') === code);
       if (!course) return null;
       const manual = appState.advisingExamSlots?.[code] || {};
-      const official = getOfficialAdvisingExamSlot(code);
+      const official = getOfficialAdvisingExamSlot(code, examType);
       return {
         id, code, title: course.title || course.name || 'Course', section: '—',
         date: '', time: '', room: 'UIU', source: manual.day || manual.slot ? 'Advising plan' : official?.day ? 'Official course routine' : 'Advising plan',
@@ -2650,6 +2638,9 @@ function renderExamRoutine(metricsOverride = null) {
       };
     }).filter(Boolean)
   ].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+  updateEntryState('exams', !entries.length);
+  document.getElementById('tab-exams').classList.toggle('first-no-exams', !entries.length);
 
   // If a course already exists in the routine list, prefer its Advising day/slot
   // (or the official routine) so the two screens stay in sync without duplicates.
@@ -2663,9 +2654,16 @@ function renderExamRoutine(metricsOverride = null) {
     const isGenericPlanCourse = String(entry.id || '').startsWith('plan:');
     if (!isAdvisingCourse && !isGenericPlanCourse) return;
     const manual = appState.advisingExamSlots?.[code] || {};
-    const official = getOfficialAdvisingExamSlot(code);
-    entry.examDay = (isAdvisingCourse && manual.day) || entry.examDay || official?.day || '';
-    entry.examSlot = (isAdvisingCourse && manual.slot) || entry.examSlot || official?.slot || '';
+    const official = getOfficialAdvisingExamSlot(code, examType);
+    if (official?.finalOnly && examType === 'Midterm') {
+      entry.examDay = '';
+      entry.examSlot = '';
+      entry.source = 'Final exam only';
+      return;
+    }
+    const useTemplate = isGenericPlanCourse && entry.source !== 'User-entered';
+    entry.examDay = (isAdvisingCourse && manual.day) || (useTemplate ? official?.day : entry.examDay || official?.day) || '';
+    entry.examSlot = (isAdvisingCourse && manual.slot) || (useTemplate ? official?.slot : entry.examSlot || official?.slot) || '';
     if (isAdvisingCourse && (manual.day || manual.slot)) entry.source = 'Advising plan';
     else if (official?.day && (!entry.source || entry.source === 'Pre-advising plan')) entry.source = 'Official course routine';
   });
@@ -2697,7 +2695,7 @@ function renderExamRoutine(metricsOverride = null) {
   tbody.innerHTML = joinHtml(entries.map(e => {
     const al = alertsById[e.id];
     return html`
-      <tr>
+      <tr class="${al?.includes('CONFLICT') ? 'exam-clash-row' : ''}">
         <td class="py-2.5 px-3"><strong class="font-mono">${e.code} (${e.section})</strong><div class="text-sm text-slate-500">${e.title}</div></td>
         <td class="py-2.5 px-3 font-mono font-bold"><select data-ui-change="setPlannedExamSlot" data-ui-change-args="${JSON.stringify([e.id,"day","$value"])}" aria-label="${e.code} exam day" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="">Day</option>${joinHtml(Array.from({length:7}, (_,i) => html`<option value="Day ${i+1}" ${e.examDay === `Day ${i+1}` ? 'selected' : ''}>Day ${i+1}</option>`),'')}</select>${/^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? html`<div class="text-[11px] font-normal text-slate-500">${e.date}</div>` : ''}</td>
         <td class="py-2.5 px-3 font-mono"><select data-ui-change="setPlannedExamSlot" data-ui-change-args="${JSON.stringify([e.id,"slot","$value"])}" aria-label="${e.code} exam time slot" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="">Slot</option>${joinHtml(['T1','T2','T3','T4'].map(slot => html`<option value="${slot}" ${e.examSlot === slot ? 'selected' : ''}>${slot}</option>`),'')}</select><div class="text-[11px] text-slate-500">${e.examSlot ? UIU_EXAM_SLOT_TIMES[e.examSlot] : 'No published slot — choose manually'}</div></td>
@@ -2744,8 +2742,14 @@ function addCustomExamSlot() {
   const section = document.getElementById('custom-exam-sec').value.trim() || 'A';
   const day = Number(document.getElementById('custom-exam-day').value) || 1;
   const slot = document.getElementById('custom-exam-slot').value || 'T1';
-  const date = `Day ${day}`;
-  const time = '';
+  const date = document.getElementById('custom-exam-date').value;
+  const start = document.getElementById('custom-exam-start').value;
+  const end = document.getElementById('custom-exam-end').value;
+  if ((start || end) && (!start || !end || start >= end)) {
+    showToast('Enter a start and end time in order.', 'error');
+    return;
+  }
+  const time = start && end ? `${start}-${end}` : '';
   const room = document.getElementById('custom-exam-room').value.trim() || 'UIU Campus';
 
   appState.customExams.push({
@@ -2755,7 +2759,7 @@ function addCustomExamSlot() {
     section,
     date,
     time,
-    examDay: date,
+    examDay: `Day ${day}`,
     examSlot: slot,
     room,
     source: 'User-entered'
@@ -2792,81 +2796,85 @@ function setPlannedExamSlot(id, field, value) {
   const entry = (appState.customExams || []).find(x => x.id === id)
     || (appState.examSelection.includes(id) ? appState.offerings.find(x => x.id === id) : null);
   if (!entry) return;
+  entry.source = 'User-entered';
   if (field === 'day') {
     entry.examDay = value;
-    entry.date = value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date || '')) entry.date = '';
   } else if (field === 'slot') {
     entry.examSlot = value;
-    entry.time = value ? (UIU_EXAM_SLOT_TIMES[value] || '') : '';
+    if (!/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(entry.time || '')) entry.time = '';
   }
   saveAppState();
   renderExamRoutine();
 }
 
-function generateIcsStringFromExams(entries, examType) {
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//UIU Compass v2.0//Exam Routine//EN'
-  ];
-  entries.forEach(e => {
-    const dtClean = String(e.date || '2026-12-06').replace(/-/g, '');
-    lines.push(
-      'BEGIN:VEVENT',
-      `UID:${e.id}@uiu-compass.org`,
-      `SUMMARY:${e.code} (${e.section}) - ${examType} Exam`,
-      `DTSTART:${dtClean}T093000`,
-      `DTEND:${dtClean}T113000`,
-      `LOCATION:${e.room}`,
-      `DESCRIPTION:${e.title} (${e.source})`,
-      'END:VEVENT'
-    );
-  });
-  lines.push('END:VCALENDAR');
-  return lines.join('\r\n');
+const calendarSlotHours = { T1: ['09:00','11:00'], T2: ['11:45','13:45'], T3: ['14:30','16:30'] };
+function examCalendarTimes(exam) {
+  return /^\d{2}:\d{2}-\d{2}:\d{2}$/.test(exam.time || '')
+    ? exam.time.split('-') : calendarSlotHours[exam.examSlot];
 }
-
+function generateIcsStringFromExams(entries, examType) {
+  const calendarText = value => String(value || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[;,]/g, '\\$&');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UIU Compass//Exam Routine//EN'];
+  for (const exam of entries) {
+    const [start, end] = examCalendarTimes(exam);
+    // Dhaka uses UTC+06:00. Emit UTC timestamps so the calendar's timezone may differ.
+    const stamp = hour => new Date(`${exam.date}T${hour}:00+06:00`).toISOString().replace(/[-:]|\.000/g, '');
+    lines.push('BEGIN:VEVENT',
+      `UID:${calendarText(exam.id)}@uiu-compass.org`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
+      `SUMMARY:${calendarText(`${exam.code} · ${examType} Exam`)}`,
+      `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+      `LOCATION:${calendarText(exam.room)}`, 'END:VEVENT');
+  }
+  return [...lines, 'END:VCALENDAR', ''].join('\r\n');
+}
 function exportExamRoutineIcs() {
   const examType = document.getElementById('exam-type-select').value || 'Midterm';
-  const entries = (appState.customExams || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date || ''));
+  const entries = (appState.customExams || []).filter(exam =>
+    /^\d{4}-\d{2}-\d{2}$/.test(exam.date || '') && Number.isFinite(Date.parse(exam.date)) && examCalendarTimes(exam));
   if (!entries.length) {
-    showToast('Day/slot templates do not include calendar dates, so there is nothing accurate to export as .ICS.', 'info');
+    showToast('Add a calendar date and known times to a manual exam before exporting .ics.', 'info');
     return;
   }
-
-  const icsContent = generateIcsStringFromExams(entries, examType);
-  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-  triggerBlobDownload(blob, `uiu-exam-routine-${examType.toLowerCase()}.ics`);
-  showToast('Exported .ICS calendar file!', 'success');
+  triggerBlobDownload(new Blob([generateIcsStringFromExams(entries, examType)], { type: 'text/calendar;charset=utf-8' }),
+    `uiu-exam-routine-${examType.toLowerCase()}.ics`);
+  showToast(`Exported ${entries.length} dated exams. Exams without a date or known time were skipped.`, 'success');
 }
 
 function exportExamRoutinePng() {
+  const rows = [...document.querySelectorAll('#exam-routine-tbody tr')].filter(row => row.cells.length > 1);
+  if (!rows.length) { showToast('Add a course before exporting the exam routine.', 'info'); return; }
   const canvas = document.createElement('canvas');
   canvas.width = 1000;
-  canvas.height = 560;
+  canvas.height = 104 + rows.length * 62;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#F7F5F1';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#F37021';
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('UIU Compass — Personal Exam Routine', 40, 55);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = '16px monospace';
-  const rows = Array.from(document.querySelectorAll('#exam-routine-tbody tr'));
-  rows.forEach((r, idx) => {
-    const txt = r.innerText.replace(/\s+/g, ' ').trim();
-    ctx.fillText(txt.slice(0, 95), 40, 110 + idx * 45);
+  ctx.fillStyle = '#A83C06';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('UIU Compass · Exam routine', 40, 52);
+  rows.forEach((row, index) => {
+    const y = 94 + index * 62;
+    const day = row.cells[1].querySelector('select').value || 'Day unknown';
+    const slot = row.cells[2].querySelector('select').value || 'Slot unknown';
+    const status = row.cells[4].innerText.trim();
+    ctx.fillStyle = '#231F1C';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(`${row.cells[0].querySelector('strong').textContent} · ${day} · ${slot}`, 40, y);
+    ctx.font = '16px sans-serif';
+    ctx.fillStyle = status.toUpperCase().includes('CONFLICT') ? '#A12A2A' : '#625A53';
+    ctx.fillText(status, 40, y + 24, 920);
   });
   canvas.toBlob(blob => {
     if (blob) triggerBlobDownload(blob, 'uiu-exam-routine.png');
-    showToast('Exported Exam Routine PNG image!', 'success');
   });
 }
 
 // ============================================================================
 // TAB 10: PROFESSIONAL A4 COVER-PAGE GENERATOR (SECTION 19)
 // ============================================================================
-const OFFICIAL_UIU_LOGO_DATA_URI = "data:image/png;base64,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";
+const OFFICIAL_UIU_LOGO_DATA_URI = './assets/uiu-cover-logo.png';
 let customCoverLogoDataUrl = null;
 
 function getActiveCoverLogoSrc() {
@@ -2902,6 +2910,9 @@ function resetCoverLogoToOfficial() {
 }
 
 function renderCoverPreview() {
+  const blank = !document.getElementById('cov-code').value.trim() && !document.getElementById('cov-title').value.trim();
+  document.getElementById('cover-page-a4-preview').hidden = blank;
+  updateEntryState('tools', blank);
   const tpl = document.getElementById('cov-template').value;
   const dept = document.getElementById('cov-dept').value;
   const title = document.getElementById('cov-title').value;
@@ -3074,11 +3085,12 @@ function renderReports(metricsOverride = null) {
   const privacySafe = document.getElementById('report-privacy-toggle').checked;
   const cp = appState.coverProfile || {};
   const studentLine = privacySafe
-    ? `${cp.studentName || 'UIU Student'} (Student ID Hidden — Privacy-Safe Mode)`
+    ? 'UIU student · Private report'
     : `${cp.studentName || 'UIU Student'} (${cp.studentId || 'N/A'})`;
 
   const el = document.getElementById('comprehensive-report-content');
   el.innerHTML = html`
+    <header class="report-brand"><img src="./assets/compass-mark.svg" width="32" height="32" alt=""><div><strong>UIU Compass</strong><p>Academic progress report</p></div></header>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
       <div>
         <div class="text-xs uppercase font-bold text-slate-400">Student &amp; Program</div>
@@ -3141,7 +3153,8 @@ function exportProfileJson() {
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   triggerBlobDownload(blob, `uiu-compass-v2-backup-${new Date().toISOString().slice(0, 10)}.json`);
-  showToast('Downloaded complete v2 JSON backup!', 'success');
+  if (!appState.isDemo) { safeSetStorage('uiu_compass_backup_due', ''); renderBackupReminder(); }
+  showToast('Downloaded your workspace backup.', 'success');
 }
 
 function previewRestoreJson(event) {
@@ -3202,7 +3215,9 @@ function cancelRestoreJson() {
 }
 
 function loadDemoProfile(notify = true) {
+  const language = appState.language;
   appState = createDefaultState();
+  appState.language = language;
   appState.isDemo = true;
   appState.courseHistory = JSON.parse(JSON.stringify(DEMO_COURSE_HISTORY));
   saveAppState();
@@ -3215,17 +3230,15 @@ function loadDemoProfile(notify = true) {
 
 function removeDemoData() {
   if (!appState.isDemo) return;
+  firstResultPending = false;
   const original = safeGetStorage('uiu_compass_before_demo');
   try { appState = original ? window.UIU_LOGIC.validateBackup({ schemaVersion: 2, state: JSON.parse(original) }, createDefaultState(), DATA_BUNDLE) : createDefaultState(); }
   catch { showToast('The previous workspace could not be restored. Export a backup before resetting.', 'error'); return; }
   saveAppState();
+  applyLanguageStrings();
   selectedRetakes = {}; simNextCourses = [];
   populateProgramAndCurriculumSelectors(); syncSetupInputsFromState(); refreshAllViews(); switchTab('dashboard');
   showToast('Returned to your workspace.', 'success');
-}
-
-function dismissDemoBanner() {
-  document.getElementById('demo-banner').classList.add('hidden');
 }
 
 function openResetModal() {
@@ -3360,8 +3373,8 @@ function runBuiltInUnitTests() {
   });
   // 13. ICS calendar generator
   assertTest('13. ICS export generates valid VCALENDAR & VEVENT blocks', () => {
-    const ics = generateIcsStringFromExams([{ id: '1', code: 'CSE 3521', section: 'A', date: '2026-12-06', room: '412', title: 'DBMS', source: 'Test' }], 'Midterm');
-    return ics.includes('BEGIN:VCALENDAR') && ics.includes('SUMMARY:CSE 3521 (A) - Midterm Exam');
+    const ics = generateIcsStringFromExams([{ id: '1', code: 'CSE 3521', section: 'A', date: '2026-12-06', examSlot: 'T1', room: '412', title: 'DBMS', source: 'Test' }], 'Midterm');
+    return ics.includes('BEGIN:VCALENDAR') && ics.includes('SUMMARY:CSE 3521 · Midterm Exam');
   });
   // 14. Graduation audit blocks "Ready to graduate" on partial datasets
   assertTest('14. Graduation audit never claims Ready to graduate on Partial/Unverified curricula', () => {
@@ -3384,8 +3397,22 @@ const WORKSPACE_GROUPS = {
   record: { name: 'My courses', description: 'Import your results, add grades or browse your curriculum.', sections: [['record', 'Course record'], ['curriculum', 'Course catalog']] },
   advising: { name: 'Plan next term', description: 'Choose courses you are eligible to take. A corequisite must be taken before or in the same term.', sections: [['advising', 'Plan next term']] },
   cgpa: { name: 'CGPA and retakes', description: 'Compare your current record with a possible next term or retake. TGPA means the average for one term.', sections: [['cgpa', 'Term simulator'], ['retakes', 'Retake calculator']] },
-  tools: { name: 'Tools', description: 'Fees, exam clashes and documents for your studies.', sections: [['fees', 'Fees'], ['exams', 'Exam clashes'], ['tools', 'Cover page'], ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']] }
+  tools: { name: 'Tools', description: 'Fees, exam clashes and documents for your studies.', sections: [['tools-hub', 'Tools'], ['fees', 'Fees'], ['exams', 'Exam clashes'], ['tools', 'Cover page'], ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']] }
 };
+const sectionDescriptions = {
+  dashboard: 'Track your credits, grades and path to graduation.',
+  graduation: 'See which degree requirements you have met and what remains.',
+  record: 'Import results from UCAM or add grades by hand.',
+  curriculum: 'Browse courses in your curriculum and see which ones you can take.',
+  retakes: 'Estimate how a new grade could change your CGPA.',
+  fees: 'Estimate tuition, waivers and fees for your next term.',
+  exams: 'Add courses to compare midterm and final slots and spot clashes.',
+  tools: 'Create a UIU cover page for your assignment or lab report.',
+  reports: 'Review and export a summary of your academic progress.',
+  settings: 'Download a backup or restore data from a previous export.',
+  manual: 'Find help with setup, imports and planning.'
+};
+
 function workspaceGroup(tabId) {
   return Object.keys(WORKSPACE_GROUPS).find(key => WORKSPACE_GROUPS[key].sections.some(([id]) => id === tabId)) || 'dashboard';
 }
@@ -3393,7 +3420,15 @@ function switchTab(tabId, focus = true) {
   const target = document.getElementById(`tab-${tabId}`);
   if (!target) return;
   const group = workspaceGroup(tabId);
+  if (focus && onboardingStep < 4 && tabId !== 'dashboard') skipSetup(false);
   currentTab = tabId;
+  document.getElementById('loading-home').hidden = true;
+  document.body.dataset.view = tabId;
+  if (tabId === 'tools-hub') ensureToolsHub();
+  for (const link of document.querySelectorAll('#direct-links button')) {
+    if (link.dataset.destination === tabId) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   target.classList.remove('hidden');
   for (const [key] of Object.entries(WORKSPACE_GROUPS)) {
@@ -3402,70 +3437,244 @@ function switchTab(tabId, focus = true) {
     else button.removeAttribute('aria-current');
   }
   const config = WORKSPACE_GROUPS[group];
-  document.getElementById('workspace-title').textContent = config.name;
-  document.getElementById('workspace-description').textContent = config.description;
+  const sectionName = config.sections.find(([id]) => id === tabId)?.[1] || config.name;
+  const groupLabel = document.getElementById('workspace-group-label');
+  document.getElementById('workspace-heading').dataset.section = tabId;
+  groupLabel.textContent = config.name;
+  groupLabel.hidden = tabId === 'dashboard' || sectionName === config.name;
+  document.getElementById('workspace-title').textContent = tabId === 'dashboard' ? 'Academic overview' : sectionName;
+  document.getElementById('workspace-description').textContent = sectionDescriptions[tabId] || config.description;
   const nav = document.getElementById('section-nav');
-  nav.hidden = config.sections.length === 1;
+  nav.hidden = config.sections.length === 1 || ['dashboard', 'tools-hub'].includes(tabId);
   nav.setAttribute('aria-label', `${config.name} sections`);
   nav.innerHTML = joinHtml(config.sections.map(([id, name]) => html`<button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}" ${tabId === id ? trustedHtml('aria-current="page"') : ''}>${name}</button>`));
-  document.getElementById('onboarding-complete').hidden = !showOnboardingComplete || appState.isDemo || tabId !== 'dashboard';
   installNumberExplanations();
   refreshCalculationHelp();
-  if (focus) document.getElementById('workspace-title').focus({ preventScroll: true });
+  renderFirstRunStates();
+  if (focus) document.getElementById(onboardingStep < 4 ? 'onboarding-title' : 'workspace-title').focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 const ONBOARDING_KEY = 'uiu_compass_onboarding_v1';
-let onboardingStep = 3;
-let showOnboardingComplete = false;
-function hasAcademicRecord() { return Object.values(appState.courseHistory || {}).some(rows => rows.length > 0) || appState.profile.transferCredits > 0; }
+let onboardingStep = 4;
+let firstResultPending = false;
+
+function hasAcademicRecord() {
+  return Object.values(appState.courseHistory || {}).some(rows => rows.length > 0)
+    || Number(appState.profile.transferCredits) > 0;
+}
+
 function initializeWorkspaceUX() {
   const saved = safeGetStorage(ONBOARDING_KEY);
-  // Existing records and migrated workspaces need no onboarding decision.
-  onboardingStep = hasAcademicRecord() || saved === 'done' ? 3 : saved === 'courses' ? 2 : 1;
+  onboardingStep = hasAcademicRecord() || saved === 'done' ? 4
+    : saved === 'courses' ? 3 : saved === 'admission' ? 2 : 1;
   if (hasAcademicRecord()) safeSetStorage(ONBOARDING_KEY, 'done');
 }
+
+function skipSetup(refresh = true) {
+  onboardingStep = 4;
+  safeSetStorage(ONBOARDING_KEY, 'done');
+  document.getElementById('program-setup').open = false;
+  refreshWorkspaceUX();
+  if (refresh) switchTab('dashboard');
+}
+
+function showOnboardingStep(step) {
+  onboardingStep = step;
+  safeSetStorage(ONBOARDING_KEY, ['profile', 'admission', 'courses'][step - 1]);
+  refreshWorkspaceUX();
+  document.getElementById('onboarding-title').focus();
+}
+
 function onboardingNext() {
   if (onboardingStep === 1) {
-    const year = Number(document.getElementById('setup-admission-year').value);
-    if (!Number.isInteger(year) || year < 2015 || year > 2030) { showToast('Enter an admission year from 2015 to 2030.', 'error'); return; }
-    onboardingStep = 2; safeSetStorage(ONBOARDING_KEY, 'courses');
-    document.getElementById('program-setup').open = false;
-    switchTab('record');
-  } else {
-    onboardingStep = 3; showOnboardingComplete = true; safeSetStorage(ONBOARDING_KEY, 'done'); switchTab('dashboard');
+    document.getElementById('setup-program').value = document.getElementById('onboarding-program').value;
+    updateProfileSetup('program');
+    showOnboardingStep(2);
+  } else if (onboardingStep === 2) {
+    const input = document.getElementById('onboarding-year');
+    if (!input.validity.valid) {
+      const error = document.getElementById('onboarding-error');
+      error.textContent = getFirstRunCopy().yearError;
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+      return;
+    }
+    document.getElementById('setup-admission-term').value = document.getElementById('onboarding-term').value;
+    document.getElementById('setup-admission-year').value = input.value;
+    updateProfileSetup('admission');
+    showOnboardingStep(3);
   }
-  refreshAllViews();
 }
+
 function onboardingBack() {
-  onboardingStep = 1; safeSetStorage(ONBOARDING_KEY, 'profile'); switchTab('dashboard'); refreshAllViews();
+  if (onboardingStep > 1 && onboardingStep < 4) showOnboardingStep(onboardingStep - 1);
 }
+
+function getFirstRunCopy() {
+  return window.UIU_LOGIC.firstRunCopy[appState.language] || window.UIU_LOGIC.firstRunCopy.en;
+}
+
+function focusFirstControl(id, click = false) {
+  const control = document.getElementById(id);
+  if (!control) return;
+  if (click) control.click();
+  else control.focus();
+}
+
+function chooseDataEntry(method) {
+  if (onboardingStep < 4) skipSetup(false);
+  if (appState.isDemo) {
+    showToast(appState.language === 'bn' ? 'নিজের ফল যোগ করতে আগে নমুনা থেকে বের হও।' : 'Exit sample before adding your own results.', 'info');
+    return;
+  }
+  firstResultPending = !computeAcademicMetrics().gradedCredits;
+  switchTab('record');
+  const record = document.getElementById('tab-record');
+  record.dataset.entry = method;
+  for (const button of record.querySelectorAll('.record-entry-controls button')) {
+    const [choice] = JSON.parse(button.dataset.uiClickArgs);
+    button.setAttribute('aria-pressed', String(choice === method));
+  }
+  focusFirstControl(method === 'manual' ? 'manual-rec-code' : 'ucam-paste-input');
+}
+
+function showFirstRealResult() {
+  if (!firstResultPending) return false;
+  const metrics = computeAcademicMetrics();
+  if (!metrics.gradedCredits || appState.isDemo) return false;
+  firstResultPending = false;
+  switchTab('dashboard');
+  showToast(appState.language === 'bn'
+    ? `ফল যোগ হয়েছে। তোমার সিজিপিএ ${metrics.cgpa.toFixed(2)}।`
+    : `Results saved. Your overall GPA is ${metrics.cgpa.toFixed(2)}.`, 'success');
+  return true;
+}
+
 function trySampleData() {
-  if (hasAcademicRecord() && !appState.isDemo) { showToast('Sample mode is available in an empty workspace. Export your records before changing workspaces.', 'info'); return; }
-  if (!appState.isDemo && !safeSetStorage('uiu_compass_before_demo', JSON.stringify(appState))) return;
-  onboardingStep = 3; safeSetStorage(ONBOARDING_KEY, 'done');
-  loadDemoProfile(false); switchTab('dashboard');
+  if (appState.isDemo) return;
+  if (hasAcademicRecord()) { showToast('Sample mode is available in an empty workspace.', 'info'); return; }
+  if (!safeSetStorage('uiu_compass_before_demo', JSON.stringify(appState))) return;
+  onboardingStep = 4;
+  firstResultPending = false;
+  safeSetStorage(ONBOARDING_KEY, 'done');
+  loadDemoProfile(false);
+  switchTab('dashboard');
 }
-function refreshWorkspaceUX(metrics) {
+
+function refreshWorkspaceUX() {
   const onboarding = document.getElementById('onboarding');
-  onboarding.hidden = onboardingStep === 3 || appState.isDemo;
-  document.body.classList.toggle('onboarding-first', onboardingStep === 1);
-  if (onboardingStep === 1) document.getElementById('program-setup').open = true;
-  document.getElementById('onboarding-step').textContent = `Step ${onboardingStep} of 3 · Program → Courses → Home`;
-  document.getElementById('onboarding-title').textContent = onboardingStep === 1 ? 'Choose your program and admission term' : 'Import or add your courses';
-  document.getElementById('onboarding-description').textContent = onboardingStep === 1 ? 'Use your admission term to choose the right curriculum. You can change it later.' : 'Paste UCAM history below or add courses manually. Then continue to Home to see your progress.';
-  document.getElementById('onboarding-next').textContent = onboardingStep === 1 ? 'Continue to My courses' : 'Continue to Home';
-  document.getElementById('onboarding-back').hidden = onboardingStep !== 2;
-  document.getElementById('onboarding-sample').hidden = onboardingStep !== 2 || hasAcademicRecord();
-  document.getElementById('getting-started-note').classList.toggle('hidden', hasAcademicRecord() || onboardingStep < 3);
-  // One contextual message at a time: first-run guidance or sample status.
-  document.getElementById('demo-banner').classList.toggle('hidden', !appState.isDemo);
-  document.getElementById('onboarding-complete').hidden = !showOnboardingComplete || appState.isDemo || currentTab !== 'dashboard';
+  const active = onboardingStep < 4 && !appState.isDemo;
+  const copy = getFirstRunCopy();
+  onboarding.hidden = !active;
+  onboarding.lang = appState.language;
+  document.body.classList.toggle('onboarding-first', active);
+  if (active) {
+    document.getElementById('onboarding-stepper').innerHTML = joinHtml(copy.steps.map((step, index) => html`
+      <li ${index === onboardingStep - 1 ? trustedHtml('aria-current="step"') : ''} data-complete="${index < onboardingStep - 1}">
+        <span aria-hidden="true">${index + 1}</span>${step}
+      </li>`));
+    document.getElementById('onboarding-title').textContent = copy.titles[onboardingStep - 1];
+    document.getElementById('onboarding-description').textContent = copy.descriptions[onboardingStep - 1];
+    document.getElementById('onboarding-program-field').hidden = onboardingStep !== 1;
+    document.getElementById('onboarding-admission-fields').hidden = onboardingStep !== 2;
+    document.getElementById('onboarding-choices').hidden = onboardingStep !== 3;
+    document.getElementById('onboarding-back').hidden = onboardingStep === 1;
+    document.getElementById('onboarding-next').hidden = onboardingStep === 3;
+    document.getElementById('onboarding-error').hidden = true;
+    document.getElementById('onboarding-year').removeAttribute('aria-invalid');
+    const program = document.getElementById('onboarding-program');
+    program.innerHTML = document.getElementById('setup-program').innerHTML;
+    program.value = appState.profile.programId;
+    document.getElementById('onboarding-term').value = appState.profile.admissionTerm;
+    document.getElementById('onboarding-year').value = appState.profile.admissionYear;
+    const labels = { skipSetup: 'skip', onboardingBack: 'back', onboardingNext: 'next', trySampleData: 'sample' };
+    for (const [action, key] of Object.entries(labels))
+      onboarding.querySelector(`[data-ui-click="${action}"]`).textContent = copy[key];
+    for (const button of onboarding.querySelectorAll('[data-ui-click="chooseDataEntry"]'))
+      button.textContent = button.classList.contains('first-primary') ? copy.import : copy.manual;
+  }
+  const banner = document.getElementById('demo-banner');
+  banner.classList.toggle('hidden', !appState.isDemo);
+  document.getElementById('sample-label').textContent = copy.sampleLabel;
+  document.getElementById('sample-note').textContent = copy.sampleNote;
+  banner.lang = appState.language;
+  banner.querySelector('button').textContent = copy.exit;
   document.getElementById('migration-banner').hidden = true;
-  for (const button of document.querySelectorAll('#main-tab-nav button')) button.disabled = onboardingStep === 1 && button.id !== 'tab-btn-dashboard';
+  renderFirstRunStates();
+  for (const button of document.querySelectorAll('.glossary-link')) {
+    const [key] = JSON.parse(button.dataset.uiClickArgs);
+    const glossaryEntry = window.UIU_LOGIC.glossary[key];
+    button.textContent = (appState.language === 'bn' ? glossaryEntry[2] : glossaryEntry[0]) + ' ⓘ';
+    button.lang = appState.language;
+  }
   installNumberExplanations();
   refreshCalculationHelp();
 }
+function sectionEmptyState(key) {
+  const [title, detail, cta, target, bnTitle, bnDetail, bnCta] = window.UIU_LOGIC.entryStates[key];
+  const copy = appState.language === 'bn' ? [bnTitle, bnDetail, bnCta] : [title, detail, cta];
+  if (target === 'ChooseData') return window.UIU_LOGIC.emptyState(...copy, 'chooseDataEntry', ['import']);
+  if (target === 'setup') return window.UIU_LOGIC.emptyState(...copy, 'openFirstSetup');
+  if (key === 'curriculum') return window.UIU_LOGIC.emptyState(...copy, 'resetCourseFilters');
+  return window.UIU_LOGIC.emptyState(...copy, 'focusFirstControl', [target, target === 'restore-file']);
+}
+
+function openFirstSetup() {
+  if (appState.isDemo) return;
+  switchTab('dashboard');
+  showOnboardingStep(1);
+}
+
+function resetCourseFilters() {
+  document.getElementById('curriculum-search').value = '';
+  document.getElementById('curriculum-category-select').value = 'ALL';
+  setCurriculumStatusFilter('ALL');
+  focusFirstControl('curriculum-search');
+}
+
+function renderFirstRunStates() {
+  const hasRecord = hasAcademicRecord();
+  document.getElementById('tab-advising').classList.toggle('first-no-plan', !appState.advisingSelection.length);
+  const stateByTab = {
+    dashboard: !hasRecord, record: !hasRecord,
+    graduation: !hasRecord, reports: !hasRecord,
+    fees: !hasRecord && !appState.advisingSelection.length,
+    settings: !hasRecord, manual: !hasRecord,
+    tools: !document.getElementById('cov-code').value.trim() && !document.getElementById('cov-title').value.trim()
+  };
+  for (const [key, empty] of Object.entries(stateByTab)) updateEntryState(key, empty);
+  const hiddenReports = ['graduation', 'reports'];
+  for (const key of hiddenReports) document.getElementById(`tab-${key}`).classList.toggle('first-record-required', !hasRecord);
+  document.getElementById('tab-dashboard').classList.toggle('first-record-required', !hasRecord);
+  document.getElementById('empty-home-options').hidden = hasRecord;
+  document.getElementById('tab-record').classList.toggle('first-no-record', !hasRecord);
+  updateEntryState('cgpa', document.getElementById('cgpa-summary').hidden);
+}
+
+function updateEntryState(key, empty) {
+  const block = document.querySelector(`[data-first-empty="${key}"]`);
+  if (!block) return;
+  block.hidden = !empty;
+  if (empty && block.dataset.language !== appState.language) {
+    block.innerHTML = sectionEmptyState(key);
+    block.lang = appState.language;
+    block.dataset.language = appState.language;
+  }
+}
+
+function openGlossary(key) {
+  const [title, detail, bnTitle, bnDetail] = window.UIU_LOGIC.glossary[key];
+  const dialog = document.getElementById('glossary-dialog');
+  const bangla = appState.language === 'bn';
+  dialog.lang = bangla ? 'bn' : 'en';
+  dialog.querySelector('h2').textContent = bangla ? bnTitle : title;
+  dialog.querySelector('p').textContent = bangla ? bnDetail : detail;
+  dialog.querySelector('button').textContent = bangla ? 'বন্ধ করো' : 'Close';
+  dialog.showModal();
+}
+
 const CALCULATION_HELP = {
   dashboard: 'Completed credits count passed, S, waived and transfer courses once; running and planned courses are separate. Degree completion = completed credits ÷ required degree credits, capped at 100%. Remaining credits = required − completed. Terms left = remaining ÷ your average term load, rounded up. Pace compares completed credits with attended terms minus breaks × average load; it is an estimate, not a registration requirement. Grade distribution counts courses under the selected repeat rule. Each category is capped at its required credits; elective and specialization requirements follow the selected curriculum.',
   record: 'Course credits come from your imported attempts or the selected curriculum. Course totals count each completed course once. CGPA = sum of grade points × credits ÷ graded credits, using your selected repeat rule. W, I, dropped, running and planned work does not add earned credits. S, waived and transfer credits do not add GPA points.',
@@ -3484,14 +3693,30 @@ const CALCULATION_HELP = {
 function refreshCalculationHelp() {
   const help = document.getElementById('calculation-help');
   if (!help) return;
-  help.hidden = onboardingStep === 1;
+  help.hidden = onboardingStep < 4 || currentTab === 'dashboard';
   document.getElementById('calculation-explanation').textContent = CALCULATION_HELP[currentTab] || CALCULATION_HELP.dashboard;
 }
 
-function focusCourseImport() { switchTab('record'); document.getElementById('ucam-paste-input').focus(); }
-function dismissOnboardingComplete() { showOnboardingComplete = false; document.getElementById('onboarding-complete').hidden = true; }
+function focusCourseImport() { chooseDataEntry('import'); }
 function closeNumberExplanation() { document.getElementById('number-explanation').close(); }
 function explainNumber(event) {
+  const metric = event.target.closest('[data-formula]');
+  const dialog = document.getElementById('number-explanation');
+  dialog.classList.toggle('anchored', Boolean(metric));
+  if (metric) {
+    document.getElementById('number-explanation-value').textContent = metric.getAttribute('aria-label');
+    document.getElementById('number-explanation-text').textContent = metric.dataset.formula;
+    const anchor = metric.getBoundingClientRect();
+    dialog.showModal();
+    const { offsetWidth, offsetHeight } = dialog;
+    const left = Math.max(8, Math.min(anchor.left, innerWidth - offsetWidth - 8));
+    const below = anchor.bottom + 8;
+    const top = below + offsetHeight <= innerHeight
+      ? below : Math.max(8, anchor.top - offsetHeight - 8);
+    dialog.style.setProperty('--anchor-x', left + 'px');
+    dialog.style.setProperty('--anchor-y', top + 'px');
+    return;
+  }
   const button = event.target.closest('.number-help');
   const target = button?.parentElement;
   document.getElementById('number-explanation-value').textContent = target ? `Displayed value: ${target.textContent.trim()}` : '';
@@ -3507,7 +3732,7 @@ function installNumberExplanations() {
   // same contextual explanation as the section help, without changing state.
   const candidates = document.querySelectorAll('.tab-panel [id], .tab-panel .font-mono, .tab-panel span, .tab-panel strong, #specialization-tracks-container p');
   for (const element of candidates) {
-    if (element.closest('#tab-tools,#tab-settings,#tab-manual') || !/^(?:[+−~\-]?\d|Tk |CGPA:)/.test(element.textContent.trim()) || element.matches('input,select,textarea,svg,circle,option,datalist,button,a') || element.closest('button,a,label,thead,summary,details:not([open])') || element.children.length || !/[0-9]/.test(element.textContent) || /[A-Z]{2,6}\s*\d{3,4}/.test(element.textContent)) continue;
+    if (element.closest('#home-content,#term-history,#tab-tools,#tab-settings,#tab-manual') || !/^(?:[+−~\-]?\d|Tk |CGPA:)/.test(element.textContent.trim()) || element.matches('input,select,textarea,svg,circle,option,datalist,button,a') || element.closest('button,a,label,thead,summary,details:not([open])') || element.children.length || !/[0-9]/.test(element.textContent) || /[A-Z]{2,6}\s*\d{3,4}/.test(element.textContent)) continue;
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'number-help'; button.textContent = element.textContent;
     button.setAttribute('aria-label', `How ${element.textContent.trim()} is calculated`);
@@ -3527,7 +3752,13 @@ function toggleLanguage() {
 function applyLanguageStrings() {
   const lang = appState.language || 'en';
   const dict = I18N[lang] || I18N.en;
-  document.getElementById('lang-toggle-btn').textContent = lang === 'en' ? 'বাংলা' : 'EN';
+  const languageButton = document.getElementById('lang-toggle-btn');
+  languageButton.textContent = lang === 'en' ? 'বাংলা' : 'EN';
+  languageButton.setAttribute('lang', lang === 'en' ? 'bn' : 'en');
+  document.querySelectorAll('[data-first-label]').forEach(el => {
+    el.textContent = el.dataset.firstLabel.split('|')[lang === 'bn' ? 1 : 0];
+    el.lang = lang;
+  });
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (dict[key]) el.textContent = dict[key];
@@ -3556,19 +3787,17 @@ function adjustUiFontScale(direction) {
 
 function toggleTheme() {
   const isDark = document.documentElement.classList.contains('dark');
-  setTheme(isDark ? 'light' : 'dark');
+  const mode = isDark ? 'light' : 'dark';
+  safeSetStorage(THEME_KEY, mode);
+  setTheme(mode);
 }
 
 function setTheme(mode) {
+  document.documentElement.classList.toggle('dark', mode === 'dark');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#181614' : '#F7F5F1');
   const icon = document.getElementById('theme-icon');
-  if (mode === 'dark') {
-    document.documentElement.classList.add('dark');
-    if (icon) icon.className = 'fa-solid fa-sun text-sm';
-  } else {
-    document.documentElement.classList.remove('dark');
-    if (icon) icon.className = 'fa-solid fa-moon text-sm';
-  }
-  safeSetStorage(THEME_KEY, mode);
+  icon?.querySelector?.('use')?.setAttribute('href', './assets/workspace-icons.svg#' + (mode === 'dark' ? 'sun' : 'moon'));
+  document.getElementById('theme-toggle-btn').setAttribute('aria-pressed', String(mode === 'dark'));
 }
 
 function copyExtractorScript() {
@@ -3626,7 +3855,7 @@ function showToast(message, type = 'info') {
     error: 'bg-rose-600 text-white',
     info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
   };
-  toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+  toast.className = `ui-toast pointer-events-auto px-4 py-2.5 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
   toast.innerHTML = html`<i class="fa-solid fa-compass"></i><span>${message}</span>`;
   container.appendChild(toast);
   setTimeout(() => {
@@ -3635,5 +3864,201 @@ function showToast(message, type = 'info') {
   }, 3000);
 }
 
-initApp();
 
+function installMetricTooltip() {
+  const tip = document.getElementById('metric-tip');
+  if (!tip) return;
+  let anchor;
+  function hide() {
+    tip.hidden = true;
+    anchor?.removeAttribute('aria-describedby');
+    anchor = null;
+  }
+  function show(event) {
+    const button = event.target.closest('.ui-figure');
+    if (!button || event.pointerType === 'touch') return;
+    hide();
+    anchor = button;
+    button.setAttribute('aria-describedby', tip.id);
+    const rect = button.getBoundingClientRect();
+    tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(rect.left, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (rect.top > tip.offsetHeight ? rect.top - tip.offsetHeight : rect.bottom) + 'px';
+  }
+  document.addEventListener('focusin', show);
+  document.addEventListener('pointerover', show);
+  document.addEventListener('pointerout', event => {
+    if (!tip.contains(event.relatedTarget) && !anchor?.contains(event.relatedTarget)) hide();
+  });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', hide);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+  window.addEventListener('scroll', hide, true);
+}
+function readTargetGrade() {
+  const value = document.getElementById('goal-target-cgpa').valueAsNumber;
+  return Number.isFinite(value) ? Math.min(4, Math.max(0, value)) : 3.5;
+}
+
+function setTargetRange(value) {
+  document.getElementById('goal-target-cgpa').value = Number(value).toFixed(2);
+  calculateTargetGoal();
+}
+
+function stepExpectedGrade(id, direction) {
+  const select = document.getElementById(`sim-grade-${id}`);
+  const index = Math.max(0, Math.min(GRADE_KEYS.length - 1, GRADE_KEYS.indexOf(select.value) + direction));
+  select.value = GRADE_KEYS[index];
+  updateSimCourseRow(id, 'grade', select.value);
+}
+
+let comparedPlanIds = [];
+function compareSavedPlan(id) {
+  comparedPlanIds = comparedPlanIds.includes(id)
+    ? comparedPlanIds.filter(key => key !== id) : [...comparedPlanIds.slice(-1), id];
+  renderPlanComparison(computeAcademicMetrics());
+}
+function renderPlanComparison(metrics) {
+  const box = document.getElementById('plan-compare');
+  const plans = comparedPlanIds.map(id => appState.savedAdvisingPlans.find(plan => plan.id === id)).filter(Boolean);
+  box.innerHTML = plans.length ? html`<p class="text-sm">Select up to two saved plans to compare. Estimates use your current record.</p>
+    <div class="plan-comparison">${joinHtml(plans.map(plan => {
+      if (plan.programId !== appState.profile.programId)
+        return html`<section><strong>${plan.name}</strong><p>Switch to ${plan.programId} for estimates.</p></section>`;
+      const catalog = new Map(metrics.classifiedCourses.map(course => [course.code, course]));
+      const rows = [...new Set(plan.items)].filter(code => catalog.has(code)).map(code => {
+        const official = getOfficialAdvisingExamSlot(code);
+        const manual = plan.examSlots?.[code];
+        return { code, credits: catalog.get(code).credits, grade: 'A-',
+          examDay: manual?.day || official?.day || '', examSlot: manual?.slot || official?.slot || '' };
+      });
+      const cr = rows.reduce((total, row) => total + row.credits, 0);
+      const projected = window.UIU_LOGIC.projectTerm(metrics.classifiedCourses, appState.courseHistory, rows, {}, appState.profile.retakePolicy);
+      const graded = metrics.gradedCredits + projected.creditDelta;
+      const gpa = graded > 0 ? ((metrics.totalGradePoints + projected.pointDelta) / graded).toFixed(2) : '—';
+      const fees = cr * (appState.profile.customTuitionOverride || metrics.program.tuitionPerCredit) + metrics.program.termFee + metrics.program.labFeePerTerm;
+      const { examConflicts } = detectAdvisingConflicts(rows);
+      return html`<section><strong>${plan.name}</strong><p>${plan.items.join(' · ') || 'No courses'}</p>
+        <dl><dt>Credits</dt><dd>${cr}</dd><dt>Exam conflicts</dt><dd>${examConflicts.length}</dd>
+        <dt>CGPA at A−</dt><dd>${gpa}</dd><dt>Estimated fees</dt><dd>${cr ? 'Tk ' + fees.toLocaleString() : '—'}</dd></dl>
+        ${rows.length !== plan.items.length ? html`<p>Some courses are outside this curriculum.</p>` : ''}</section>`;
+    }))}</div>` : '';
+  for (const button of document.querySelectorAll('[data-ui-click="compareSavedPlan"]')) {
+    button.setAttribute('aria-pressed', String(comparedPlanIds.includes(JSON.parse(button.dataset.uiClickArgs)[0])));
+  }
+}
+
+const paletteDestinations = [
+  ['Home','dashboard'], ['My courses','record'], ['Course catalog','curriculum'], ['Plan next term','advising'],
+  ['CGPA and grades','cgpa'], ['Retake planner','retakes'], ['Fees and scholarship','fees'],
+  ['Exam clashes','exams'], ['Cover page','tools'], ['Graduation','graduation'], ['Reports','reports'], ['Backup','settings']
+];
+let paletteCommands = [];
+function openPalette() {
+  const dialog = document.getElementById('command-palette');
+  if (!dialog.open) dialog.showModal();
+  const input = document.getElementById('palette-search');
+  input.value = '';
+  renderPalette();
+  input.focus();
+}
+
+function renderPalette() {
+  const query = document.getElementById('palette-search').value.trim().toLowerCase();
+  const matches = label => label.toLowerCase().includes(query) || label.toLowerCase().replace(/\s/g, '').includes(query.replace(/\s/g, ''));
+  const fixed = [
+    ...paletteDestinations.map(([label, tab]) => ({ label, tab })),
+    { label: 'Import from UCAM', entry: 'import' }, { label: 'Add grades manually', entry: 'manual' },
+    { label: 'Switch light or dark mode', theme: true }, { label: 'Open tools hub', tab: 'tools-hub' }
+  ];
+  const courses = query ? getActiveCurriculum().courses.map(course => ({
+    label: `${course.code} · ${course.title}`, code: course.code
+  })).filter(command => matches(command.label)).slice(0, 8) : [];
+  paletteCommands = [...fixed.filter(command => matches(command.label)), ...courses].slice(0, 16);
+  document.getElementById('palette-results').innerHTML = paletteCommands.length
+    ? joinHtml(paletteCommands.map((command, index) => html`
+      <button type="button" data-ui-click="runPaletteCommand" data-ui-click-args="${JSON.stringify([index])}">${command.label}</button>`))
+    : html`<p>No matching command. Try a course code or tool name.</p>`;
+}
+
+function runPaletteCommand(index) {
+  const command = paletteCommands[index];
+  if (!command) return;
+  document.getElementById('command-palette').close();
+  if (command.entry) chooseDataEntry(command.entry);
+  else if (command.code) highlightCourseInCurriculum(command.code);
+  else if (command.theme) toggleTheme();
+  else switchTab(command.tab);
+}
+
+function installCoreFlowEvents() {
+  const drop = document.getElementById('ucam-drop');
+  drop.addEventListener('dragover', event => { event.preventDefault(); drop.dataset.dragging = 'true'; });
+  drop.addEventListener('dragleave', event => { if (!drop.contains(event.relatedTarget)) delete drop.dataset.dragging; });
+  drop.addEventListener('drop', event => {
+    event.preventDefault();
+    delete drop.dataset.dragging;
+    if (event.dataTransfer.files[0]) loadUcamFile(event.dataTransfer.files[0]);
+    else {
+      const pasted = event.dataTransfer.getData('text/plain');
+      if (pasted) { document.getElementById('ucam-paste-input').value = pasted; parseUcamRawText(); }
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]:not(#command-palette)')) {
+      event.preventDefault();
+      openPalette();
+    }
+  });
+  const dialog = document.getElementById('command-palette');
+  dialog.addEventListener('keydown', event => {
+    const input = document.getElementById('palette-search');
+    const results = [...dialog.querySelectorAll('#palette-results button')];
+    if (event.target === input && event.key === 'Enter') { event.preventDefault(); runPaletteCommand(0); }
+    if (!results.length || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const current = results.indexOf(event.target);
+    if (current === 0 && event.key === 'ArrowUp') input.focus();
+    else if (event.target === input && event.key === 'ArrowUp') results.at(-1).focus();
+    else results[Math.max(0, Math.min(results.length - 1, current + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
+  });
+}
+
+const toolHubItems = [
+  ['fees', 'Fees & scholarship', 'Estimate your bill and see how waivers apply.'],
+  ['exams', 'Exam clashes', 'Compare exam slots and export your schedule.'],
+  ['tools', 'Cover page', 'Create and preview an A4 assignment cover.'],
+  ['reports', 'Reports', 'Print a progress summary with optional student details.'],
+  ['settings', 'Backup', 'Save a copy of your workspace or restore one.']
+];
+function ensureToolsHub() {
+  const hub = document.getElementById('tools-hub-list');
+  if (hub.childElementCount) return;
+  hub.innerHTML = joinHtml(toolHubItems.map(([id, name, detail]) => html`
+    <button class="tool-hub-row" data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}">
+      <span><strong>${name}</strong><small>${detail}</small></span><span aria-hidden="true">→</span>
+    </button>`));
+}
+function markBackupDue() {
+  if (appState.isDemo) return;
+  safeSetStorage('uiu_compass_backup_due', 'yes');
+  renderBackupReminder();
+}
+function renderBackupReminder() {
+  const reminder = document.getElementById('backup-reminder');
+  if (reminder) reminder.hidden = appState.isDemo || safeGetStorage('uiu_compass_backup_due') !== 'yes';
+}
+let zipLibraryRequest;
+function loadZipLibrary() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  zipLibraryRequest ||= new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+    script.onload = () => resolve(window.JSZip);
+    script.onerror = () => { zipLibraryRequest = null; resolve(null); };
+    document.head.append(script);
+  });
+  return zipLibraryRequest;
+}
+
+initApp();

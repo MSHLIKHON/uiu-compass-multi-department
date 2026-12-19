@@ -29,7 +29,7 @@ for (const tab of navTargets) {
 
 assert.ok(!ids.includes('more-sections'), 'duplicate More menu must be removed');
 assert.ok(!ids.includes('mobile-tab-select'), 'mobile uses the same five navigation buttons');
-assert.equal([...html.matchAll(/class="tab-panel\b/g)].length, 13, 'all existing workspace tools remain available');
+assert.equal([...html.matchAll(/class="tab-panel\b/g)].length, 14, 'all existing workspace tools remain available');
 
 assert.match(appSource, /function switchTab\(/, 'tab navigation controller must exist');
 assert.ok(Array.isArray(academicData.programs) && academicData.programs.length > 1, 'academic data must contain multiple programs');

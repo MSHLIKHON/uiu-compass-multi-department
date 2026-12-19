@@ -1,3 +1,4 @@
+import { cohortDegreeCredits } from './cohorts.js';
 import { resolveRecord } from './academic.js';
 
 export function createPlanner(DATA_BUNDLE, appState) {
@@ -39,7 +40,7 @@ function getEffectiveDegreeCredits() {
     return Number(p.manualDegreeCreditsOverride);
   }
   const curr = getActiveCurriculum();
-  return Number(curr.totalDegreeCredits || 141.0);
+  return cohortDegreeCredits(p, curr) || 141;
 }
 
 

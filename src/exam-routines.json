@@ -6,76 +6,614 @@
     "verifiedOn": "2026-10-23",
     "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/09/CSE-Course-Offerings-263_compressed.pdf",
     "courses": {
-      "ENG 1011": { "day": "Day 1", "slot": "T1" },
-      "BDS 1201": { "day": "Day 6", "slot": "T1" },
-      "CSE 1110": { "day": null, "slot": null },
-      "MATH 1151": { "day": "Day 2", "slot": "T2" },
-      "ENG 1013": { "day": "Day 1", "slot": "T2" },
-      "CSE 1111": { "day": "Day 4", "slot": "T2" },
-      "CSE 1112": { "day": null, "slot": null },
-      "CSE 2213": { "day": "Day 3", "slot": "T2" },
-      "MATH 2183": { "day": "Day 1", "slot": "T3" },
-      "PHY 2105": { "day": "Day 7", "slot": "T3" },
-      "PHY 2106": { "day": null, "slot": null },
-      "CSE 2215": { "day": "Day 4", "slot": "T2" },
-      "CSE 2216": { "day": null, "slot": null },
-      "MATH 2201": { "day": "Day 5", "slot": "T1" },
-      "CSE 1325": { "day": "Day 3", "slot": "T3" },
-      "CSE 1326": { "day": null, "slot": null },
-      "CSE 1115": { "day": "Day 6", "slot": "T2" },
-      "CSE 1116": { "day": null, "slot": null },
-      "MATH 2205": { "day": "Day 2", "slot": "T3" },
-      "SOC 2101": { "day": "Day 1", "slot": "T3" },
-      "CSE 2217": { "day": "Day 5", "slot": "T2" },
-      "CSE 2218": { "day": null, "slot": null },
-      "EEE 2113": { "day": "Day 6", "slot": "T3" },
-      "CSE 3521": { "day": "Day 2", "slot": "T1" },
-      "CSE 3522": { "day": null, "slot": null },
-      "EEE 2123": { "day": "Day 6", "slot": "T3" },
-      "EEE 2124": { "day": null, "slot": null },
-      "CSE 4165": { "day": "Day 7", "slot": "T1" },
-      "CSE 3313": { "day": "Day 1", "slot": "T3" },
-      "CSE 2118": { "day": null, "slot": null },
-      "BIO 3105": { "day": "Day 3", "slot": "T3" },
-      "CSE 3411": { "day": "Day 5", "slot": "T1" },
-      "CSE 3412": { "day": null, "slot": null },
-      "CSE 4325": { "day": "Day 2", "slot": "T2" },
-      "CSE 4326": { "day": null, "slot": null },
-      "CSE 3421": { "day": "Day 5", "slot": "T3" },
-      "CSE 3422": { "day": null, "slot": null },
-      "CSE 3811": { "day": "Day 3", "slot": "T1" },
-      "CSE 3812": { "day": null, "slot": null },
-      "CSE 2233": { "day": "Day 7", "slot": "T2" },
-      "PMG 4101": { "day": "Day 3", "slot": "T2" },
-      "CSE 3711": { "day": "Day 4", "slot": "T3" },
-      "CSE 3712": { "day": null, "slot": null },
-      "CSE 4509": { "day": "Day 1", "slot": "T1" },
-      "CSE 4510": { "day": null, "slot": null },
-      "CSE 4531": { "day": "Day 6", "slot": "T3" },
-      "EEE 4261": { "day": "Day 5", "slot": "T1" },
-      "CSE 4125": { "day": "Day 1", "slot": "T3" },
-      "CSE 4777": { "day": "Day 3", "slot": "T3" },
-      "CSE 4587": { "day": "Day 5", "slot": "T3" },
-      "CSE 4611": { "day": "Day 4", "slot": "T1" },
-      "CSE 4621": { "day": "Day 2", "slot": "T1" },
-      "CSE 4451": { "day": "Day 3", "slot": "T1" },
-      "CSE 4435": { "day": "Day 4", "slot": "T2" },
-      "CSE 4181": { "day": "Day 6", "slot": "T3" },
-      "CSE 4945": { "day": "Day 1", "slot": "T2" },
-      "CSE 4495": { "day": "Day 7", "slot": "T3" },
-      "CSE 4327": { "day": "Day 4", "slot": "T1" },
-      "CSE 4399": { "day": "Day 7", "slot": "T2" },
-      "CSE 4889": { "day": "Day 1", "slot": "T3" },
-      "CSE 4891": { "day": "Day 7", "slot": "T1" },
-      "CSE 4817": { "day": "Day 5", "slot": "T3" },
-      "CSE 4883": { "day": "Day 4", "slot": "T1" },
-      "CSE 4811": { "day": "Day 4", "slot": "T1" },
-      "CSE 4813": { "day": "Day 1", "slot": "T3" },
-      "CSE 4893": { "day": "Day 4", "slot": "T3" },
-      "CSE 4133": { "day": "Day 6", "slot": "T3" },
-      "ECO 4101": { "day": "Day 6", "slot": "T1" },
-      "ACT 2111": { "day": "Day 2", "slot": "T3" },
-      "TEC 2499": { "day": "Day 3", "slot": "T2" }
+      "ENG 1011": {
+        "day": "Day 1",
+        "slot": "T1"
+      },
+      "BDS 1201": {
+        "day": "Day 6",
+        "slot": "T1"
+      },
+      "CSE 1110": {
+        "day": null,
+        "slot": null
+      },
+      "MATH 1151": {
+        "day": "Day 2",
+        "slot": "T2"
+      },
+      "ENG 1013": {
+        "day": "Day 1",
+        "slot": "T2"
+      },
+      "CSE 1111": {
+        "day": "Day 4",
+        "slot": "T2"
+      },
+      "CSE 1112": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 2213": {
+        "day": "Day 3",
+        "slot": "T2"
+      },
+      "MATH 2183": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "PHY 2105": {
+        "day": "Day 7",
+        "slot": "T3"
+      },
+      "PHY 2106": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 2215": {
+        "day": "Day 4",
+        "slot": "T2"
+      },
+      "CSE 2216": {
+        "day": null,
+        "slot": null
+      },
+      "MATH 2201": {
+        "day": "Day 5",
+        "slot": "T1"
+      },
+      "CSE 1325": {
+        "day": "Day 3",
+        "slot": "T3"
+      },
+      "CSE 1326": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 1115": {
+        "day": "Day 6",
+        "slot": "T2"
+      },
+      "CSE 1116": {
+        "day": null,
+        "slot": null
+      },
+      "MATH 2205": {
+        "day": "Day 2",
+        "slot": "T3"
+      },
+      "SOC 2101": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 2217": {
+        "day": "Day 5",
+        "slot": "T2"
+      },
+      "CSE 2218": {
+        "day": null,
+        "slot": null
+      },
+      "EEE 2113": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "CSE 3521": {
+        "day": "Day 2",
+        "slot": "T1"
+      },
+      "CSE 3522": {
+        "day": null,
+        "slot": null
+      },
+      "EEE 2123": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "EEE 2124": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4165": {
+        "day": "Day 7",
+        "slot": "T1"
+      },
+      "CSE 3313": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 2118": {
+        "day": null,
+        "slot": null
+      },
+      "BIO 3105": {
+        "day": "Day 3",
+        "slot": "T3"
+      },
+      "CSE 3411": {
+        "day": "Day 5",
+        "slot": "T1"
+      },
+      "CSE 3412": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4325": {
+        "day": "Day 2",
+        "slot": "T2"
+      },
+      "CSE 4326": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 3421": {
+        "day": "Day 5",
+        "slot": "T3"
+      },
+      "CSE 3422": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 3811": {
+        "day": "Day 3",
+        "slot": "T1"
+      },
+      "CSE 3812": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 2233": {
+        "day": "Day 7",
+        "slot": "T2"
+      },
+      "PMG 4101": {
+        "day": "Day 3",
+        "slot": "T2"
+      },
+      "CSE 3711": {
+        "day": "Day 4",
+        "slot": "T3"
+      },
+      "CSE 3712": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4509": {
+        "day": "Day 1",
+        "slot": "T1"
+      },
+      "CSE 4510": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4531": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "EEE 4261": {
+        "day": "Day 5",
+        "slot": "T1"
+      },
+      "CSE 4125": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 4777": {
+        "day": "Day 3",
+        "slot": "T3"
+      },
+      "CSE 4587": {
+        "day": "Day 5",
+        "slot": "T3"
+      },
+      "CSE 4611": {
+        "day": "Day 4",
+        "slot": "T1"
+      },
+      "CSE 4621": {
+        "day": "Day 2",
+        "slot": "T1"
+      },
+      "CSE 4451": {
+        "day": "Day 3",
+        "slot": "T1"
+      },
+      "CSE 4435": {
+        "day": "Day 4",
+        "slot": "T2"
+      },
+      "CSE 4181": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "CSE 4945": {
+        "day": "Day 1",
+        "slot": "T2"
+      },
+      "CSE 4495": {
+        "day": "Day 7",
+        "slot": "T3"
+      },
+      "CSE 4327": {
+        "day": "Day 4",
+        "slot": "T1"
+      },
+      "CSE 4399": {
+        "day": "Day 7",
+        "slot": "T2"
+      },
+      "CSE 4889": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 4891": {
+        "day": "Day 7",
+        "slot": "T1"
+      },
+      "CSE 4817": {
+        "day": "Day 5",
+        "slot": "T3"
+      },
+      "CSE 4883": {
+        "day": "Day 4",
+        "slot": "T1"
+      },
+      "CSE 4811": {
+        "day": "Day 4",
+        "slot": "T1"
+      },
+      "CSE 4813": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 4893": {
+        "day": "Day 4",
+        "slot": "T3"
+      },
+      "CSE 4133": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "ECO 4101": {
+        "day": "Day 6",
+        "slot": "T1"
+      },
+      "ACT 2111": {
+        "day": "Day 2",
+        "slot": "T3"
+      },
+      "TEC 2499": {
+        "day": "Day 3",
+        "slot": "T2"
+      }
+    }
+  },
+  "cse-bscse-spring-2027": {
+    "programId": "CSE",
+    "label": "BSCSE • Spring 2027",
+    "verifiedDate": "2026-12-20",
+    "verifiedOn": "2026-12-20",
+    "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/12/IMG_20261215_0001_compressed-1.pdf",
+    "offeringSource": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/12/BSCSE-Course-Offering-Spring-27_compressed.pdf",
+    "courses": {
+      "ENG 1011": {
+        "day": "Day 1",
+        "slot": "T1"
+      },
+      "CSE 4509": {
+        "day": "Day 1",
+        "slot": "T1"
+      },
+      "GED 1005": {
+        "day": "Day 1",
+        "slot": "T1",
+        "finalOnly": true
+      },
+      "IPE 3401": {
+        "day": "Day 1",
+        "slot": "T1"
+      },
+      "ENG 1013": {
+        "day": "Day 1",
+        "slot": "T2"
+      },
+      "CSE 3313": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "SOC 2101": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 4889": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 4813": {
+        "day": "Day 1",
+        "slot": "T3"
+      },
+      "CSE 4125": {
+        "day": "Day 1",
+        "slot": "T3",
+        "finalOnly": true
+      },
+      "CSE 4121": {
+        "day": "Day 2",
+        "slot": "T1"
+      },
+      "CSE 3521": {
+        "day": "Day 2",
+        "slot": "T1"
+      },
+      "CSE 4379": {
+        "day": "Day 2",
+        "slot": "T1"
+      },
+      "CSE 4325": {
+        "day": "Day 2",
+        "slot": "T2"
+      },
+      "MATH 1151": {
+        "day": "Day 2",
+        "slot": "T2"
+      },
+      "ACT 2111": {
+        "day": "Day 2",
+        "slot": "T3"
+      },
+      "MATH 2205": {
+        "day": "Day 2",
+        "slot": "T3"
+      },
+      "CSE 3811": {
+        "day": "Day 3",
+        "slot": "T1"
+      },
+      "CSE 4451": {
+        "day": "Day 3",
+        "slot": "T1",
+        "finalOnly": true
+      },
+      "CSE 2213": {
+        "day": "Day 3",
+        "slot": "T2"
+      },
+      "PMG 4101": {
+        "day": "Day 3",
+        "slot": "T2"
+      },
+      "TEC 2499": {
+        "day": "Day 3",
+        "slot": "T2",
+        "finalOnly": true
+      },
+      "CSE 1325": {
+        "day": "Day 3",
+        "slot": "T3"
+      },
+      "CSE 4949": {
+        "day": "Day 3",
+        "slot": "T3"
+      },
+      "BIO 3105": {
+        "day": "Day 3",
+        "slot": "T3"
+      },
+      "CSE 4777": {
+        "day": "Day 3",
+        "slot": "T3"
+      },
+      "CSE 4883": {
+        "day": "Day 4",
+        "slot": "T1"
+      },
+      "CSE 4327": {
+        "day": "Day 4",
+        "slot": "T1"
+      },
+      "CSE 4811": {
+        "day": "Day 4",
+        "slot": "T1",
+        "finalOnly": true
+      },
+      "CSE 1111": {
+        "day": "Day 4",
+        "slot": "T2"
+      },
+      "CSE 2215": {
+        "day": "Day 4",
+        "slot": "T2"
+      },
+      "CSE 4435": {
+        "day": "Day 4",
+        "slot": "T2"
+      },
+      "CSE 3711": {
+        "day": "Day 4",
+        "slot": "T3"
+      },
+      "CSE 4523": {
+        "day": "Day 4",
+        "slot": "T3"
+      },
+      "MATH 2201": {
+        "day": "Day 5",
+        "slot": "T1"
+      },
+      "CSE 3411": {
+        "day": "Day 5",
+        "slot": "T1"
+      },
+      "EEE 4261": {
+        "day": "Day 5",
+        "slot": "T1",
+        "finalOnly": true
+      },
+      "CSE 2217": {
+        "day": "Day 5",
+        "slot": "T2"
+      },
+      "CSE 3421": {
+        "day": "Day 5",
+        "slot": "T3"
+      },
+      "CSE 4587": {
+        "day": "Day 5",
+        "slot": "T3",
+        "finalOnly": true
+      },
+      "CSE 4337": {
+        "day": "Day 5",
+        "slot": "T3"
+      },
+      "CSE 4817": {
+        "day": "Day 5",
+        "slot": "T3"
+      },
+      "MATH 2183": {
+        "day": "Day 5",
+        "slot": "T3"
+      },
+      "BDS 1201": {
+        "day": "Day 6",
+        "slot": "T1"
+      },
+      "BDS 1202": {
+        "day": "Day 6",
+        "slot": "T1"
+      },
+      "ECO 4101": {
+        "day": "Day 6",
+        "slot": "T1"
+      },
+      "CSE 1115": {
+        "day": "Day 6",
+        "slot": "T2"
+      },
+      "EEE 2113": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "EEE 2123": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "CSE 4531": {
+        "day": "Day 6",
+        "slot": "T3",
+        "finalOnly": true
+      },
+      "CSE 4181": {
+        "day": "Day 6",
+        "slot": "T3",
+        "finalOnly": true
+      },
+      "CSE 4133": {
+        "day": "Day 6",
+        "slot": "T3"
+      },
+      "CSE 4165": {
+        "day": "Day 7",
+        "slot": "T1"
+      },
+      "CSE 2233": {
+        "day": "Day 7",
+        "slot": "T2"
+      },
+      "CSE 4815": {
+        "day": "Day 7",
+        "slot": "T2"
+      },
+      "CSE 4399": {
+        "day": "Day 7",
+        "slot": "T2"
+      },
+      "PHY 2105": {
+        "day": "Day 7",
+        "slot": "T3"
+      },
+      "CSE 4495": {
+        "day": "Day 7",
+        "slot": "T3",
+        "finalOnly": true
+      },
+      "CSE 1110": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 1112": {
+        "day": null,
+        "slot": null
+      },
+      "PHY 2106": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 2216": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 1326": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 1116": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 2218": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 3522": {
+        "day": null,
+        "slot": null
+      },
+      "EEE 2124": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 2118": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 3812": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 3412": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4326": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 3422": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 3712": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4000A": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4510": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4000B": {
+        "day": null,
+        "slot": null
+      },
+      "CSE 4000C": {
+        "day": null,
+        "slot": null
+      }
     }
   }
 }

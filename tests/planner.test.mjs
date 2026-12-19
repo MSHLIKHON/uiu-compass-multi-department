@@ -21,3 +21,11 @@ test('term simulator honors lower/latest and all-attempt retakes without duplica
   assert.deepEqual(projectTerm(courses,history,[{code:'CSE 1111',grade:'B',credits:3}],{},'latest'), {creditDelta:0,pointDelta:-3});
   assert.deepEqual(projectTerm(courses,history,[{code:'CSE 1111',grade:'B',credits:3}],{'CSE 1111':'A'},'all'), {creditDelta:3,pointDelta:9});
 });
+
+test('Fall 2023 BSCSE defaults to 138 credits without shifting other cohorts', () => {
+  const input = state({}, 'cse-spring-2021');
+  Object.assign(input.profile, { admissionYear: 2023, admissionTerm: 'Fall' });
+  assert.equal(createPlanner(data, input).computeAcademicMetrics().reqDegreeCredits, 138);
+  input.profile.admissionTerm = 'Summer';
+  assert.equal(createPlanner(data, input).computeAcademicMetrics().reqDegreeCredits, 137);
+});

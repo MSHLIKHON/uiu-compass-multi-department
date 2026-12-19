@@ -2,147 +2,102 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://www.uiu.ac.bd; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://www.uiu.ac.bd; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <title>UIU Compass — Plan your degree</title>
-  <!-- Tailwind CSS v3.4.17 -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <!-- Google Fonts: Inter, Hind Siliguri (for Bangla) & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Font Awesome 6.5.1 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- JSZip 3.10.1 for client-side Chrome & Firefox Extension ZIP packaging -->
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-
-  <script src="./src/tailwind-config.js?v=2.6.1"></script>
-
+  <link rel="stylesheet" href="./src/utilities.css">
+  <link rel="preload" href="./assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/type.css">
+  <link rel="stylesheet" href="./assets/icons.css">
   <link rel="icon" type="image/svg+xml" href="./assets/compass-mark.svg" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#F7F5F1" />
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <meta property="og:title" content="UIU Compass — Plan your degree">
+  <meta property="og:description" content="Track your UIU results, plan courses and check exam clashes.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://mshlikhon.github.io/uiu-compass-multi-department/assets/share.png">
   <meta name="description" content="A multi-department academic planning workspace for UIU students." />
-  <link rel="stylesheet" href="./src/styles.css?v=2.6.1" />
+  <link rel="stylesheet" href="./src/styles.css?v=2.8.0" />
+  <link rel="stylesheet" href="./src/compass.css?v=4.0.2">
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-uiu-500 selection:text-white transition-colors duration-200 flex flex-col overflow-x-hidden">
 
+  <a class="skip-link" href="#workspace-main">Skip to content</a>
+
   <!-- ==================== TOP HEADER & MULTI-DEPARTMENT LIVE HUD ==================== -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+  <header id="app-header" class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <!-- Top Row -->
-      <div class="flex flex-wrap items-center justify-between py-2.5 gap-2.5">
-        <!-- Brand & Active Program Badge -->
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl uiu-gradient flex items-center justify-center text-white shadow-md uiu-glow shrink-0">
-            <i class="fa-regular fa-compass text-xl"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
-                UIU <span class="text-uiu-500">Compass</span>
-              </h1>
-              <span id="hud-program-pill" class="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-uiu-500/15 text-uiu-600 dark:text-uiu-400 border border-uiu-500/30 truncate">
-                BSCSE • 141.0 Cr
-              </span>
-              <span id="hud-verification-pill" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                Verified
-              </span>
-            </div>
-            <p id="hud-subtitle" class="text-sm text-slate-500 dark:text-slate-400 font-medium truncate">
-              Academic planner • United International University
-            </p>
-          </div>
-        </div>
-
-        <!-- Center Quick Metrics HUD -->
-        <div class="hidden xl:flex items-center gap-5 px-4 py-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-graduation-cap"></i>
-            </div>
-            <div>
-              <div class="text-xs uppercase tracking-wider font-semibold text-slate-400" data-i18n="hud_actual_cr">Actual Credits</div>
-              <div class="text-sm font-bold font-mono">
-                <span id="hud-earned-cr" class="text-slate-900 dark:text-white">0.0</span>
-                <span class="text-slate-400">/ <span id="hud-req-cr">141.0</span></span>
-                <span id="hud-earned-pct" class="ml-1 text-xs text-emerald-600 dark:text-emerald-400">(0%)</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="h-6 w-px bg-slate-300 dark:bg-slate-700"></div>
-
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-xl bg-uiu-500/15 text-uiu-500 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-chart-line"></i>
-            </div>
-            <div>
-              <div class="text-xs uppercase tracking-wider font-semibold text-slate-400" data-i18n="hud_cgpa">Current CGPA</div>
-              <div class="flex items-center gap-1.5">
-                <span id="hud-cgpa" class="text-sm font-bold font-mono text-slate-900 dark:text-white">—</span>
-                <span id="hud-standing-badge" class="text-xs px-1.5 py-0.5 rounded font-semibold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">N/A</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="h-6 w-px bg-slate-300 dark:bg-slate-700"></div>
-
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-scale-balanced"></i>
-            </div>
-            <div>
-              <div class="text-xs uppercase tracking-wider font-semibold text-slate-400" data-i18n="hud_pace">Credit progress</div>
-              <div id="hud-pace-badge" class="text-sm font-bold text-emerald-500">On Track</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Quick Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Fast Program Selector -->
-          <select id="header-program-select" data-ui-change="handleQuickProgramChange" data-ui-change-args="[&quot;$value&quot;]" aria-label="Select UIU Program" class="px-2.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-uiu-500 max-w-[155px] sm:max-w-[200px]">
-          </select>
-
-          <button data-ui-click="toggleLanguage" data-ui-click-args="[]" id="lang-toggle-btn" title="Switch Language (English / বাংলা)" class="px-2.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
-            বাংলা
-          </button>
-          <button id="theme-toggle-btn" data-ui-click="toggleTheme" data-ui-click-args="[]" title="Toggle Dark/Light Theme" class="p-1.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition flex items-center justify-center">
-            <i id="theme-icon" class="fa-solid fa-sun text-sm"></i>
-          </button>
-        </div>
+      <div class="shell-bar">
+        <button class="brand" data-ui-click="switchTab" data-ui-click-args='["dashboard"]'><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#compass"></use></svg> UIU Compass</button>
+        <select id="header-program-select" aria-label="Change program" data-ui-change="handleQuickProgramChange" data-ui-change-args='["$value"]'></select>
+        <button class="ui-button" data-ui-click="openPalette" aria-label="Search commands">Search <kbd>⌘/Ctrl K</kbd></button>
+        <button lang="bn" id="lang-toggle-btn" class="ui-button" data-ui-click="toggleLanguage">বাংলা</button>
+        <button id="theme-toggle-btn" class="ui-button" data-ui-click="toggleTheme" aria-label="Dark mode"><svg id="theme-icon" class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#moon"></use></svg></button>
       </div>
-
-<nav id="main-tab-nav" aria-label="Primary navigation" class="desktop-section-nav">
-<button id="tab-btn-dashboard" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;dashboard&quot;]"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></button>
-<button id="tab-btn-record" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>My courses</span></button>
-<button id="tab-btn-advising" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span>Plan next term</span></button>
-<button id="tab-btn-cgpa" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>CGPA and retakes</span></button>
-<button id="tab-btn-tools" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;fees&quot;]"><i class="fa-solid fa-toolbox" aria-hidden="true"></i><span>Tools</span></button>
+<div class="shell-rail"><nav id="main-tab-nav" aria-label="Primary navigation" class="desktop-section-nav ui-tabs">
+<button id="tab-btn-dashboard" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;dashboard&quot;]"><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#home"></use></svg><span>Home</span></button>
+<button id="tab-btn-record" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]"><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#book"></use></svg><span>Courses</span></button>
+<button id="tab-btn-advising" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]"><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#calendar"></use></svg><span>Plan</span></button>
+<button id="tab-btn-cgpa" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;cgpa&quot;]"><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#calculator"></use></svg><span>CGPA</span></button>
+<button id="tab-btn-tools" class="nav-tab-btn" data-ui-click="switchTab" data-ui-click-args="[&quot;tools-hub&quot;]"><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#tools"></use></svg><span>Tools</span></button>
 </nav>
+<nav id="direct-links" aria-label="More destinations"></nav></div>
 <span id="nav-eligible-badge" hidden></span><span id="nav-advising-badge" hidden></span>
     </div>
   </header>
 
-  <div id="demo-banner" class="hidden context-notice"><strong>Sample data</strong> — These are example records, not your results. <button data-ui-click="removeDemoData">Exit sample</button></div>
+  <div id="demo-banner" class="hidden context-notice"><strong id="sample-label">Sample workspace</strong><span id="sample-note">You’re viewing example results.</span> <button data-ui-click="removeDemoData">Exit sample</button></div>
   <div id="migration-banner" hidden></div>
   <!-- ==================== MAIN CONTENT AREA ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-6">
+  <main id="workspace-main" tabindex="-1" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-6">
+    <div id="backup-reminder" class="import-undo" hidden><span>Keep a copy of your recent changes.</span> <button class="first-secondary" data-ui-click="exportProfileJson">Download backup</button></div>
+    <div id="import-undo" class="import-undo" hidden><span role="status">Course import saved.</span> <button class="first-secondary" data-ui-click="undoCourseImport">Undo import</button></div>
+    <div id="loading-home" role="status" aria-label="Loading workspace"><div class="ui-skeleton" aria-hidden="true"><div></div><div></div></div></div>
     <section id="onboarding" class="onboarding-card" aria-labelledby="onboarding-title" hidden>
-      <p id="onboarding-step" class="eyebrow">Step 1 of 3</p>
-      <h2 id="onboarding-title">Choose your program</h2>
-      <p id="onboarding-description">Choose your program and admission term below. We will suggest a curriculum.</p>
-      <div class="onboarding-actions"><button id="onboarding-back" data-ui-click="onboardingBack" class="quiet-button" hidden>Back</button><button id="onboarding-next" data-ui-click="onboardingNext" class="primary-button">Continue</button><button id="onboarding-sample" data-ui-click="trySampleData" class="quiet-button" hidden>Try with sample data</button></div>
+      <ol id="onboarding-stepper" aria-label="Setup progress"></ol>
+      <h2 id="onboarding-title" tabindex="-1"></h2>
+      <p id="onboarding-description"></p>
+      <div id="onboarding-program-field">
+        <label for="onboarding-program" data-first-label="Program|প্রোগ্রাম">Program</label>
+        <select id="onboarding-program"></select>
+      </div>
+      <div id="onboarding-admission-fields" hidden>
+        <div><label for="onboarding-term" data-first-label="Admission trimester|ভর্তির ট্রাইমেস্টার">Admission trimester</label>
+          <select id="onboarding-term"><option>Spring</option><option>Summer</option><option>Fall</option></select></div>
+        <div><label for="onboarding-year" data-first-label="Admission year|ভর্তির বছর">Admission year</label>
+          <input id="onboarding-year" type="number" min="2015" max="2030" inputmode="numeric" required aria-describedby="onboarding-error"></div>
+      </div>
+      <p id="onboarding-error" role="alert" hidden></p>
+      <div id="onboarding-choices" hidden>
+        <button class="first-primary" data-ui-click="chooseDataEntry" data-ui-click-args='["import"]'></button>
+        <button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='["manual"]'></button>
+        <button class="first-secondary" data-ui-click="trySampleData"></button>
+      </div>
+      <div class="onboarding-actions">
+        <button class="first-secondary" data-ui-click="skipSetup"></button>
+        <button id="onboarding-back" class="first-secondary" data-ui-click="onboardingBack"></button>
+        <button id="onboarding-next" class="first-primary" data-ui-click="onboardingNext"></button>
+      </div>
     </section>
-    <p id="onboarding-complete" class="context-notice" hidden>Step 3 of 3 · Home — Your workspace is ready. <button data-ui-click="dismissOnboardingComplete">Got it</button></p>
-    <div class="workspace-heading"><h2 id="workspace-title" tabindex="-1">Home</h2><p id="workspace-description">Your academic progress, in one place.</p></div>
-    <nav id="section-nav" class="section-nav" aria-label="Home sections"></nav>
+    <div class="workspace-heading" id="workspace-heading" data-section="dashboard">
+      <div class="workspace-heading-copy">
+        <p id="workspace-group-label" hidden></p>
+        <h2 id="workspace-title" tabindex="-1">Your academic overview</h2>
+        <p id="workspace-description">Track your credits, grades and path to graduation.</p>
+      </div>
+    </div>
+    <nav id="section-nav" class="section-nav ui-segments" aria-label="Home sections"></nav>
     <details id="calculation-help" class="context-help"><summary>How are these numbers calculated?</summary><div id="calculation-explanation"></div></details>
 
     <!-- ======================================================================= -->
     <!-- TAB 1: DASHBOARD & ANALYTICS                                            -->
     <!-- ======================================================================= -->
     <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div data-first-empty="dashboard" hidden></div>
+      <div id="empty-home-options" hidden><button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='[&quot;manual&quot;]' data-first-label="Add manually|নিজে লিখে যোগ করো">Add manually</button><button class="first-secondary" data-ui-click="trySampleData" data-first-label="Try with sample data|নমুনা ফল দিয়ে দেখো">Try with sample data</button></div>
+      <div id="home-content"></div>
       <!-- Curriculum & Admission Setup Bar -->
       <details id="program-setup" class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <summary class="program-summary"><span class="program-summary-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><span class="program-summary-copy"><span class="program-summary-label">Your program &amp; curriculum</span><strong id="program-summary-name">Your academic profile</strong><span id="program-summary-meta">Program and admission settings</span></span><span class="program-summary-edit">Edit settings <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></summary>
@@ -209,105 +164,10 @@
         </div>
       </details>
 
-      <div id="getting-started-note" class="empty-state hidden"><h3>Your progress starts with your courses</h3><p>Add grades to see your CGPA, completed credits and charts.</p><button class="primary-button" data-ui-click="switchTab" data-ui-click-args="[&quot;record&quot;]">Add courses</button><button class="quiet-button" data-ui-click="trySampleData">Try with sample data</button></div>
-      <!-- Top Analytics Grid: Progress Ring (4 cols) + Actual vs Expected Pace (4 cols) + CGPA & Audit (4 cols) -->
-      <div class="home-overview requires-record grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Card 1: Degree Completion Progress Ring -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between relative overflow-hidden">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500" data-i18n="card_deg_comp">Degree Completion</span>
-              <h3 id="dash-program-title" class="text-lg sm:text-lg font-bold mt-0.5">B.Sc. in CSE Roadmap</h3>
-              <p id="dash-req-summary" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Minimum 141.0 credits &amp; 2.00 CGPA required</p>
-            </div>
-            <span id="dash-grad-status-pill" class="px-2.5 py-1 rounded-full text-sm font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0">
-              In Progress
-            </span>
-          </div>
-
-          <div class="my-5 flex items-center gap-5">
-            <div class="relative w-28 h-28 shrink-0 flex items-center justify-center" role="img" aria-label="Degree completion percentage ring">
-              <svg class="w-28 h-28 -rotate-90 transform" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="10" fill="transparent" class="text-slate-100 dark:text-slate-800" />
-                <circle id="dash-progress-circle" cx="50" cy="50" r="42" stroke="#F37021" stroke-width="10" stroke-linecap="round" fill="transparent" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="transition-all duration-700 ease-out" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span id="dash-ring-pct" class="text-xl font-extrabold font-mono text-slate-900 dark:text-white">0%</span>
-                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Completed</span>
-              </div>
-            </div>
-
-            <div class="flex-1 space-y-2 text-sm">
-              <div class="flex justify-between items-baseline">
-                <span class="text-slate-500 dark:text-slate-400">Actual Completed:</span>
-                <span id="dash-earned-cr" class="font-bold font-mono text-emerald-600 dark:text-emerald-400">0.0 Cr</span>
-              </div>
-              <div class="flex justify-between items-baseline">
-                <span class="text-slate-500 dark:text-slate-400">Running Term:</span>
-                <span id="dash-running-cr" class="font-bold font-mono text-sky-500">0.0 Cr</span>
-              </div>
-              <div class="flex justify-between items-baseline">
-                <span class="text-slate-500 dark:text-slate-400">Planned Advising:</span>
-                <span id="dash-planned-cr" class="font-bold font-mono text-uiu-500">0.0 Cr</span>
-              </div>
-              <div class="flex justify-between items-baseline">
-                <span class="text-slate-500 dark:text-slate-400">Remaining Needed:</span>
-                <span id="dash-remaining-cr" class="font-bold font-mono text-slate-800 dark:text-slate-200">141.0 Cr</span>
-              </div>
-              <div class="pt-1 border-t border-slate-100 dark:border-slate-800 flex justify-between items-baseline">
-                <span class="text-slate-400">Est. Terms Left:</span>
-                <span id="dash-est-trimesters" class="font-semibold text-uiu-500">~12 Terms</span>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div class="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
-              <div id="dash-bar-completed" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
-              <div id="dash-bar-running" class="h-full bg-sky-500 transition-all duration-500" style="width: 0%"></div>
-              <div id="dash-bar-planned" class="h-full bg-uiu-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <div class="flex justify-between text-xs text-slate-400 mt-1.5">
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Completed</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Running</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-uiu-500"></span>Planned</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Actual vs. Expected Credit Progress (Section 4) -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-bold uppercase tracking-wider text-sky-500">Completed credits vs. expected</span>
-              <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Estimate Only</span>
-            </div>
-            <h3 class="text-lg sm:text-lg font-bold mt-0.5">Credit progress</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Actual credits come strictly from passed courses + transfer credits, never guessed from admission date.</p>
-
-            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-              <div class="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-                <div class="text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400">Actual Done</div>
-                <div id="pace-actual-cr" class="text-lg font-extrabold font-mono text-slate-900 dark:text-white mt-0.5">0.0 Cr</div>
-              </div>
-              <div class="p-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/20">
-                <div class="text-xs font-bold uppercase text-sky-600 dark:text-sky-400">Expected (Est.)</div>
-                <div id="pace-expected-cr" class="text-lg font-extrabold font-mono text-slate-900 dark:text-white mt-0.5">0.0 Cr</div>
-              </div>
-              <div class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <div class="text-xs font-bold uppercase text-slate-500">Difference</div>
-                <div id="pace-diff-cr" class="text-lg font-extrabold font-mono text-slate-900 dark:text-white mt-0.5">0.0 Cr</div>
-              </div>
-            </div>
-
-            <div id="pace-status-banner" class="mt-3 p-2.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-sm font-bold flex items-center justify-between">
-              <span>Approximately on track</span>
-              <span class="font-mono text-sm">±0.0 Cr</span>
-            </div>
-          </div>
-
-          <!-- Expandable Pace & Study Break Configuration -->
-          <details class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-sm">
+      <details class="ui-accordion" id="home-details">
+        <summary>Progress details &amp; pace settings</summary>
+        <div class="space-y-5">
+<details class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-sm">
             <summary class="cursor-pointer font-bold text-uiu-500 hover:underline select-none">
               Configure Attended Terms, Study Breaks &amp; Transfer Credits
             </summary>
@@ -330,148 +190,46 @@
               </div>
             </div>
           </details>
+          <div id="term-history"></div>
+          <h3>Curriculum progress</h3>
+          <div id="category-progress-grid" class="grid gap-3 md:grid-cols-2"></div>
+          <h3>Specialization</h3>
+          <div id="specialization-tracks-container"></div>
+          <h3>Grade distribution</h3>
+          <div id="grade-distribution-bars"></div>
         </div>
-
-        <!-- Card 3: CGPA & Graduation Audit Summary (4 cols) -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">CGPA &amp; Audit Snapshot</span>
-              <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">
-                Graduation check
-              </button>
-            </div>
-
-            <div class="mt-3 flex items-baseline justify-between gap-2">
-              <div>
-                <span id="dash-cgpa-big" class="text-4xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">—</span>
-                <span class="text-sm text-slate-400 font-medium">/ 4.00</span>
-              </div>
-              <div class="text-right">
-                <div class="text-xs uppercase font-bold text-slate-400">Target CGPA</div>
-                <div id="dash-target-cgpa" class="text-base font-bold font-mono text-uiu-500">3.50</div>
-              </div>
-            </div>
-
-            <div id="dash-standing-box" class="mt-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-2.5">
-              <div id="dash-standing-icon" class="w-8 h-8 rounded-xl bg-uiu-500/15 text-uiu-500 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-award text-lg"></i>
-              </div>
-              <div class="min-w-0">
-                <div id="dash-standing-title" class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">No Grades Recorded Yet</div>
-                <div id="dash-standing-desc" class="text-sm text-slate-500 dark:text-slate-400 truncate">Select grades in Curriculum or import UCAM</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600 dark:text-slate-300">Audit Status:</span>
-              <span id="audit-overall-badge" class="font-bold text-amber-500">Requirements remaining</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600 dark:text-slate-300">Minimum CGPA (&ge; 2.00):</span>
-              <span id="audit-cgpa" class="font-mono font-semibold text-slate-400">Pending</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600 dark:text-slate-300">Degree Credits Met:</span>
-              <span id="audit-credits" class="font-mono font-semibold text-slate-400">0 / 141</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600 dark:text-slate-300">Capstone / FYDP / Internship:</span>
-              <span id="audit-fydp" class="font-mono font-semibold text-slate-400">Pending</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600 dark:text-slate-300">Category Requirements:</span>
-              <span id="audit-categories" class="font-mono font-semibold text-slate-400">0 / 13</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Category Progress Grid -->
-      <div class="requires-record bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 class="text-lg sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i class="fa-solid fa-cubes-stacked text-uiu-500"></i>
-              <span data-i18n="cat_progress_title">Curriculum Category Progress</span>
-            </h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Click any category card to filter and manage its courses in the Course catalog</p>
-          </div>
-          <span id="dash-completed-cats-count" class="px-3 py-1 rounded-full text-sm font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-            0 Categories Fulfilled
-          </span>
-        </div>
-
-        <div id="category-progress-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-        </div>
-      </div>
-
-      <!-- Bottom Row: Major/Track Progress + Grade Distribution + Eligible Courses -->
-      <div class="requires-record grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Major / Minor / Track Rules</span>
-              <h3 class="text-lg font-bold mt-0.5">Specialization Progress</h3>
-            </div>
-            <button data-ui-click="switchTab" data-ui-click-args="[&quot;graduation&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">Graduation check</button>
-          </div>
-          <div id="specialization-tracks-container" class="space-y-3"></div>
-        </div>
-
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Grade Breakdown</span>
-                <h3 class="text-lg font-bold mt-0.5">Letter Grade Distribution</h3>
-              </div>
-              <span id="dash-graded-courses-count" class="text-sm font-bold font-mono text-slate-500">0 Courses</span>
-            </div>
-            <div id="grade-distribution-bars" class="space-y-2.5"></div>
-          </div>
-          <div id="dash-retake-alert" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"></div>
-        </div>
-
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-bold uppercase tracking-wider text-emerald-500">Next-Term Advisor</span>
-              <button data-ui-click="filterCurriculumBy" data-ui-click-args="[&quot;ELIGIBLE&quot;]" class="text-sm font-semibold text-uiu-500 hover:underline">Plan next term</button>
-            </div>
-            <h3 class="text-lg font-bold">Eligible Next-Trimester Courses</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Prerequisites satisfied based on your completed record:</p>
-            <div id="dash-eligible-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
-          </div>
-          <button data-ui-click="switchTab" data-ui-click-args="[&quot;advising&quot;]" class="mt-3 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-uiu-500 hover:bg-uiu-600 text-white transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-compass-drafting"></i> Plan next term
-          </button>
-        </div>
-      </div>
+      </details>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 2: ACADEMIC RECORD & UCAM SYNC                                      -->
-    <!-- ======================================================================= -->
     <section id="tab-record" class="tab-panel hidden space-y-6">
+      <div class="record-entry-controls" role="group" aria-label="Ways to add results">
+        <button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='["import"]' data-first-label="Import from UCAM|UCAM থেকে ফল যোগ করো">Import from UCAM</button>
+        <button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='["manual"]' data-first-label="Add manually|নিজে লিখে যোগ করো">Add manually</button>
+      </div>
+      <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;nonGpa&quot;]' aria-haspopup="dialog">Credits outside GPA <span aria-hidden="true">?</span></button>
+      <div data-first-empty="record" hidden></div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left 7 Cols: UCAM Copy-Paste Parser + Interactive Review Screen -->
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div id="record-import" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-uiu-500/15 text-uiu-500">UCAM course history</span>
-              <h2 class="text-lg font-bold mt-1">Import courses</h2>
+              <h2 class="text-lg font-bold mt-1" data-first-label="Import courses|UCAM থেকে ফল যোগ করো">Import courses</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400">
-                Copy visible text from your signed-in UCAM Course History or Result page and paste it below. Never enter or share your UCAM password.
+                Copy your course rows from UCAM’s Course History or Result page. Paste them below, check the grades, then save.
               </p>
             </div>
-            <button data-ui-click="fillSampleUcamPaste" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-uiu-500 hover:text-white transition">
-              <i class="fa-solid fa-flask mr-1"></i> Show example paste
-            </button>
+            <details class="text-sm">
+              <summary data-first-label="See an example row|উদাহরণ দেখো">See an example row</summary>
+              <code>242 &nbsp; CSE 2215 &nbsp; Data Structure and Algorithms I &nbsp; 3.00 &nbsp; A−</code>
+            </details>
           </div>
 
+          <div id="ucam-drop" class="import-drop">
+            <label for="ucam-file">Drop an exported text file here or choose a file</label>
+            <input id="ucam-file" type="file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values,text/csv" data-ui-change="readUcamFile" data-ui-change-args='["$event"]'>
+            <p id="ucam-file-message" role="status"></p>
+            <label for="ucam-paste-input">Or paste your UCAM results</label>
           <textarea
             id="ucam-paste-input"
             rows="6"
@@ -480,26 +238,31 @@
             placeholder="Paste UCAM Course History rows here...&#10;Example:&#10;231  CSE 1111  Structured Programming Language  3.00  B-&#10;233  CSE 1111  Structured Programming Language  3.00  A&#10;241  CSE 2215  Data Structure and Algorithms I  3.00  A-&#10;242  CSE 3521  Database Management Systems  3.00  Running&#10;242  ECO 4101  Economics  3.00  W"
             class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-uiu-500"
           ></textarea>
+          </div>
 
           <!-- Interactive Review Screen -->
           <div id="ucam-parse-preview-container" class="hidden space-y-3 pt-2">
             <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
               <div>
-                <div id="ucam-parse-summary" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Detected 0 Course Rows</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Review and edit any detected row below before confirming import.</div>
+                <div aria-live="polite" id="ucam-parse-summary" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Detected 0 Course Rows</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Check the grades below, then save your results.</div>
               </div>
               <div class="flex flex-wrap items-center gap-3">
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                  <input type="checkbox" id="ucam-replace-records" checked class="accent-uiu-500 rounded" />
-                  <span>Replace previous records (Clean Import)</span>
+                  <input type="checkbox" id="ucam-replace-records" class="accent-uiu-500 rounded" />
+                  <span>Replace previous results</span>
                 </label>
-                <button data-ui-click="applyParsedUcamCourses" data-ui-click-args="[]" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-check-double"></i> Confirm &amp; Import Selected Rows
+                <button id="ucam-confirm" data-ui-click="applyParsedUcamCourses" data-ui-click-args="[]" class="first-primary" data-first-label="Save selected results|বাছাই করা ফল সেভ করো">
+                  Save selected results
                 </button>
               </div>
             </div>
 
-            <div class="max-h-72 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="flow-controls">
+              <button class="first-secondary" data-ui-click="selectImportRows" data-ui-click-args="[true]">Select valid rows</button>
+              <button class="first-secondary" data-ui-click="selectImportRows" data-ui-click-args="[false]">Clear selection</button>
+            </div>
+            <div class="max-h-72 overflow-auto rounded-2xl border border-slate-200 dark:border-slate-800">
               <table class="w-full text-left text-sm">
                 <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 sticky top-0">
                   <tr>
@@ -520,7 +283,7 @@
         </div>
 
         <!-- Right 5 Cols: Chrome & Firefox Extension ZIP Downloads + Manual Record Adder -->
-        <div class="lg:col-span-5 space-y-5">
+        <div id="record-manual" class="lg:col-span-5 space-y-5">
           <details id="advanced-import" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
             <summary class="font-bold cursor-pointer">Other import methods</summary>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/15 text-sky-500">Browser Extensions &amp; Console Script</span>
@@ -546,23 +309,20 @@
 
           <!-- Manual Course Attempt Entry -->
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h3 class="text-lg font-bold">Add a course</h3>
+            <h3 class="text-lg font-bold" data-first-label="Add a course|কোর্সের ফল যোগ করো">Add a course</h3>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label for="manual-rec-code" class="block text-sm font-semibold text-slate-500 mb-1">Course Code</label>
+                <label data-first-label="Course code|কোর্স কোড" for="manual-rec-code" class="block text-sm font-semibold text-slate-500 mb-1">Course code</label>
                 <input id="manual-rec-code" type="text" list="uiu-course-catalog-datalist" data-ui-input="autoFillManualRecordCourse" data-ui-input-args="[&quot;$value&quot;]" placeholder="e.g. CSE 2215" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" />
               </div>
               <div>
-                <label for="manual-rec-title" class="block text-sm font-semibold text-slate-500 mb-1">Course Title (Optional)</label>
-                <input id="manual-rec-title" type="text" placeholder="Auto-filled if in curriculum" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              </div>
-              <div>
-                <label for="manual-rec-credits" class="block text-sm font-semibold text-slate-500 mb-1">Credits</label>
+                <label data-first-label="Credits|ক্রেডিট" for="manual-rec-credits" class="block text-sm font-semibold text-slate-500 mb-1">Credits</label>
                 <input id="manual-rec-credits" type="number" step="0.5" min="0.5" max="12" value="3.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" />
               </div>
               <div>
-                <label for="manual-rec-status" class="block text-sm font-semibold text-slate-500 mb-1">Grade / Status</label>
+                <label data-first-label="Grade or status|গ্রেড বা অবস্থা" for="manual-rec-status" class="block text-sm font-semibold text-slate-500 mb-1">Grade or status</label>
                 <select id="manual-rec-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                  <option value="" data-first-label="Choose a grade|গ্রেড বেছে নাও">Choose a grade</option>
                   <option value="A">Grade A (4.00)</option>
                   <option value="A-">Grade A- (3.67)</option>
                   <option value="B+">Grade B+ (3.33)</option>
@@ -574,8 +334,8 @@
                   <option value="D+">Grade D+ (1.33)</option>
                   <option value="D">Grade D (1.00)</option>
                   <option value="F">Failed — F (0.00)</option>
-                  <option value="WAIVED">Waived / Transfer / Exempted (Earns Credit, Non-GPA)</option>
-                  <option value="S">Satisfactory — S (Non-GPA Credit)</option>
+                  <option value="WAIVED">Waived / transferred (degree credit only)</option>
+                  <option value="S">Satisfactory — S (degree credit only)</option>
                   <option value="W">Withdrawn — W</option>
                   <option value="I">Incomplete — I</option>
                   <option value="RUNNING">Running (In Progress)</option>
@@ -583,13 +343,22 @@
                   <option value="PLANNED">Planned</option>
                 </select>
               </div>
+              <details class="col-span-2">
+                <summary class="first-secondary" data-first-label="Optional course details|কোর্সের বাড়তি তথ্য">Optional course details</summary>
+                <div class="grid gap-3 mt-2 sm:grid-cols-2">
+              <div>
+                <label for="manual-rec-title" class="block text-sm font-semibold text-slate-500 mb-1">Course Title (Optional)</label>
+                <input id="manual-rec-title" type="text" placeholder="Auto-filled if in curriculum" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
               <div>
                 <label for="manual-rec-term" class="block text-sm font-semibold text-slate-500 mb-1">Trimester / Term</label>
                 <input id="manual-rec-term" type="text" placeholder="e.g. Fall 2025 / 253" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
               </div>
-              <div class="flex items-end">
-                <button data-ui-click="addManualCourseAttempt" data-ui-click-args="[]" class="w-full py-2 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white text-sm font-bold transition">
-                  + Save Course Attempt
+                </div>
+              </details>
+              <div class="col-span-2 flex items-end">
+                <button data-ui-click="addManualCourseAttempt" data-ui-click-args="[]" class="first-primary w-full" data-first-label="Save course|কোর্সের ফল সেভ করো">
+                  Save course
                 </button>
               </div>
             </div>
@@ -598,7 +367,7 @@
       </div>
 
       <!-- Current Student Academic History Table -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+      <div id="record-history-panel" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-lg font-bold">Your course record</h3>
@@ -610,6 +379,11 @@
               <i class="fa-solid fa-trash-can"></i> Clear All Records
             </button>
           </div>
+        </div>
+        <div class="flow-controls">
+          <input id="record-search" type="search" aria-label="Search saved courses" placeholder="Search code or title" data-ui-input="filterRecordCourses">
+          <div id="record-status-filters" class="flow-controls" aria-label="Filter by status"></div>
+          <div id="record-category-filters" class="flow-controls" aria-label="Filter by category"></div>
         </div>
         <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
           <table class="w-full text-left text-sm">
@@ -650,19 +424,19 @@
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="curriculum-controls flex flex-wrap items-center gap-2">
             <select id="curriculum-category-select" data-ui-change="renderCurriculum" data-ui-change-args="[]" aria-label="Filter by Curriculum Category" class="px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
               <option value="ALL">All Categories</option>
             </select>
 
-            <div class="inline-flex rounded-2xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <button id="group-btn-category" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;category&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-uiu-500 shadow-sm">
+            <div class="curriculum-groups" role="group" aria-label="Group courses by">
+              <button id="group-btn-category" aria-pressed="true" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;category&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-uiu-500 shadow-sm">
                 Category
               </button>
-              <button id="group-btn-trimester" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;trimester&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
+              <button id="group-btn-trimester" aria-pressed="false" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;trimester&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
                 Term Sequence
               </button>
-              <button id="group-btn-track" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;track&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
+              <button id="group-btn-track" aria-pressed="false" data-ui-click="setCurriculumGroupMode" data-ui-click-args="[&quot;track&quot;]" class="px-2.5 py-1 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400">
                 Major / Track
               </button>
             </div>
@@ -674,17 +448,17 @@
         </div>
 
         <!-- Status Filter Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ALL&quot;]" id="filter-pill-ALL" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-uiu-500 text-white whitespace-nowrap">All (<span id="count-pill-ALL">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;COMPLETED&quot;]" id="filter-pill-COMPLETED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Completed (<span id="count-pill-COMPLETED">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;RUNNING&quot;]" id="filter-pill-RUNNING" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Running (<span id="count-pill-RUNNING">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;PLANNED&quot;]" id="filter-pill-PLANNED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Planned (<span id="count-pill-PLANNED">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ELIGIBLE&quot;]" id="filter-pill-ELIGIBLE" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible (<span id="count-pill-ELIGIBLE">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ELIGIBLE_COREQ&quot;]" id="filter-pill-ELIGIBLE_COREQ" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible w/ Coreq (<span id="count-pill-ELIGIBLE_COREQ">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;LOCKED&quot;]" id="filter-pill-LOCKED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Locked (<span id="count-pill-LOCKED">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;FAILED&quot;]" id="filter-pill-FAILED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Failed (<span id="count-pill-FAILED">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;RETAKE_CANDIDATE&quot;]" id="filter-pill-RETAKE_CANDIDATE" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Retake Candidate (<span id="count-pill-RETAKE_CANDIDATE">0</span>)</button>
-          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;NOT_OFFERED&quot;]" id="filter-pill-NOT_OFFERED" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Not Currently Offered (<span id="count-pill-NOT_OFFERED">0</span>)</button>
+        <div class="curriculum-filters" role="group" aria-label="Filter courses by status">
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ALL&quot;]" id="filter-pill-ALL" aria-pressed="true" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-uiu-500 text-white whitespace-nowrap">All (<span id="count-pill-ALL">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;COMPLETED&quot;]" id="filter-pill-COMPLETED" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Completed (<span id="count-pill-COMPLETED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;RUNNING&quot;]" id="filter-pill-RUNNING" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Running (<span id="count-pill-RUNNING">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;PLANNED&quot;]" id="filter-pill-PLANNED" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Planned (<span id="count-pill-PLANNED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ELIGIBLE&quot;]" id="filter-pill-ELIGIBLE" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible (<span id="count-pill-ELIGIBLE">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;ELIGIBLE_COREQ&quot;]" id="filter-pill-ELIGIBLE_COREQ" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Eligible w/ Coreq (<span id="count-pill-ELIGIBLE_COREQ">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;LOCKED&quot;]" id="filter-pill-LOCKED" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Locked (<span id="count-pill-LOCKED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;FAILED&quot;]" id="filter-pill-FAILED" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Failed (<span id="count-pill-FAILED">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;RETAKE_CANDIDATE&quot;]" id="filter-pill-RETAKE_CANDIDATE" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Retake Candidate (<span id="count-pill-RETAKE_CANDIDATE">0</span>)</button>
+          <button data-ui-click="setCurriculumStatusFilter" data-ui-click-args="[&quot;NOT_OFFERED&quot;]" id="filter-pill-NOT_OFFERED" aria-pressed="false" class="status-pill px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">Not Currently Offered (<span id="count-pill-NOT_OFFERED">0</span>)</button>
         </div>
 
         <!-- Prerequisite Graph Diagnostics Strip -->
@@ -699,6 +473,7 @@
     <!-- TAB 4: INTEGRATED COURSE ADVISING PLANNER & OFFERINGS                   -->
     <!-- ======================================================================= -->
     <section id="tab-advising" class="tab-panel hidden space-y-6">
+      <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;corequisite&quot;]' aria-haspopup="dialog">Courses to take together <span aria-hidden="true">?</span></button>
       <!-- 9-Step Integrated Advising Workflow Header -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -719,8 +494,11 @@
           </div>
         </div>
 
+
+      </div>
+
         <!-- Connected Live Impact Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm">
+        <div id="advising-summary" class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm">
           <div>
             <span class="text-xs uppercase font-bold text-slate-400">Selected Credits</span>
             <div id="adv-live-credits" class="text-lg font-extrabold font-mono text-uiu-500 mt-0.5">0.0 Cr</div>
@@ -747,8 +525,6 @@
             <div class="text-xs text-slate-500">Connected to Graduation Audit</div>
           </div>
         </div>
-      </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left 7 Cols: Prioritized Suggestions & Offered Courses Catalog -->
         <div class="lg:col-span-7 space-y-5">
@@ -800,6 +576,7 @@
               <h3 class="text-lg font-bold">Saved Advising Plans &amp; Comparison</h3>
               <input id="adv-plan-name-input" type="text" placeholder="Plan Name (e.g. Plan A - 12 Cr)" aria-label="Advising Plan Name" class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
             </div>
+            <div id="plan-compare"></div>
             <div id="saved-advising-plans-list" class="space-y-2"></div>
           </div>
         </div>
@@ -810,14 +587,17 @@
     <!-- TAB 5: CGPA & TARGET WHAT-IF CALCULATOR                                 -->
     <!-- ======================================================================= -->
     <section id="tab-cgpa" class="tab-panel hidden space-y-6">
+      <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;tgpa&quot;]' aria-haspopup="dialog">Term GPA (TGPA) <span aria-hidden="true">?</span></button>
+      <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;cgpa&quot;]' aria-haspopup="dialog">Overall GPA (CGPA) <span aria-hidden="true">?</span></button>
+      <div data-first-empty="cgpa" hidden></div>
       <!-- Top Summary Banner -->
-      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-slate-700/70 shadow-lg">
+      <div id="cgpa-summary" class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-slate-700/70 shadow-lg">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-center">
           <div>
             <span class="text-sm uppercase tracking-wider text-uiu-400 font-bold">Current Academic Record</span>
             <div class="flex items-baseline gap-2 mt-1">
               <span id="calc-current-cgpa" class="text-3xl font-extrabold font-mono">—</span>
-              <span class="text-sm text-slate-400">CGPA</span>
+              <span class="text-sm text-slate-400">Overall GPA</span>
             </div>
             <p class="text-sm text-slate-400 mt-1">GPA Credits: <span id="calc-graded-credits" class="font-mono text-white font-semibold">0.0</span> Cr</p>
           </div>
@@ -825,7 +605,7 @@
             <span class="text-sm uppercase tracking-wider text-sky-400 font-bold">Projected Term GPA</span>
             <div class="flex items-baseline gap-2 mt-1">
               <span id="calc-projected-tgpa" class="text-3xl font-extrabold font-mono text-sky-400">—</span>
-              <span class="text-sm text-slate-400">TGPA</span>
+              <span class="text-sm text-slate-400">Term GPA</span>
             </div>
             <p class="text-sm text-slate-400 mt-1">Simulated Credits: <span id="calc-next-credits" class="font-mono text-white font-semibold">0.0</span> Cr</p>
           </div>
@@ -912,13 +692,15 @@
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
             <div>
               <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Target CGPA &amp; What-If Scenarios</span>
-              <h3 class="text-lg sm:text-lg font-bold mt-0.5">Goal Reverse-Engineer &amp; Scenario Comparator</h3>
+              <h3 class="text-lg sm:text-lg font-bold mt-0.5">What GPA do I need?</h3>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="goal-target-cgpa" class="block text-sm font-semibold text-slate-500 mb-1">Target CGPA Goal</label>
-                <input id="goal-target-cgpa" type="number" step="0.05" min="2.00" max="4.00" value="3.50" data-ui-input="calculateTargetGoal" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <label for="goal-target-cgpa" class="block text-sm font-semibold text-slate-500 mb-1">Target CGPA</label>
+                <input id="goal-target-cgpa" type="number" step="0.01" min="0.00" max="4.00" value="3.50" data-ui-input="calculateTargetGoal" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+                <input id="goal-target-range" type="range" min="0" max="4" step="0.01" value="3.50" aria-label="Adjust target CGPA" data-ui-input="setTargetRange" data-ui-input-args='["$value"]'>
+
               </div>
               <div>
                 <label for="goal-future-credits" class="block text-sm font-semibold text-slate-500 mb-1">Future Credits to Take</label>
@@ -934,7 +716,7 @@
               <button data-ui-click="saveCgpaScenario" data-ui-click-args="[]" class="px-2.5 py-1 rounded-lg text-sm font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white transition">+ Save Scenario</button>
             </div>
 
-            <div id="goal-result-box" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm"></div>
+            <div id="goal-result-box" aria-live="polite" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm"></div>
 
             <!-- Multi-Scenario Table -->
             <div class="space-y-2">
@@ -950,6 +732,7 @@
     <!-- TAB 6: RETAKE PLANNER                                                   -->
     <!-- ======================================================================= -->
     <section id="tab-retakes" class="tab-panel hidden space-y-6">
+      <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;retake&quot;]' aria-haspopup="dialog">Repeating a course <span aria-hidden="true">?</span></button>
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -970,7 +753,7 @@
         </div>
 
         <!-- Retake Impact Summary Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm">
+        <div id="retake-summary" class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm">
           <div>
             <span class="text-xs uppercase font-bold text-slate-400">CGPA Before Retakes</span>
             <div id="retake-cgpa-before" class="text-lg font-extrabold font-mono mt-0.5">—</div>
@@ -1000,7 +783,11 @@
     <!-- ======================================================================= -->
     <!-- TAB 7: MULTI-DEPARTMENT FEE CALCULATOR & SCHOLARSHIP TRACKER            -->
     <!-- ======================================================================= -->
+    <section id="tab-tools-hub" class="tab-panel hidden">
+      <div id="tools-hub-list" class="tools-hub" aria-label="Student tools"></div>
+    </section>
     <section id="tab-fees" class="tab-panel hidden space-y-6">
+      <div data-first-empty="fees" hidden></div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left 7 Cols: Multi-Department Fee Calculator -->
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
@@ -1058,7 +845,7 @@
           <!-- Expandable Non-Waivable Charges, Optional Services & Previous Balance -->
           <details class="pt-2 border-t border-slate-100 dark:border-slate-800 text-sm">
             <summary class="cursor-pointer font-bold text-uiu-500 hover:underline select-none">
-              Configure Term Fee, Lab/Studio/Clinical Fees, Gym, Shuttle Bus &amp; Previous Balance
+              Advanced fees and previous balance
             </summary>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
               <div>
@@ -1155,6 +942,7 @@
     <!-- TAB 8: GRADUATION AUDIT & MAJOR/MINOR/TRACK RULES                       -->
     <!-- ======================================================================= -->
     <section id="tab-graduation" class="tab-panel hidden space-y-6">
+      <div data-first-empty="graduation" hidden></div>
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1183,12 +971,17 @@
     <!-- TAB 9: VERSIONED MULTI-DEPARTMENT EXAM ROUTINE                          -->
     <!-- ======================================================================= -->
     <section id="tab-exams" class="tab-panel hidden space-y-6">
+      <div data-first-empty="exams" hidden></div>
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Course Pre-advising</span>
             <h2 class="text-lg font-bold">Exam clashes</h2>
             <p id="exam-metadata-line" class="text-sm text-slate-500 dark:text-slate-400"></p>
+            <p id="spring-routine-sources" class="text-sm" hidden>
+              <a href="https://cse.uiu.ac.bd/notice/exam-routine-spring-2027/" target="_blank" rel="noopener noreferrer">Official Spring 2027 exam template</a>
+              · <a href="https://cse.uiu.ac.bd/notice/bscse-course-offering-spring-27/" target="_blank" rel="noopener noreferrer">BSCSE course offering</a>
+            </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="exam-type-select" data-ui-change="renderExamRoutine" data-ui-change-args="[]" aria-label="Select Exam Type" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
@@ -1202,7 +995,7 @@
               <i class="fa-regular fa-image mr-1"></i> Export PNG
             </button>
             <button data-ui-click="printPage" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold transition">
-              <i class="fa-solid fa-print mr-1"></i> Print / PDF
+              <i class="fa-solid fa-print mr-1"></i> Print / Save PDF
             </button>
           </div>
         </div>
@@ -1229,6 +1022,11 @@
                 <input id="custom-exam-sec" type="text" placeholder="Section (e.g. A)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
                 <select id="custom-exam-day" aria-label="Exam day" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select>
                 <select id="custom-exam-slot" aria-label="Exam time slot" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono"><option value="T1">T1</option><option value="T2">T2</option><option value="T3">T3</option><option value="T4">T4</option></select>
+                <label class="col-span-2">Calendar date (optional for .ics export)
+                  <input id="custom-exam-date" type="date" class="block w-full">
+                </label>
+                <label>Starts at <input id="custom-exam-start" type="time" class="block w-full"></label>
+                <label>Ends at <input id="custom-exam-end" type="time" class="block w-full"></label>
                 <input id="custom-exam-room" type="text" placeholder="Room 412 / UIU Campus" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
               </div>
               <button data-ui-click="addCustomExamSlot" data-ui-click-args="[]" class="w-full py-2 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold">
@@ -1238,7 +1036,7 @@
           </div>
 
           <!-- Right 7 Cols: Personal Combined Exam Schedule Table -->
-          <div class="lg:col-span-7">
+          <div id="exam-results" class="lg:col-span-7">
             <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 print-only-target">
               <table class="w-full text-left text-sm">
                 <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -1263,6 +1061,7 @@
     <!-- TAB 10: STUDENT TOOLS (PROFESSIONAL A4 COVER-PAGE GENERATOR)            -->
     <!-- ======================================================================= -->
     <section id="tab-tools" class="tab-panel hidden space-y-6">
+      <div data-first-empty="tools" hidden></div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left 5 Cols: Cover Page Controls -->
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5 no-print">
@@ -1379,6 +1178,7 @@
     <!-- TAB 11: COMPREHENSIVE ACADEMIC REPORTS & SOURCE REGISTER                -->
     <!-- ======================================================================= -->
     <section id="tab-reports" class="tab-panel hidden space-y-6">
+      <div data-first-empty="reports" hidden></div>
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5 print-only-target">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
@@ -1407,6 +1207,7 @@
     <!-- TAB 12: SETTINGS, JSON BACKUP/RESTORE, MIGRATION & UNIT TESTS           -->
     <!-- ======================================================================= -->
     <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <div data-first-empty="settings" hidden></div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left 6 Cols: Versioned JSON Backup, Restore & Safe Migration -->
         <div class="lg:col-span-12 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
@@ -1424,7 +1225,7 @@
             </button>
             <label class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer border border-slate-200 dark:border-slate-700">
               <i class="fa-solid fa-upload"></i> Validate &amp; Restore JSON
-              <input type="file" accept=".json" data-ui-change="previewRestoreJson" data-ui-change-args="[&quot;$event&quot;]" class="hidden" />
+              <input id="restore-file" type="file" accept=".json" data-ui-change="previewRestoreJson" data-ui-change-args="[&quot;$event&quot;]" class="sr-only" />
             </label>
           </div>
 
@@ -1466,6 +1267,7 @@
     <!-- TAB 13: SMART USER MANUAL & QUICK WORKFLOW GUIDE                        -->
     <!-- ======================================================================= -->
     <section id="tab-manual" class="tab-panel hidden space-y-6">
+      <div data-first-empty="manual" hidden></div>
       <div class="help-card"><h3>Help</h3><p>Start in My courses, then use Home to review progress or Plan next term to choose courses.</p>
       <details><summary>Where is my data saved?</summary><p>In this browser, on this device. No account or automatic sync. Download a backup before clearing browser data.</p><button data-ui-click="switchTab" data-ui-click-args="[&quot;settings&quot;]">Open Backup</button></details>
       <details><summary>What do CGPA and TGPA mean?</summary><p>CGPA is your credit-weighted average across graded courses. TGPA is the average for one term. Non-GPA credits can count toward the degree without changing CGPA.</p></details>
@@ -1477,7 +1279,14 @@
 
   </main>
 
-  <dialog id="number-explanation" aria-labelledby="number-explanation-title" class="number-explanation"><h2 id="number-explanation-title">How this is calculated</h2><p id="number-explanation-value"></p><p id="number-explanation-text"></p><button class="primary-button" data-ui-click="closeNumberExplanation">Close</button></dialog>
+  <dialog id="command-palette" class="number-explanation phase4-dialog" aria-labelledby="palette-title">
+    <h2 id="palette-title">Jump to a course, tool or action</h2>
+    <input id="palette-search" type="search" aria-label="Search commands" placeholder="Try CSE 2215 or Exam routine" autocomplete="off" data-ui-input="renderPalette">
+    <div id="palette-results"></div>
+    <form method="dialog"><button class="first-secondary">Close</button></form>
+  </dialog>
+  <dialog id="glossary-dialog" class="number-explanation first-glossary" aria-labelledby="glossary-title"><h2 id="glossary-title"></h2><p></p><form method="dialog"><button class="first-primary">Close</button></form></dialog>
+  <dialog id="number-explanation" aria-labelledby="number-explanation-title" class="number-explanation ui-modal ui-drawer"><h2 id="number-explanation-title">How is this calculated?</h2><p id="number-explanation-value"></p><p id="number-explanation-text"></p><button class="ui-button primary" data-ui-click="closeNumberExplanation">Close</button></dialog>
   <!-- ==================== FOOTER ==================== -->
   <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-5 mt-10 bg-white/50 dark:bg-slate-900/50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
@@ -1583,8 +1392,9 @@
   <datalist id="uiu-course-catalog-datalist"></datalist>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./src/data.js?v=2.6.1" defer></script>
+  <script src="./src/data.js?v=4.0.2" defer></script>
+<span id="metric-tip" role="tooltip" hidden>How is this calculated?</span>
 </body>
 </html>

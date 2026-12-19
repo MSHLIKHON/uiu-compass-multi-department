@@ -262,3 +262,158 @@ header { backdrop-filter:none !important; -webkit-backdrop-filter:none !importan
  .home-overview > div > .my-5 { flex-direction:row; flex-wrap:wrap; justify-content:center; }
  .home-overview > div > .my-5 > .flex-1 { flex-basis:100%; }
 }
+
+/* Compass workspace */
+:root {
+  --canvas: #f3f5f9;
+  --surface: #fff;
+  --ink: #15223a;
+  --muted: #506078;
+  --line: #dce3ec;
+  --accent: #a53a0a;
+  --accent-wash: #fff1e6;
+  --card-shadow: 0 2px 4px #16223a06, 0 12px 28px -22px #16223a42;
+}
+.dark {
+  --canvas: #0e1523;
+  --surface: #182234;
+  --ink: #f4f6fb;
+  --muted: #b4c0d2;
+  --line: #334159;
+  --accent: #ffc18f;
+  --accent-wash: #3a291f;
+  --card-shadow: 0 12px 28px -22px #000;
+}
+
+.skip-link {
+  position: fixed; z-index: 100; top: .5rem; left: .5rem;
+  background: var(--surface); color: var(--ink); padding: .65rem 1rem;
+  border: 2px solid var(--accent); border-radius: .6rem;
+  transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; }
+#app-header { background: var(--surface); border-color: var(--line); }
+#app-header select, #app-header button:not(.nav-tab-btn) { min-height: 2.5rem; }
+#theme-toggle-btn { min-width: 2.5rem; }
+
+@media screen {
+  body, .dark body { background: var(--canvas); color: var(--ink); }
+  #workspace-main { max-width: 79rem !important; }
+  .tab-panel:not(.hidden) { animation: workspace-enter 240ms cubic-bezier(.2,.75,.25,1); }
+  .tab-panel .bg-white:is(.rounded-3xl, .rounded-2xl) {
+    background-color: var(--surface); border-color: var(--line); box-shadow: var(--card-shadow);
+  }
+  .nav-tab-btn, .section-nav button, .primary-button, .quiet-button {
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  #main-tab-nav .nav-tab-btn[aria-current="page"] {
+    background: var(--accent-wash); color: var(--accent);
+  }
+  .workspace-heading {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; min-height: 7.25rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border: 1px solid var(--line); border-radius: 1.2rem;
+    background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow);
+  }
+  .workspace-heading[data-section="dashboard"] {
+    min-height: clamp(12rem, 20vw, 16rem); color: #fff; border-color: #243956;
+    background: radial-gradient(ellipse at 93% 100%, #295173 0%, transparent 57%),
+                linear-gradient(115deg, #111d34 18%, #1c3555);
+  }
+  .workspace-heading-copy { position: relative; z-index: 1; min-width: 0; }
+  #workspace-title {
+    font-family: "Plus Jakarta Sans", Inter, sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.35rem); line-height: 1.12; font-weight: 800;
+    letter-spacing: -.045em;
+  }
+  [data-section="dashboard"] #workspace-title { font-size: clamp(2rem, 4.3vw, 3.65rem); max-width: 17ch; }
+  #workspace-description { color: var(--muted); margin-top: .65rem; line-height: 1.55; max-width: 62ch; }
+  [data-section="dashboard"] #workspace-description { color: #dce8f7; }
+  #workspace-group-label {
+    color: var(--accent); margin: 0 0 .4rem; font-size: .78rem; font-weight: 750;
+  }
+
+  .workspace-compass { display: none; }
+  [data-section="dashboard"] .workspace-compass {
+    position: absolute; right: clamp(.5rem, 5vw, 4.5rem); top: 50%;
+    transform: translateY(-50%); display: grid; place-content: center;
+    width: clamp(9rem, 20vw, 15rem); aspect-ratio: 1; text-align: center;
+    border-radius: 50%; border: 1px solid #b9d8f24d; outline: 1px solid #b9d8f22e;
+    outline-offset: .8rem; color: #b9d8f2a0; pointer-events: none;
+  }
+  .workspace-compass span { font: 600 .7rem Inter, sans-serif; letter-spacing: .15em; }
+  .workspace-compass i {
+    font-size: clamp(4rem, 10vw, 8rem); transform: rotate(-20deg);
+    animation: compass-settle 650ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  @keyframes compass-settle { from { transform: rotate(-45deg); } to { transform: rotate(-20deg); } }
+
+  .section-nav { gap: .5rem; }
+  .section-nav button {
+    min-height: 2.65rem; background: var(--surface); border-color: var(--line); color: var(--muted);
+  }
+  .section-nav button[aria-current="page"], .dark .section-nav button[aria-current="page"] {
+    background: var(--accent-wash); color: var(--accent); border-color: currentColor;
+  }
+  .section-nav button:hover, .quiet-button:hover { background: var(--accent-wash); color: var(--accent); }
+  .primary-button:hover { background: #9a3412; }
+  .quiet-button { color: var(--accent); border-radius: .7rem; }
+  .context-help, .onboarding-card, .empty-state, .help-card {
+    background: var(--surface); border-color: var(--line); color: var(--ink);
+  }
+  .onboarding-actions { flex-wrap: wrap; }
+  #tab-record textarea, #tab-tools textarea, #tab-settings textarea { line-height: 1.65; }
+  #workspace-main :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select) { min-height: 2.5rem; }
+  #workspace-main :is(button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent) !important; outline-offset: 3px;
+  }
+
+  .home-shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; }
+  .home-shortcuts button {
+    display: grid; grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: center; gap: .75rem; text-align: start; padding: .95rem;
+    min-height: 4.75rem; border: 1px solid var(--line); border-radius: 1rem;
+    background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow);
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .home-shortcuts strong { display: block; font-size: .91rem; line-height: 1.3; }
+  .home-shortcuts small { display: block; color: var(--muted); margin-top: .25rem; line-height: 1.4; }
+  .shortcut-icon {
+    display: grid; place-items: center; width: 2.45rem; aspect-ratio: 1;
+    background: var(--accent-wash); color: var(--accent); border-radius: .7rem;
+  }
+  .shortcut-arrow { color: var(--accent); font-size: .8rem; }
+  @media (hover:hover) {
+    .home-shortcuts button:hover { border-color: var(--accent); transform: translateY(-2px); }
+  }
+  .home-shortcuts button:active { transform: translateY(1px); }
+}
+
+@media screen and (min-width:1100px) {
+  #main-tab-nav { background: linear-gradient(160deg, #192943, #111d32 66%); }
+  #main-tab-nav::before { content: 'UIU Compass'; font-size: 1.1rem; letter-spacing: -.02em; }
+  #main-tab-nav > .nav-tab-btn { color: #d0dded; }
+  #main-tab-nav > .nav-tab-btn[aria-current="page"] { color: #ffe0c3; background: #ffffff19; box-shadow: inset 3px 0 #ffa664; }
+}
+@media screen and (max-width:780px) {
+  #app-header { position: static; }
+  #main-tab-nav { background: var(--surface); border-color: var(--line); box-shadow: 0 -6px 24px #121d3714; }
+  #main-tab-nav .nav-tab-btn { min-height: 3.15rem; justify-content: center; }
+  .nav-label-extra { display: none; }
+  .home-shortcuts { grid-template-columns: 1fr; gap: .55rem; }
+  .home-shortcuts button { min-height: 3.75rem; padding: .65rem .85rem; }
+  [data-section="dashboard"] .workspace-compass { opacity: .25; right: -.5rem; }
+  [data-section="dashboard"] .workspace-heading-copy { max-width: 26rem; }
+  #workspace-main :is(input, select, textarea) { font-size: 16px; }
+}
+@media screen and (max-width:380px) {
+  #app-header > div > div:first-child { gap: .45rem; }
+  #hud-program-pill { font-size: .65rem; }
+  .program-summary-edit { margin-left: 0; }
+}
+@media print { .home-shortcuts, .skip-link { display: none !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shortcuts button:hover, .home-shortcuts button:active { transform: none; }
+}

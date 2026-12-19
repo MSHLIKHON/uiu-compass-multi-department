@@ -3,7 +3,7 @@ const loaderScriptUrl = document.currentScript.src;
 
 Promise.all([
   fetch(new URL('./data.json?v=2.5.0', loaderScriptUrl)),
-  fetch(new URL('./exam-routines.json?v=2.5.0', loaderScriptUrl))
+  fetch(new URL('./exam-routines.json?v=4.0.2', loaderScriptUrl))
 ])
   .then(async ([dataResponse, routineResponse]) => {
     if (!dataResponse.ok) throw new Error(`Academic data request failed (${dataResponse.status}).`);
@@ -11,6 +11,10 @@ Promise.all([
     return Promise.all([dataResponse.json(), routineResponse.json()]);
   })
   .then(async ([data, routines]) => {
+    const coreFlows = await import('./core-flows.js');
+    const home = await import('./home.js?v=4.0.2');
+    const firstRun = await import('./first-run.js');
+    const cohorts = await import('./lib/cohorts.js');
     const academic = await import('./lib/academic.js');
     const finance = await import('./lib/finance.js');
     const state = await import('./lib/state.js');
@@ -20,11 +24,11 @@ Promise.all([
     const events = await import('./lib/events.js');
     const { validateDatasets } = await import('./lib/schema.js');
     validateDatasets(data, routines);
-    window.UIU_LOGIC = { ...academic, ...finance, ...state, ...planner, ...ucam, ...markup, ...events };
+    window.UIU_LOGIC = { ...cohorts, ...coreFlows, ...home, ...firstRun, ...academic, ...finance, ...state, ...planner, ...ucam, ...markup, ...events };
     window.UIU_COMPASS_DATA = data;
     window.UIU_COMPASS_EXAM_ROUTINES = routines;
     const app = document.createElement('script');
-    app.src = new URL('./app.js?v=2.6.1', loaderScriptUrl).href;
+    app.src = new URL('./app.js?v=4.0.2', loaderScriptUrl).href;
     app.onerror = () => showDataError('The application script could not be loaded. Refresh the page and try again.');
     document.body.appendChild(app);
   })

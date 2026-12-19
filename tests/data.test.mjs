@@ -47,3 +47,10 @@ test('exam routine sources and slots follow their declared shape', () => {
     }
   }
 });
+
+test('Spring 2027 BSCSE records updated slots, labs and final-only exams', () => {
+  const current = routines['cse-bscse-spring-2027'];
+  assert.deepEqual(current.courses['MATH 2183'], { day: 'Day 5', slot: 'T3' });
+  assert.deepEqual(current.courses['CSE 4531'], { day: 'Day 6', slot: 'T3', finalOnly: true });
+  assert.deepEqual(current.courses['CSE 2216'], { day: null, slot: null });
+});

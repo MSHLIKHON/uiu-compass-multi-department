@@ -4,8 +4,8 @@ window.tailwind = window.tailwind || {};
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', 'Hind Siliguri', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+            mono: ['ui-monospace', 'monospace'],
           },
           colors: {
             uiu: {
