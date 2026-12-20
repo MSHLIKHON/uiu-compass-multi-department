@@ -18,8 +18,9 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://mshlikhon.github.io/uiu-compass-multi-department/assets/share.png">
   <meta name="description" content="A multi-department academic planning workspace for UIU students." />
-  <link rel="stylesheet" href="./src/styles.css?v=2.8.0" />
-  <link rel="stylesheet" href="./src/compass.css?v=4.0.2">
+  <link rel="stylesheet" href="./src/styles.css?v=5.0.0" />
+  <link rel="stylesheet" href="./src/compass.css?v=5.0.0">
+  <link rel="stylesheet" href="./src/redesign.css?v=5.0.0">
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-uiu-500 selection:text-white transition-colors duration-200 flex flex-col overflow-x-hidden">
@@ -30,7 +31,7 @@
   <header id="app-header" class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <div class="shell-bar">
-        <button class="brand" data-ui-click="switchTab" data-ui-click-args='["dashboard"]'><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/workspace-icons.svg#compass"></use></svg> UIU Compass</button>
+        <button class="brand" data-ui-click="switchTab" data-ui-click-args='["dashboard"]' aria-label="UIU Compass home"><img class="brand-mark" src="./assets/compass-mark.svg" width="34" height="34" alt="" aria-hidden="true"><span>UIU Compass</span></button>
         <select id="header-program-select" aria-label="Change program" data-ui-change="handleQuickProgramChange" data-ui-change-args='["$value"]'></select>
         <button class="ui-button" data-ui-click="openPalette" aria-label="Search commands">Search <kbd>⌘/Ctrl K</kbd></button>
         <button lang="bn" id="lang-toggle-btn" class="ui-button" data-ui-click="toggleLanguage">বাংলা</button>
@@ -567,6 +568,7 @@
               <button data-ui-click="clearAdvisingSelection" data-ui-click-args="[]" class="text-sm font-semibold text-rose-500 hover:underline">Clear Selection</button>
             </div>
             <div id="advising-selected-list" class="space-y-2"></div>
+            <div id="exam-slot-map"></div>
             <div id="advising-diagnostics-box" class="space-y-1.5 pt-2"></div>
           </div>
 
@@ -785,6 +787,50 @@
     <!-- ======================================================================= -->
     <section id="tab-tools-hub" class="tab-panel hidden">
       <div id="tools-hub-list" class="tools-hub" aria-label="Student tools"></div>
+    </section>
+    <section id="tab-calculator" class="tab-panel hidden">
+      <div class="calc-shell">
+        <h3 class="calc-title">Calculate your semester GPA and cumulative CGPA</h3>
+        <p class="calc-sub">শুধু grade বসালেই হবে — course অনুযায়ী credits আর grade দাও, Semester GPA আর নতুন Cumulative CGPA সঙ্গে সঙ্গে হিসাব হয়ে যাবে। তোমার saved record এখানে বদলাবে না।</p>
+        <div class="calc-grid-2">
+          <div>
+            <label for="calc-grading-system">Grading System</label>
+            <select id="calc-grading-system">
+              <option selected>Version 3 (Spring 2016–2017 onwards)</option>
+            </select>
+          </div>
+          <div>
+            <label aria-hidden="true">&nbsp;</label>
+            <button class="first-secondary" style="width:100%" data-ui-click="toggleCalcReference" data-ui-click-args="[]" aria-expanded="false" id="calc-ref-btn">Show Grading Reference</button>
+          </div>
+        </div>
+        <div id="calc-reference" hidden></div>
+        <div class="calc-panel">
+          <h4>Previous Semester's Records</h4>
+          <div class="calc-grid-2">
+            <div>
+              <label for="calc-prev-cgpa">Current CGPA</label>
+              <input id="calc-prev-cgpa" type="number" step="0.01" min="0" max="4" inputmode="decimal" placeholder="Enter current CGPA" data-ui-input="updateCalcPrevious" data-ui-input-args='["previousCgpa","$value"]'>
+            </div>
+            <div>
+              <label for="calc-prev-credits">Completed Credits</label>
+              <input id="calc-prev-credits" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Enter completed credits" data-ui-input="updateCalcPrevious" data-ui-input-args='["previousCredits","$value"]'>
+            </div>
+          </div>
+          <button class="first-secondary" style="margin-top:12px" data-ui-click="useRecordInCalculator" data-ui-click-args="[]">Use my Compass record</button>
+        </div>
+        <div class="calc-panel">
+          <h4>Course Assessment</h4>
+          <div class="calc-head" aria-hidden="true"><span>#</span><span>Course Name</span><span>Credits</span><span>Grade</span><span style="text-align:center">Points</span><span></span></div>
+          <div id="calc-rows"></div>
+          <button class="calc-add" data-ui-click="addCalcCourse" data-ui-click-args="[]">+ Add Course</button>
+          <p id="calc-errors" class="calc-error" role="alert" hidden></p>
+        </div>
+        <div class="calc-outputs" aria-live="polite">
+          <div class="calc-out"><span>Semester GPA</span><b id="calc-semester-gpa">—</b><small id="calc-semester-meta">Add a grade to begin</small></div>
+          <div class="calc-out"><span>Cumulative CGPA</span><b id="calc-cumulative-cgpa">—</b><small id="calc-cumulative-meta">Previous record + this semester</small></div>
+        </div>
+      </div>
     </section>
     <section id="tab-fees" class="tab-panel hidden space-y-6">
       <div data-first-empty="fees" hidden></div>
@@ -1394,7 +1440,7 @@
   <!-- Toast Container -->
   <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./src/data.js?v=4.0.2" defer></script>
+  <script src="./src/data.js?v=5.0.0" defer></script>
 <span id="metric-tip" role="tooltip" hidden>How is this calculated?</span>
 </body>
 </html>

@@ -276,7 +276,7 @@ function changeRetakeTarget(code, grade) {
 }
 
 function initApp() {
-  window.UIU_LOGIC.installEvents({ readUcamFile, selectImportRows, undoCourseImport, filterRecordCourses, setRecordFilter, editRecordedGrade, compareSavedPlan, setTargetRange, stepExpectedGrade, openPalette, renderPalette, runPaletteCommand, skipSetup, explainNumber, closeNumberExplanation, chooseDataEntry, focusFirstControl, openGlossary, openFirstSetup, resetCourseFilters, focusCourseImport, onboardingNext, onboardingBack, trySampleData, addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, toggleUcamPreviewRow, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
+  window.UIU_LOGIC.installEvents({ readUcamFile, selectImportRows, undoCourseImport, filterRecordCourses, setRecordFilter, editRecordedGrade, compareSavedPlan, setTargetRange, stepExpectedGrade, openPalette, renderPalette, runPaletteCommand, skipSetup, explainNumber, closeNumberExplanation, chooseDataEntry, focusFirstControl, openGlossary, openFirstSetup, resetCourseFilters, focusCourseImport, onboardingNext, onboardingBack, trySampleData, addCalcCourse, addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCalcCourse, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleCalcReference, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, useRecordInCalculator, toggleUcamPreviewRow, updateCalcField, updateCalcPrevious, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
   installMetricTooltip();
   installCoreFlowEvents();
   const diagnostics = document.getElementById('unit-test-results-box')?.closest('details');
@@ -602,7 +602,7 @@ function renderDashboard(metrics) {
         <div>
           <div class="flex items-start justify-between gap-2">
             <div class="w-8 h-8 rounded-xl ${isDone ? 'bg-emerald-500/15 text-emerald-500' : 'bg-uiu-500/15 text-uiu-500'} flex items-center justify-center text-base">
-              <i class="fa-solid ${isDone ? 'fa-check' : cat.icon}"></i>
+              <i class="fa-solid ${isDone ? 'fa-check' : 'fa-compass'}"></i>
             </div>
             <span class="font-mono text-sm font-bold ${isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}">
               ${st.completedCredits.toFixed(1)} / ${cat.requiredCredits.toFixed(1)} Cr
@@ -661,21 +661,43 @@ function renderDashboard(metrics) {
     { label: 'C+ / C / C- (1.67–2.33)', keys: ['C+', 'C', 'C-'], bar: 'bg-amber-500' },
     { label: 'D+ / D / F (0.00–1.33)', keys: ['D+', 'D', 'F'], bar: 'bg-rose-500' }
   ];
-  document.getElementById('grade-distribution-bars').innerHTML = joinHtml(groups.map(grp => {
-    const cnt = grp.keys.reduce((s, k) => s + (metrics.gradeCounts[k] || 0), 0);
-    const pG = totalGradedCount > 0 ? Math.round((cnt / totalGradedCount) * 100) : 0;
-    return html`
-      <div class="space-y-1">
-        <div class="flex justify-between text-sm">
-          <span class="font-semibold">${grp.label}</span>
-          <span class="font-mono text-slate-500">${cnt} (${pG}%)</span>
-        </div>
-        <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-          <div class="h-full ${grp.bar}" style="width: ${pG}%"></div>
-        </div>
+  const donutColors = ['#E85D10', '#3E9B6E', '#E3A008', '#D64545'];
+  const donutCounts = groups.map(grp => grp.keys.reduce((sum, k) => sum + (metrics.gradeCounts[k] || 0), 0));
+  const donutC = 2 * Math.PI * 66;
+  let donutStart = 0;
+  const donutSegments = donutCounts.map((cnt, i) => {
+    const frac = totalGradedCount > 0 ? cnt / totalGradedCount : 0;
+    const seg = { color: donutColors[i], dash: Math.max(0, frac * donutC - (frac > 0 ? 3 : 0)), offset: -donutStart * donutC };
+    donutStart += frac;
+    return seg;
+  });
+  document.getElementById('grade-distribution-bars').innerHTML = html`
+    <div class="donut-wrap">
+      <div class="donut" role="img" aria-label="Grade distribution across ${totalGradedCount} graded courses">
+        <svg viewBox="0 0 164 164" aria-hidden="true">
+          <circle class="donut-bg" cx="82" cy="82" r="66"/>
+          ${joinHtml(donutSegments.map(seg => html`<circle cx="82" cy="82" r="66" stroke="${seg.color}" stroke-dasharray="${seg.dash.toFixed(1)} ${donutC.toFixed(1)}" stroke-dashoffset="${seg.offset.toFixed(1)}"/>`))}
+        </svg>
+        <div class="donut-txt"><b>${totalGradedCount}</b><span>courses<br>graded</span></div>
       </div>
-    `;
-  }),'');
+      <div class="donut-legend">
+        ${joinHtml(groups.map((grp, i) => html`<div><span class="legend-dot" style="background:${donutColors[i]}"></span>${grp.label}<b>${donutCounts[i]} (${totalGradedCount ? Math.round(100 * donutCounts[i] / totalGradedCount) : 0}%)</b></div>`))}
+      </div>
+    </div>
+    <div class="grade-bars-animated" style="margin-top:18px">${joinHtml(groups.map((grp, i) => {
+      const cnt = donutCounts[i];
+      const pG = totalGradedCount > 0 ? Math.round((cnt / totalGradedCount) * 100) : 0;
+      return html`
+        <div>
+          <div class="flex justify-between text-sm">
+            <span class="font-semibold">${grp.label}</span>
+            <span class="font-mono text-slate-500">${cnt} (${pG}%)</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden" style="margin-top:6px">
+            <div class="h-full" style="width: ${pG}%;background:${donutColors[i]};border-radius:999px"></div>
+          </div>
+        </div>`;
+    }))}</div>`;
 
 }
 
@@ -1574,6 +1596,29 @@ function renderAdvising(metricsOverride = null) {
     diagBox.innerHTML = joinHtml(allAlerts.map(a => html`<div class="p-2 rounded-xl ${a.startsWith('TIME CONFLICT') ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'} text-sm font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${a}</div>`),'');
   }
 
+  // Exam slot map: Day x T-slot grid, clashes highlighted at a glance.
+  const slotMapEl = document.getElementById('exam-slot-map');
+  if (slotMapEl) {
+    const bySlot = {};
+    const unknownSlot = [];
+    selectedObjs.forEach(o => {
+      if (o.examDay && o.examSlot) (bySlot[`${o.examDay}|${o.examSlot}`] ||= []).push(o.code);
+      else unknownSlot.push(o.code);
+    });
+    const clashCells = Object.values(bySlot).filter(codes => codes.length > 1);
+    slotMapEl.innerHTML = selectedObjs.length ? html`
+      <h4 style="font-size:.95rem;margin:16px 0 10px">Exam slot map</h4>
+      <div class="slot-map" role="img" aria-label="Exam slots for selected courses${clashCells.length ? `, ${clashCells.length} clash cell(s)` : ', no clashes'}">
+        ${joinHtml(Array.from({ length: 7 }, (_, d) => ['T1', 'T2', 'T3', 'T4'].map(t => {
+          const codes = bySlot[`Day ${d + 1}|${t}`] || [];
+          return html`<div class="slot-cell ${codes.length > 1 ? 'clash' : codes.length ? 'on' : ''}">Day ${d + 1} · ${t}${codes.length ? html`<br>${codes.join(' + ')}` : ''}</div>`;
+        })).flat())}
+      </div>
+      ${clashCells.length
+        ? html`<div class="clash-note"><strong>Exam clash:</strong> ${clashCells.map(codes => codes.join(' and ')).join('; ')} share the same day and slot. Change one course or its slot.</div>`
+        : html`<div class="ok-note">No exam-slot clash in this plan${unknownSlot.length ? ` — slot still unknown for ${unknownSlot.join(', ')}` : ''}.</div>`}` : '';
+  }
+
   // Render Saved Saved term plans
   const savedEl = document.getElementById('saved-advising-plans-list');
   savedEl.innerHTML = joinHtml((appState.savedAdvisingPlans || []).map(pl => html`
@@ -2215,6 +2260,10 @@ function renderRetakePlanner(metricsOverride = null) {
               &bull; ${firstRepeat ? 'First repeat fee (50%)' : 'Later repeat fee (100%)'}: <strong class="font-mono">Tk ${courseFee50.toLocaleString()}</strong>
             </div>
           </div>
+        </div>
+        <div class="basis-full gain-row">
+          <label><span>CGPA gain if you reach ${targetG}</span><span style="color:var(--accent)">${singleBoost >= 0 ? '+' : ''}${singleBoost.toFixed(3)}</span></label>
+          <div class="gain-track"><i style="width:${Math.min(100, Math.max(2, Math.abs(singleBoost) * 900))}%"></i></div>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-400">Expected Grade:</span>
@@ -3397,7 +3446,7 @@ const WORKSPACE_GROUPS = {
   record: { name: 'My courses', description: 'Import your results, add grades or browse your curriculum.', sections: [['record', 'Course record'], ['curriculum', 'Course catalog']] },
   advising: { name: 'Plan next term', description: 'Choose courses you are eligible to take. A corequisite must be taken before or in the same term.', sections: [['advising', 'Plan next term']] },
   cgpa: { name: 'CGPA and retakes', description: 'Compare your current record with a possible next term or retake. TGPA means the average for one term.', sections: [['cgpa', 'Term simulator'], ['retakes', 'Retake calculator']] },
-  tools: { name: 'Tools', description: 'Fees, exam clashes and documents for your studies.', sections: [['tools-hub', 'Tools'], ['fees', 'Fees'], ['exams', 'Exam clashes'], ['tools', 'Cover page'], ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']] }
+  tools: { name: 'Tools', description: 'Fees, exam clashes and documents for your studies.', sections: [['tools-hub', 'Tools'], ['calculator', 'CGPA Calculator'], ['fees', 'Fees'], ['exams', 'Exam clashes'], ['tools', 'Cover page'], ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']] }
 };
 const sectionDescriptions = {
   dashboard: 'Track your credits, grades and path to graduation.',
@@ -3408,6 +3457,7 @@ const sectionDescriptions = {
   fees: 'Estimate tuition, waivers and fees for your next term.',
   exams: 'Add courses to compare midterm and final slots and spot clashes.',
   tools: 'Create a UIU cover page for your assignment or lab report.',
+  calculator: 'Semester GPA and cumulative CGPA from course grades — simple and instant.',
   reports: 'Review and export a summary of your academic progress.',
   settings: 'Download a backup or restore data from a previous export.',
   manual: 'Find help with setup, imports and planning.'
@@ -3425,6 +3475,7 @@ function switchTab(tabId, focus = true) {
   document.getElementById('loading-home').hidden = true;
   document.body.dataset.view = tabId;
   if (tabId === 'tools-hub') ensureToolsHub();
+  if (tabId === 'calculator') ensureCalculator();
   for (const link of document.querySelectorAll('#direct-links button')) {
     if (link.dataset.destination === tabId) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -4024,19 +4075,121 @@ function installCoreFlowEvents() {
   });
 }
 
+
+// ============================================================================
+// TOOLS: SIMPLE CGPA CALCULATOR (grade-only, independent of saved record)
+// ============================================================================
+let calcState = {
+  previousCgpa: '',
+  previousCredits: '',
+  showReference: false,
+  rows: [{ name: 'Course 1', credits: 3, grade: '' }]
+};
+function renderCalcRows() {
+  const result = window.UIU_LOGIC.calculateCgpa(calcState);
+  document.getElementById('calc-rows').innerHTML = joinHtml(calcState.rows.map((row, i) => html`
+    <div class="calc-row">
+      <span class="calc-num">${i + 1}</span>
+      <input type="text" value="${row.name}" aria-label="Course ${i + 1} name" placeholder="Course name"
+        data-ui-input="updateCalcField" data-ui-input-args="${JSON.stringify([i, 'name', '$value'])}">
+      <input type="number" value="${row.credits}" min="0" step="0.5" inputmode="decimal" aria-label="Course ${i + 1} credits"
+        data-ui-input="updateCalcField" data-ui-input-args="${JSON.stringify([i, 'credits', '$value'])}">
+      <span class="calc-grade"><select aria-label="Course ${i + 1} grade"
+        data-ui-change="updateCalcField" data-ui-change-args="${JSON.stringify([i, 'grade', '$value'])}">
+        <option value="">Select grade</option>
+        ${joinHtml(GRADE_KEYS.map(g => html`<option value="${g}" ${row.grade === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`), '')}
+      </select></span>
+      <span class="calc-points" id="calc-points-${i}">${result.rows[i].points === null ? '—' : result.rows[i].points.toFixed(2)}</span>
+      <button class="calc-del" data-ui-click="deleteCalcCourse" data-ui-click-args="${JSON.stringify([i])}" aria-label="Delete course ${i + 1}">×</button>
+    </div>`), '');
+  renderCalcOutputs(result);
+}
+function renderCalcOutputs(result = window.UIU_LOGIC.calculateCgpa(calcState)) {
+  result.rows.forEach((row, i) => {
+    const cell = document.getElementById(`calc-points-${i}`);
+    if (cell) cell.textContent = row.points === null ? '—' : row.points.toFixed(2);
+  });
+  document.getElementById('calc-semester-gpa').textContent =
+    result.semesterGpa === null ? '—' : result.semesterGpa.toFixed(2);
+  document.getElementById('calc-semester-meta').textContent =
+    result.semesterCredits > 0 ? `${result.semesterCredits} credits counted this semester` : 'Add a grade to begin';
+  document.getElementById('calc-cumulative-cgpa').textContent =
+    result.cumulativeCgpa === null ? '—' : result.cumulativeCgpa.toFixed(2);
+  document.getElementById('calc-cumulative-meta').textContent =
+    result.totalCredits > 0 ? `${result.totalCredits} total credits` : 'Previous record + this semester';
+  const errorsEl = document.getElementById('calc-errors');
+  errorsEl.hidden = result.errors.length === 0;
+  errorsEl.textContent = result.errors.join(' ');
+}
+function updateCalcField(index, field, value) {
+  if (!calcState.rows[index]) return;
+  calcState.rows[index][field] = value;
+  renderCalcOutputs();
+}
+function updateCalcPrevious(field, value) {
+  calcState[field] = value;
+  renderCalcOutputs();
+}
+function addCalcCourse() {
+  calcState.rows.push({ name: `Course ${calcState.rows.length + 1}`, credits: 3, grade: '' });
+  renderCalcRows();
+  document.querySelector(`#calc-rows .calc-row:last-child input`)?.focus();
+}
+function deleteCalcCourse(index) {
+  calcState.rows.splice(index, 1);
+  if (!calcState.rows.length) calcState.rows = [{ name: 'Course 1', credits: 3, grade: '' }];
+  renderCalcRows();
+}
+function useRecordInCalculator() {
+  const metrics = computeAcademicMetrics();
+  if (!metrics.gradedCredits) {
+    showToast('No graded record yet — enter your current CGPA and completed credits.', 'info');
+    return;
+  }
+  calcState.previousCgpa = metrics.cgpa.toFixed(2);
+  calcState.previousCredits = String(metrics.gradedCredits);
+  document.getElementById('calc-prev-cgpa').value = calcState.previousCgpa;
+  document.getElementById('calc-prev-credits').value = calcState.previousCredits;
+  renderCalcOutputs();
+  showToast('Filled from your Compass record. Your saved record is unchanged.', 'success');
+}
+function toggleCalcReference() {
+  calcState.showReference = !calcState.showReference;
+  const box = document.getElementById('calc-reference');
+  const btn = document.getElementById('calc-ref-btn');
+  btn.textContent = calcState.showReference ? 'Hide Grading Reference' : 'Show Grading Reference';
+  btn.setAttribute('aria-expanded', String(calcState.showReference));
+  box.hidden = !calcState.showReference;
+  if (calcState.showReference && !box.childElementCount) {
+    box.innerHTML = html`<div class="calc-ref"><table>
+      <thead><tr><th>Grade</th><th>Marks</th><th>Point</th><th>Meaning</th></tr></thead>
+      <tbody>${joinHtml(GRADE_KEYS.map(g => html`<tr>
+        <td><strong>${g}</strong></td><td>${UIU_GRADES[g].marks}</td>
+        <td>${UIU_GRADES[g].point.toFixed(2)}</td><td>${UIU_GRADES[g].label}</td></tr>`), '')}</tbody>
+    </table></div>`;
+  }
+}
+function ensureCalculator() {
+  if (!document.getElementById('calc-rows').childElementCount) renderCalcRows();
+}
+
 const toolHubItems = [
-  ['fees', 'Fees & scholarship', 'Estimate your bill and see how waivers apply.'],
-  ['exams', 'Exam clashes', 'Compare exam slots and export your schedule.'],
-  ['tools', 'Cover page', 'Create and preview an A4 assignment cover.'],
-  ['reports', 'Reports', 'Print a progress summary with optional student details.'],
-  ['settings', 'Backup', 'Save a copy of your workspace or restore one.']
+  ['calculator', 'CGPA Calculator', 'Semester GPA and cumulative CGPA, grade by grade.', 'fa-calculator', 'tile-orange'],
+  ['fees', 'Fees & scholarship', 'Estimate your bill and see how waivers apply.', 'fa-chart-column', 'tile-blue'],
+  ['exams', 'Exam clashes', 'Compare exam slots and export your schedule.', 'fa-triangle-exclamation', 'tile-rose'],
+  ['tools', 'Cover page', 'Create and preview an A4 assignment cover.', 'fa-pen-nib', 'tile-green'],
+  ['reports', 'Reports', 'Print a progress summary with optional student details.', 'fa-print', 'tile-blue'],
+  ['settings', 'Backup', 'Save a copy of your workspace or restore one.', 'fa-download', 'tile-orange'],
+  ['manual', 'Help', 'Setup, imports and planning — explained simply.', 'fa-book-open', 'tile-green']
 ];
 function ensureToolsHub() {
   const hub = document.getElementById('tools-hub-list');
   if (hub.childElementCount) return;
-  hub.innerHTML = joinHtml(toolHubItems.map(([id, name, detail]) => html`
+  hub.innerHTML = joinHtml(toolHubItems.map(([id, name, detail, icon, tone]) => html`
     <button class="tool-hub-row" data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}">
-      <span><strong>${name}</strong><small>${detail}</small></span><span aria-hidden="true">→</span>
+      <span class="tile-icon ${tone}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
+      <span><strong>${name}</strong><small>${detail}</small></span>
+      <span class="tool-arrow" aria-hidden="true">Open →</span>
     </button>`));
 }
 function markBackupDue() {

@@ -32,7 +32,7 @@ function workspace(fields = {}) {
 test('all existing panels map to one of five primary destinations', () => {
   const { run } = workspace();
   assert.equal(run('Object.keys(WORKSPACE_GROUPS).length'), 5);
-  for (const [panel, parent] of Object.entries({ dashboard: 'dashboard', graduation: 'dashboard', record: 'record', curriculum: 'record', advising: 'advising', cgpa: 'cgpa', retakes: 'cgpa', fees: 'tools', exams: 'tools', tools: 'tools', reports: 'tools', settings: 'tools', 'tools-hub': 'tools', manual: 'tools' })) assert.equal(run(`workspaceGroup('${panel}')`), parent);
+  for (const [panel, parent] of Object.entries({ dashboard: 'dashboard', graduation: 'dashboard', record: 'record', curriculum: 'record', advising: 'advising', cgpa: 'cgpa', retakes: 'cgpa', calculator: 'tools', fees: 'tools', exams: 'tools', tools: 'tools', reports: 'tools', settings: 'tools', 'tools-hub': 'tools', manual: 'tools' })) assert.equal(run(`workspaceGroup('${panel}')`), parent);
 });
 test('onboarding resumes empty workspaces and silently skips existing records', () => {
   const { storage, run } = workspace();

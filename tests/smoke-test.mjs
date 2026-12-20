@@ -29,7 +29,7 @@ for (const tab of navTargets) {
 
 assert.ok(!ids.includes('more-sections'), 'duplicate More menu must be removed');
 assert.ok(!ids.includes('mobile-tab-select'), 'mobile uses the same five navigation buttons');
-assert.equal([...html.matchAll(/class="tab-panel\b/g)].length, 14, 'all existing workspace tools remain available');
+assert.equal([...html.matchAll(/class="tab-panel\b/g)].length, 15, 'all existing workspace tools remain available, plus the CGPA Calculator');
 
 assert.match(appSource, /function switchTab\(/, 'tab navigation controller must exist');
 assert.ok(Array.isArray(academicData.programs) && academicData.programs.length > 1, 'academic data must contain multiple programs');
@@ -37,3 +37,5 @@ assert.ok(examRoutines && typeof examRoutines === 'object', 'exam routine data m
 
 console.log(`Smoke checks passed: ${navTargets.length} sections, ${academicData.programs.length} programs, unique IDs verified.`);
 
+
+assert.ok(ids.includes('tab-calculator'), 'CGPA Calculator panel must exist in Tools');
