@@ -584,3 +584,30 @@ html.dark .calc-shell :is(input, select) { border-color: #55483A !important; bac
   #cgpa-summary>div>div>span { font-size:.72rem; min-height:3.5em }
   .term-bar span { max-width:4ch; margin:auto }
 }
+
+.course-chart .course-plot { position:relative; display:grid; grid-template-columns:auto 1fr; gap:clamp(24px,6vw,88px); align-items:center; margin:20px 0 }
+.course-chart .hero-donut circle { stroke-linecap:butt }
+.course-chart .grade-scale { display:grid; gap:10px; font-variant-numeric:tabular-nums }
+.grade-scale [role=listitem] { display:grid; grid-template-columns:20px 1fr 3ch 5ch; align-items:center; gap:10px }
+.grade-scale :is(small,strong) { text-align:right }
+.grade-scale small,.course-chart summary span { color:#e2d4c7; font-weight:500 }
+.grade-track { background:#ffffff21; border-radius:4px; overflow:hidden }
+.grade-track i { display:block; height:10px; border-radius:4px }
+.course-chart details { position:relative; border-top:1px solid #ffffff33; padding-top:8px }
+.course-chart summary { padding:12px 0; cursor:pointer; font-weight:650; font-size:.92rem }
+.grade-detail { display:flex; flex-wrap:wrap; gap:8px }
+.grade-detail span { padding:6px 10px; background:#ffffff13; border-radius:8px }
+.grade-detail b { margin-inline-start:8px; color:#ffcb96 }
+#tab-calculator .calc-shell { display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
+#tab-calculator .calc-shell > * { margin-block:0; min-width:0 }
+#calc-ref-btn { width:100%; display:flex; gap:10px; align-items:center; justify-content:space-between; padding:14px; height:auto; line-height:1.4; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:14px; scroll-margin-bottom:100px }
+#calc-ref-btn .workspace-icon { width:20px; height:20px; flex:none; color:var(--accent) }
+#calc-ref-btn[aria-expanded=true] svg:last-child { transform:rotate(180deg) }
+#calc-ref-btn:is(:hover,[aria-expanded=true]) { background:var(--accent-wash); border-color:var(--accent) }
+#calc-reference .calc-ref { margin:0 }
+@media(max-width:560px){
+ .course-chart .course-plot { grid-template-columns:1fr; gap:18px }
+ .course-chart .hero-donut { justify-self:center }
+ #calc-reference :is(th,td) { padding:10px 4px; font-size:.77rem; overflow-wrap:anywhere; white-space:normal }
+ #calc-ref-btn { padding:12px 8px; gap:4px; font-size:.86rem }
+}

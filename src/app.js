@@ -3464,36 +3464,44 @@ function renderFidelityHeroes(metrics) {
 
   // ---- Courses: donut hero + latest-trimester panel ----
   const counts = metrics.gradeCounts || {};
-  const aRange = (counts.A || 0) + (counts['A-'] || 0);
-  const bRange = (counts['B+'] || 0) + (counts.B || 0) + (counts['B-'] || 0);
-  const rest = Object.values(counts).reduce((a, b) => a + b, 0) - aRange - bRange;
-  const gradedTotal = aRange + bRange + rest;
-  const donutC = 2 * Math.PI * 62;
-  const seg = (frac, start) => ({ dash: Math.max(0, frac * donutC - (frac > 0 ? 4 : 0)), offset: -start * donutC });
-  const segA = seg(gradedTotal ? aRange / gradedTotal : 0, 0);
-  const segB = seg(gradedTotal ? bRange / gradedTotal : 0, gradedTotal ? aRange / gradedTotal : 0);
-  const recordHero = document.getElementById('record-hero');
-  if (recordHero) recordHero.innerHTML = fidelityHero({
-    lang, kicker: 'MY COURSES',
-    headline: bn ? 'তোমার record, এক নজরে।' : 'Your record, at a glance.',
-    sub: bn ? 'কোন trimester-এ কী পেয়েছো, grade distributionসহ — খুঁজতে হবে না, চোখেই পড়বে।'
-            : 'What you earned each trimester, with your grade distribution — visible at a glance.',
-    extra: html`<div class="hero-row">
-      <div class="hero-donut" role="img" aria-label="Grade distribution across ${gradedTotal} graded courses">
-        <svg viewBox="0 0 148 148" aria-hidden="true">
-          <circle class="ring-bg" cx="74" cy="74" r="62"/>
-          <circle cx="74" cy="74" r="62" stroke="#F37021" stroke-dasharray="${segA.dash.toFixed(1)} ${donutC.toFixed(1)}" stroke-dashoffset="${segA.offset.toFixed(1)}"/>
-          <circle cx="74" cy="74" r="62" stroke="#3E9B6E" stroke-dasharray="${segB.dash.toFixed(1)} ${donutC.toFixed(1)}" stroke-dashoffset="${segB.offset.toFixed(1)}"/>
-        </svg>
-        <div class="hero-ring-txt"><b>${gradedTotal}</b><span>${bn ? 'courses done' : 'courses done'}</span></div>
-      </div>
-      <div class="hero-chips">
-        <span class="hero-chip">A range · ${aRange}</span>
-        <span class="hero-chip">B range · ${bRange}</span>
-        <span class="hero-chip">Retake / other · ${rest}</span>
-      </div>
-    </div>`
+  const total = Object.values(counts).reduce((sum,n) => sum+n, 0);
+  const repeated = metrics.classifiedCourses.filter(c => c.record.gradedCount > 1).length;
+  const families = [
+    ['A', '#ff984e'], ['B', '#ffcb96'], ['C', '#d6b493'], ['D', '#baa491'], ['F', '#ff8580']
+  ];
+  let start = 0;
+  const ranges = families.map(([letter,color]) => {
+    const grades = Object.keys(counts).filter(g => g.startsWith(letter));
+    const count = grades.reduce((sum,g) => sum + counts[g], 0);
+    const pct = total ? 100 * count / total : 0;
+    const offset = start;
+    start += pct;
+    return {letter, color, grades, count, pct, offset};
   });
+  const recordHero = document.getElementById('record-hero');
+  if (recordHero) recordHero.innerHTML = total ? html`
+    <section class="home-hero fidelity-hero course-chart" lang="${lang}">
+      <h3 tabindex="-1">${bn ? 'গ্রেডের হিসাব' : 'Grades by course'}</h3>
+      <div class="course-plot">
+        <div class="hero-donut" aria-hidden="true">
+          <svg viewBox="0 0 148 148">
+            ${joinHtml(ranges.filter(r=>r.count).map(r=>html`
+              <circle cx="74" cy="74" r="62" pathLength="100" stroke="${r.color}"
+                stroke-dasharray="${r.pct === 100 ? 100 : r.pct * .98} 100" stroke-dashoffset="${-r.offset}"/>`),'')}
+          </svg>
+          <div class="hero-ring-txt"><b>${total}</b><span>${bn ? 'কোর্স' : 'graded'}</span></div>
+        </div>
+        <div class="grade-scale" role="list" aria-label="${total} graded courses">
+          ${joinHtml(ranges.map(r=>html`<div role="listitem">
+            <b>${r.letter}</b><span class="grade-track"><i style="width:${r.pct}%;background:${r.color}"></i></span>
+            <strong>${r.count}</strong><small>${Math.round(r.pct)}%</small>
+          </div>`),'')}
+        </div>
+      </div>
+      <details><summary>${bn ? 'প্রতিটি গ্রেড দেখো' : 'See exact grades'} <span>· ${repeated} ${bn ? 'কোর্সে একাধিক ফল' : 'with repeat grades'}</span></summary>
+        <div class="grade-detail">${joinHtml(ranges.flatMap(r=>r.grades).map(g=>html`<span>${g} <b>${counts[g]}</b></span>`),'')}</div>
+      </details>
+    </section>` : '';
   const trimesterEl = document.getElementById('record-trimester');
   if (trimesterEl) {
     const byTerm = new Map();
@@ -4346,7 +4354,7 @@ function toggleCalcReference() {
   calcState.showReference = !calcState.showReference;
   const box = document.getElementById('calc-reference');
   const btn = document.getElementById('calc-ref-btn');
-  btn.textContent = calcState.showReference ? 'Hide Grading Reference' : 'Show Grading Reference';
+  btn.querySelector('span').textContent = calcState.showReference ? 'Hide Grading Reference' : 'Show Grading Reference';
   btn.setAttribute('aria-expanded', String(calcState.showReference));
   box.hidden = !calcState.showReference;
   if (calcState.showReference && !box.childElementCount) {

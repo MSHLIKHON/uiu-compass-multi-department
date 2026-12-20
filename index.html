@@ -18,9 +18,9 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://mshlikhon.github.io/uiu-compass-multi-department/assets/share.png">
   <meta name="description" content="A multi-department academic planning workspace for UIU students." />
-  <link rel="stylesheet" href="./src/styles.css?v=5.1.0" />
-  <link rel="stylesheet" href="./src/compass.css?v=5.1.0">
-  <link rel="stylesheet" href="./src/redesign.css?v=5.1.0">
+  <link rel="stylesheet" href="./src/styles.css?v=5.1.2" />
+  <link rel="stylesheet" href="./src/compass.css?v=5.1.2">
+  <link rel="stylesheet" href="./src/redesign.css?v=5.1.2">
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-uiu-500 selection:text-white transition-colors duration-200 flex flex-col overflow-x-hidden">
@@ -826,7 +826,9 @@
           <div class="calc-out"><span>Semester GPA</span><b id="calc-semester-gpa">—</b><small id="calc-semester-meta">Add a grade to begin</small></div>
           <div class="calc-out"><span>Cumulative CGPA</span><b id="calc-cumulative-cgpa">—</b><small id="calc-cumulative-meta">Previous record + this semester</small></div>
         </div>
-        <button class="first-secondary calc-ref-btn" data-ui-click="toggleCalcReference" data-ui-click-args="[]" aria-expanded="false" id="calc-ref-btn">Show Grading Reference</button>
+        <button class="first-secondary calc-ref-btn" data-ui-click="toggleCalcReference" data-ui-click-args="[]" aria-expanded="false" id="calc-ref-btn" aria-controls="calc-reference">
+          <svg class="workspace-icon" aria-hidden="true"><use href="./assets/workspace-icons.svg#book"></use></svg>
+          <span>Show Grading Reference</span><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div id="calc-reference" hidden></div>
         <div class="fidelity-quiet-links"><button class="glossary-link quiet-nav-link" data-ui-click="switchTab" data-ui-click-args='["tools-hub"]'>← সব Tools</button></div>
       </div>
@@ -1427,7 +1429,7 @@
   <!-- Toast Container -->
   <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./src/data.js?v=5.1.0" defer></script>
+  <script src="./src/data.js?v=5.1.2" defer></script>
 <span id="metric-tip" role="tooltip" hidden>How is this calculated?</span>
 </body>
 </html>
