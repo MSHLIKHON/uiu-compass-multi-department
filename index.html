@@ -18,9 +18,9 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://mshlikhon.github.io/uiu-compass-multi-department/assets/share.png">
   <meta name="description" content="A multi-department academic planning workspace for UIU students." />
-  <link rel="stylesheet" href="./src/styles.css?v=5.0.0" />
-  <link rel="stylesheet" href="./src/compass.css?v=5.0.0">
-  <link rel="stylesheet" href="./src/redesign.css?v=5.0.0">
+  <link rel="stylesheet" href="./src/styles.css?v=5.1.0" />
+  <link rel="stylesheet" href="./src/compass.css?v=5.1.0">
+  <link rel="stylesheet" href="./src/redesign.css?v=5.1.0">
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-uiu-500 selection:text-white transition-colors duration-200 flex flex-col overflow-x-hidden">
@@ -203,6 +203,13 @@
     </section>
 
     <section id="tab-record" class="tab-panel hidden space-y-6">
+      <div id="record-hero"></div>
+      <div id="record-trimester"></div>
+      <button class="hero-cta fidelity-cta" data-ui-click="chooseDataEntry" data-ui-click-args='["import"]'>UCAM থেকে result যোগ করো</button>
+        <div class="fidelity-quiet-links">
+          <button class="glossary-link quiet-nav-link" data-ui-click="switchTab" data-ui-click-args='["curriculum"]'>Curriculum দেখো ›</button>
+          <button class="glossary-link quiet-nav-link" data-ui-click="switchTab" data-ui-click-args='["graduation"]'>Graduation check ›</button>
+        </div>
       <div class="record-entry-controls" role="group" aria-label="Ways to add results">
         <button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='["import"]' data-first-label="Import from UCAM|UCAM থেকে ফল যোগ করো">Import from UCAM</button>
         <button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='["manual"]' data-first-label="Add manually|নিজে লিখে যোগ করো">Add manually</button>
@@ -474,6 +481,18 @@
     <!-- TAB 4: INTEGRATED COURSE ADVISING PLANNER & OFFERINGS                   -->
     <!-- ======================================================================= -->
     <section id="tab-advising" class="tab-panel hidden space-y-6">
+      <div id="advising-hero"></div>
+      <div class="ui-card fidelity-panel" id="plan-slot-panel"><div id="exam-slot-map"></div></div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">Selected courses</h3>
+              <button data-ui-click="clearAdvisingSelection" data-ui-click-args="[]" class="text-sm font-semibold text-rose-500 hover:underline">Clear Selection</button>
+            </div>
+            <div id="advising-selected-list" class="space-y-2"></div>
+            <div id="advising-diagnostics-box" class="space-y-1.5 pt-2"></div>
+          </div>
+
+      <button class="hero-cta fidelity-cta" data-ui-click="focusFirstControl" data-ui-click-args='["advising-search"]'>+ Course code দিয়ে যোগ করো</button>
       <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;corequisite&quot;]' aria-haspopup="dialog">Courses to take together <span aria-hidden="true">?</span></button>
       <!-- 9-Step Integrated Advising Workflow Header -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -562,16 +581,6 @@
 
         <!-- Right 5 Cols: Selected Advising Worksheet, Conflict Alerts & Saved Plans -->
         <div class="lg:col-span-5 space-y-5">
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-bold">Selected Advising Plan</h3>
-              <button data-ui-click="clearAdvisingSelection" data-ui-click-args="[]" class="text-sm font-semibold text-rose-500 hover:underline">Clear Selection</button>
-            </div>
-            <div id="advising-selected-list" class="space-y-2"></div>
-            <div id="exam-slot-map"></div>
-            <div id="advising-diagnostics-box" class="space-y-1.5 pt-2"></div>
-          </div>
-
           <!-- Saved Advising Plans Comparison -->
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
@@ -589,8 +598,14 @@
     <!-- TAB 5: CGPA & TARGET WHAT-IF CALCULATOR                                 -->
     <!-- ======================================================================= -->
     <section id="tab-cgpa" class="tab-panel hidden space-y-6">
-      <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;tgpa&quot;]' aria-haspopup="dialog">Term GPA (TGPA) <span aria-hidden="true">?</span></button>
-      <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;cgpa&quot;]' aria-haspopup="dialog">Overall GPA (CGPA) <span aria-hidden="true">?</span></button>
+      <div id="cgpa-hero"></div>
+      <div id="cgpa-gain-panel"></div>
+      <button class="hero-cta fidelity-cta" data-ui-click="syncRunningToSimulator" data-ui-click-args="[true]">Expected grade বসিয়ে দেখো</button>
+      <div class="fidelity-quiet-links">
+        <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;tgpa&quot;]' aria-haspopup="dialog">Term GPA (TGPA) <span aria-hidden="true">?</span></button>
+        <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;cgpa&quot;]' aria-haspopup="dialog">Overall GPA (CGPA) <span aria-hidden="true">?</span></button>
+        <button class="glossary-link quiet-nav-link" data-ui-click="switchTab" data-ui-click-args='["retakes"]'>Retake calculator →</button>
+      </div>
       <div data-first-empty="cgpa" hidden></div>
       <!-- Top Summary Banner -->
       <div id="cgpa-summary" class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-slate-700/70 shadow-lg">
@@ -786,25 +801,19 @@
     <!-- TAB 7: MULTI-DEPARTMENT FEE CALCULATOR & SCHOLARSHIP TRACKER            -->
     <!-- ======================================================================= -->
     <section id="tab-tools-hub" class="tab-panel hidden">
+      <div id="tools-hero"></div>
       <div id="tools-hub-list" class="tools-hub" aria-label="Student tools"></div>
     </section>
     <section id="tab-calculator" class="tab-panel hidden">
       <div class="calc-shell">
-        <h3 class="calc-title">Calculate your semester GPA and cumulative CGPA</h3>
+        <h3 class="calc-title" tabindex="-1">Calculate your semester GPA and cumulative CGPA</h3>
         <p class="calc-sub">শুধু grade বসালেই হবে — course অনুযায়ী credits আর grade দাও, Semester GPA আর নতুন Cumulative CGPA সঙ্গে সঙ্গে হিসাব হয়ে যাবে। তোমার saved record এখানে বদলাবে না।</p>
-        <div class="calc-grid-2">
-          <div>
-            <label for="calc-grading-system">Grading System</label>
-            <select id="calc-grading-system">
-              <option selected>Version 3 (Spring 2016–2017 onwards)</option>
-            </select>
-          </div>
-          <div>
-            <label aria-hidden="true">&nbsp;</label>
-            <button class="first-secondary" style="width:100%" data-ui-click="toggleCalcReference" data-ui-click-args="[]" aria-expanded="false" id="calc-ref-btn">Show Grading Reference</button>
-          </div>
+        <div>
+          <label for="calc-grading-system">Grading System</label>
+          <select id="calc-grading-system">
+            <option selected>Version 3 (Spring 2016–2017 onwards)</option>
+          </select>
         </div>
-        <div id="calc-reference" hidden></div>
         <div class="calc-panel">
           <h4>Previous Semester's Records</h4>
           <div class="calc-grid-2">
@@ -830,6 +839,9 @@
           <div class="calc-out"><span>Semester GPA</span><b id="calc-semester-gpa">—</b><small id="calc-semester-meta">Add a grade to begin</small></div>
           <div class="calc-out"><span>Cumulative CGPA</span><b id="calc-cumulative-cgpa">—</b><small id="calc-cumulative-meta">Previous record + this semester</small></div>
         </div>
+        <button class="first-secondary calc-ref-btn" data-ui-click="toggleCalcReference" data-ui-click-args="[]" aria-expanded="false" id="calc-ref-btn">Show Grading Reference</button>
+        <div id="calc-reference" hidden></div>
+        <div class="fidelity-quiet-links"><button class="glossary-link quiet-nav-link" data-ui-click="switchTab" data-ui-click-args='["tools-hub"]'>← সব Tools</button></div>
       </div>
     </section>
     <section id="tab-fees" class="tab-panel hidden space-y-6">
@@ -1440,7 +1452,7 @@
   <!-- Toast Container -->
   <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./src/data.js?v=5.0.0" defer></script>
+  <script src="./src/data.js?v=5.1.0" defer></script>
 <span id="metric-tip" role="tooltip" hidden>How is this calculated?</span>
 </body>
 </html>

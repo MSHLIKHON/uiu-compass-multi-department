@@ -521,6 +521,7 @@ function refreshAllViews() {
   renderReports(metrics);
   refreshImportUndo();
   renderBackupReminder();
+  renderFidelityHeroes(metrics);
   refreshWorkspaceUX(metrics);
 }
 
@@ -1606,8 +1607,9 @@ function renderAdvising(metricsOverride = null) {
       else unknownSlot.push(o.code);
     });
     const clashCells = Object.values(bySlot).filter(codes => codes.length > 1);
+    const bnSlot = appState.language === 'bn';
     slotMapEl.innerHTML = selectedObjs.length ? html`
-      <h4 style="font-size:.95rem;margin:16px 0 10px">Exam slot map</h4>
+      <div class="spread"><h4 style="font-size:1rem;margin:0">${bnSlot ? 'Exam slot map' : 'Exam slot map'}</h4><small>${bnSlot ? 'Day × T-slot' : 'Day × T-slot'}</small></div>
       <div class="slot-map" role="img" aria-label="Exam slots for selected courses${clashCells.length ? `, ${clashCells.length} clash cell(s)` : ', no clashes'}">
         ${joinHtml(Array.from({ length: 7 }, (_, d) => ['T1', 'T2', 'T3', 'T4'].map(t => {
           const codes = bySlot[`Day ${d + 1}|${t}`] || [];
@@ -1615,8 +1617,10 @@ function renderAdvising(metricsOverride = null) {
         })).flat())}
       </div>
       ${clashCells.length
-        ? html`<div class="clash-note"><strong>Exam clash:</strong> ${clashCells.map(codes => codes.join(' and ')).join('; ')} share the same day and slot. Change one course or its slot.</div>`
-        : html`<div class="ok-note">No exam-slot clash in this plan${unknownSlot.length ? ` — slot still unknown for ${unknownSlot.join(', ')}` : ''}.</div>`}` : '';
+        ? html`<div class="clash-note"><strong>${bnSlot ? 'Clash পেয়েছি:' : 'Exam clash:'}</strong> ${bnSlot
+            ? clashCells.map(codes => codes.join(' আর ')).join('; ') + ' একই day আর slot-এ পড়েছে। যেকোনো একটা বদলালেই plan ঠিক হয়ে যাবে।'
+            : clashCells.map(codes => codes.join(' and ')).join('; ') + ' share the same day and slot. Change one course or its slot.'}</div>`
+        : html`<div class="ok-note">${bnSlot ? 'এই plan-এ exam clash নেই' : 'No exam-slot clash in this plan'}${unknownSlot.length ? (bnSlot ? ` — ${unknownSlot.join(', ')}-এর slot এখনো জানা নেই` : ` — slot still unknown for ${unknownSlot.join(', ')}`) : ''}.</div>`}` : html`<div class="spread"><h4 style="font-size:1rem;margin:0">Exam slot map</h4><small>Day × T-slot</small></div><p class="fidelity-empty">${bnSlot ? 'Course বাছলেই exam slot map-এ দেখা যাবে।' : 'Pick courses and their exam slots will appear on this map.'}</p>`;
   }
 
   // Render Saved Saved term plans
@@ -3439,6 +3443,178 @@ function runBuiltInUnitTests() {
 }
 
 // ============================================================================
+// PREVIEW-FIDELITY HEROES (V2/V3 composition is the literal spec)
+// ============================================================================
+function fidelityNeedle() {
+  return html`<svg class="hero-needle" width="54" height="54" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+    <path d="M32 12 L39 32 L32 28 L25 32 Z" fill="#F37021"/>
+    <path d="M32 52 L25 32 L32 36 L39 32 Z" fill="#FFF7EF"/></svg>`;
+}
+function fidelityHero({ kicker, headline, sub, extra = '', lang }) {
+  return html`<section class="home-hero fidelity-hero" lang="${lang}">
+    ${fidelityNeedle()}
+    <p class="hero-kicker">${kicker}</p>
+    <h3 tabindex="-1">${headline}</h3>
+    <p class="hero-sub">${sub}</p>
+    ${extra}
+  </section>`;
+}
+
+function renderFidelityHeroes(metrics) {
+  const bn = appState.language === 'bn';
+  const lang = bn ? 'bn' : 'en';
+  const nextTerm = window.UIU_LOGIC.nextTermLabel();
+
+  // ---- Courses: donut hero + latest-trimester panel ----
+  const counts = metrics.gradeCounts || {};
+  const aRange = (counts.A || 0) + (counts['A-'] || 0);
+  const bRange = (counts['B+'] || 0) + (counts.B || 0) + (counts['B-'] || 0);
+  const rest = Object.values(counts).reduce((a, b) => a + b, 0) - aRange - bRange;
+  const gradedTotal = aRange + bRange + rest;
+  const donutC = 2 * Math.PI * 62;
+  const seg = (frac, start) => ({ dash: Math.max(0, frac * donutC - (frac > 0 ? 4 : 0)), offset: -start * donutC });
+  const segA = seg(gradedTotal ? aRange / gradedTotal : 0, 0);
+  const segB = seg(gradedTotal ? bRange / gradedTotal : 0, gradedTotal ? aRange / gradedTotal : 0);
+  const recordHero = document.getElementById('record-hero');
+  if (recordHero) recordHero.innerHTML = fidelityHero({
+    lang, kicker: 'MY COURSES',
+    headline: bn ? 'তোমার record, এক নজরে।' : 'Your record, at a glance.',
+    sub: bn ? 'কোন trimester-এ কী পেয়েছো, grade distributionসহ — খুঁজতে হবে না, চোখেই পড়বে।'
+            : 'What you earned each trimester, with your grade distribution — visible at a glance.',
+    extra: html`<div class="hero-row">
+      <div class="hero-donut" role="img" aria-label="Grade distribution across ${gradedTotal} graded courses">
+        <svg viewBox="0 0 148 148" aria-hidden="true">
+          <circle class="ring-bg" cx="74" cy="74" r="62"/>
+          <circle cx="74" cy="74" r="62" stroke="#F37021" stroke-dasharray="${segA.dash.toFixed(1)} ${donutC.toFixed(1)}" stroke-dashoffset="${segA.offset.toFixed(1)}"/>
+          <circle cx="74" cy="74" r="62" stroke="#3E9B6E" stroke-dasharray="${segB.dash.toFixed(1)} ${donutC.toFixed(1)}" stroke-dashoffset="${segB.offset.toFixed(1)}"/>
+        </svg>
+        <div class="hero-ring-txt"><b>${gradedTotal}</b><span>${bn ? 'courses done' : 'courses done'}</span></div>
+      </div>
+      <div class="hero-chips">
+        <span class="hero-chip">A range · ${aRange}</span>
+        <span class="hero-chip">B range · ${bRange}</span>
+        <span class="hero-chip">Retake / other · ${rest}</span>
+      </div>
+    </div>`
+  });
+  const trimesterEl = document.getElementById('record-trimester');
+  if (trimesterEl) {
+    const byTerm = new Map();
+    for (const [code, attempts] of Object.entries(appState.courseHistory || {})) {
+      for (const row of attempts) {
+        const termCode = String(row.term || '').match(/^(\d{2}[123])$|\((\d{2}[123])\)$/)?.slice(1).find(Boolean);
+        if (!termCode || !Object.hasOwn(UIU_GRADES, row.grade)) continue;
+        if (!byTerm.has(termCode)) byTerm.set(termCode, []);
+        byTerm.get(termCode).push({ code, ...row });
+      }
+    }
+    const sortedTerms = [...byTerm.keys()].sort();
+    const latestTerm = sortedTerms.filter(t => byTerm.get(t).length >= 3).at(-1) || sortedTerms.at(-1);
+    const rows = latestTerm ? byTerm.get(latestTerm).slice(0, 6) : [];
+    const termCredits = rows.reduce((sum, r) => sum + (Number(r.credits) || 3), 0);
+    const catalog = new Map(metrics.classifiedCourses.map(c => [c.code, c]));
+    trimesterEl.innerHTML = rows.length ? html`<article class="ui-card fidelity-panel">
+      <div class="spread"><h3>${window.UIU_LOGIC.termLabel(latestTerm)}</h3><small>${termCredits} credits</small></div>
+      ${joinHtml(rows.map(r => html`<div class="course-row">
+        <span class="course-code">${r.code}</span>
+        <div><b>${catalog.get(r.code)?.title || r.title || r.code}</b><small>${Number(r.credits) || 3} credits · ${r.grade === 'RUNNING' ? (bn ? 'চলছে' : 'Running') : (bn ? 'Completed' : 'Completed')}</small></div>
+        <span class="grade-circle ${['B+', 'B', 'B-'].includes(r.grade) ? 'mid' : ''}">${r.grade}</span>
+      </div>`))}
+    </article>` : '';
+  }
+
+  // ---- Plan: selected-credits hero ----
+  const courseMap = new Map(metrics.classifiedCourses.map(c => [c.code, c]));
+  const selected = [...new Set((appState.advisingSelection || []).map(id =>
+    appState.offerings.find(o => o.id === id)?.code || id))].map(code => courseMap.get(code)).filter(Boolean);
+  const selectedCr = selected.reduce((sum, c) => sum + c.credits, 0);
+  const maxCr = parseFloat(document.getElementById('adv-max-cr')?.value) || 15;
+  const advisingHero = document.getElementById('advising-hero');
+  if (advisingHero) advisingHero.innerHTML = fidelityHero({
+    lang, kicker: 'PLAN NEXT TERM',
+    headline: bn ? `${nextTerm} plan, clash ছাড়া।` : `${nextTerm} plan, without clashes.`,
+    sub: bn ? 'Course বাছলেই exam slot map-এ দেখা যাবে। Clash হলে লাল হয়ে জানিয়ে দেবে।'
+            : 'Pick courses and their exam slots appear on the map. A clash turns red at once.',
+    extra: html`<div class="hero-row"><div>
+      <div class="hero-big">${selectedCr % 1 ? selectedCr.toFixed(1) : selectedCr}<span> / ${maxCr} credits</span></div>
+      <div class="hero-chips" style="margin-top:10px"><span class="hero-chip">${selectedCr >= maxCr
+        ? (bn ? 'Credit limit পূর্ণ' : 'Credit limit full')
+        : (bn ? `আর ${Math.max(0, maxCr - selectedCr)} credits নেওয়া যাবে` : `${Math.max(0, maxCr - selectedCr)} credits still available`)}</span></div>
+    </div></div>`
+  });
+
+  // ---- CGPA: area-graph hero + retake gain panel ----
+  const cgpa = metrics.gradedCredits ? metrics.cgpa : null;
+  const target = parseFloat(document.getElementById('goal-target-cgpa')?.value) || 3.5;
+  const trendRows = window.UIU_LOGIC.termTrend(DATA_BUNDLE, appState);
+  const lastDelta = trendRows.length >= 2 ? trendRows.at(-1).cgpa - trendRows.at(-2).cgpa : null;
+  let areaSvg = '';
+  if (trendRows.length >= 2) {
+    const values = trendRows.map(r => r.cgpa);
+    const min = Math.min(...values), max = Math.max(...values), range = Math.max(.2, max - min);
+    const pts = values.map((v, i) => [i * 320 / (values.length - 1), 62 - (v - min) / range * 48]);
+    areaSvg = html`<svg class="hero-area" viewBox="0 0 320 86" preserveAspectRatio="none" role="img" aria-label="CGPA trend">
+      <defs><linearGradient id="cgpa-area-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F37021" stop-opacity=".55"/><stop offset="1" stop-color="#F37021" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="M${pts.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' L')} L320,86 L0,86 Z" fill="url(#cgpa-area-fill)"/>
+      <polyline points="${pts.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="#FF9A52" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="${pts.at(-1)[0].toFixed(1)}" cy="${pts.at(-1)[1].toFixed(1)}" r="5" fill="#FFF7EF"/>
+    </svg>`;
+  }
+  const cgpaHero = document.getElementById('cgpa-hero');
+  if (cgpaHero) cgpaHero.innerHTML = fidelityHero({
+    lang, kicker: 'CGPA & RETAKES',
+    headline: cgpa === null
+      ? (bn ? 'CGPA হিসাব, সহজভাবে।' : 'Your CGPA, made simple.')
+      : (bn ? `${cgpa.toFixed(2)} — আরো উপরে ওঠা যাবে।` : `${cgpa.toFixed(2)} — and it can go higher.`),
+    sub: bn ? `Target ${target.toFixed(2)} পেতে বাকি course-গুলোতে কেমন grade লাগবে, হিসাবটা graph-এই বুঝে যাবে।`
+            : `See in the graph what grades you need to reach your ${target.toFixed(2)} target.`,
+    extra: html`${areaSvg}<div class="hero-chips" style="margin-top:12px">
+      <span class="hero-chip">${bn ? 'এখন' : 'Now'} ${cgpa === null ? '—' : cgpa.toFixed(2)}</span>
+      <span class="hero-chip">Target ${target.toFixed(2)}</span>
+      ${lastDelta !== null ? html`<span class="hero-chip">${bn ? 'গত term' : 'Last term'} ${lastDelta >= 0 ? '+' : ''}${lastDelta.toFixed(2)}</span>` : ''}
+    </div>`
+  });
+  const gainEl = document.getElementById('cgpa-gain-panel');
+  if (gainEl) {
+    const tuitionRate = appState.profile.customTuitionOverride || metrics.program.tuitionPerCredit;
+    const candidates = metrics.classifiedCourses
+      .filter(c => c.record.status === 'FAILED' || (c.record.status === 'COMPLETED' && c.record.point !== null && c.record.point <= 3.33))
+      .map(c => {
+        const targetGrade = c.record.point !== null && c.record.point >= 3.33 ? 'A' : 'A';
+        const single = window.UIU_LOGIC.retakeProjection([c], appState.courseHistory, { [c.code]: targetGrade }, appState.profile.retakePolicy, tuitionRate);
+        const credits = metrics.gradedCredits + single.after.graded - single.before.graded;
+        const points = metrics.totalGradePoints + single.after.gradePoints - single.before.gradePoints;
+        return { course: c, targetGrade, boost: (credits > 0 ? points / credits : 0) - metrics.cgpa };
+      })
+      .filter(r => r.boost > 0.0005)
+      .sort((a, b) => b.boost - a.boost)
+      .slice(0, 3);
+    const maxBoost = Math.max(...candidates.map(r => r.boost), .01);
+    gainEl.innerHTML = candidates.length ? html`<article class="ui-card fidelity-panel">
+      <div class="spread"><h3>${bn ? 'Retake করলে কোনটায় লাভ বেশি?' : 'Which retake helps most?'}</h3>
+      <button class="ui-button" data-ui-click="switchTab" data-ui-click-args='["retakes"]'>${bn ? 'সব দেখো' : 'See all'} ›</button></div>
+      ${joinHtml(candidates.map(r => html`<div class="gain-row">
+        <label><span>${r.course.code} · ${r.course.record.grade} → ${r.targetGrade}</span>
+        <span style="color:var(--accent)">+${r.boost.toFixed(2)} CGPA</span></label>
+        <div class="gain-track"><i style="width:${Math.max(8, Math.round(100 * r.boost / maxBoost))}%"></i></div>
+      </div>`))}
+    </article>` : '';
+  }
+
+  // ---- Tools hero ----
+  const toolsHero = document.getElementById('tools-hero');
+  if (toolsHero) toolsHero.innerHTML = fidelityHero({
+    lang, kicker: 'TOOLS',
+    headline: bn ? 'সব tool, এক জায়গায়।' : 'Every tool, in one place.',
+    sub: bn ? 'আগের সব feature-ই আছে — শুধু খুঁজে পাওয়া এখন এক tap-এর ব্যাপার।'
+            : 'Every feature is still here — now each one is a single tap away.'
+  });
+}
+
+// ============================================================================
 // NAVIGATION, LANGUAGE (EN/BN), THEME & UTILITIES
 // ============================================================================
 const WORKSPACE_GROUPS = {
@@ -3490,19 +3666,28 @@ function switchTab(tabId, focus = true) {
   const config = WORKSPACE_GROUPS[group];
   const sectionName = config.sections.find(([id]) => id === tabId)?.[1] || config.name;
   const groupLabel = document.getElementById('workspace-group-label');
-  document.getElementById('workspace-heading').dataset.section = tabId;
+  const fidelityTab = ['dashboard', 'record', 'advising', 'cgpa', 'tools-hub', 'calculator'].includes(tabId);
+  document.body.classList.toggle('fidelity-view', fidelityTab);
+  const heading = document.getElementById('workspace-heading');
+  heading.dataset.section = tabId;
+  heading.hidden = fidelityTab;
   groupLabel.textContent = config.name;
   groupLabel.hidden = tabId === 'dashboard' || sectionName === config.name;
-  document.getElementById('workspace-title').textContent = tabId === 'dashboard' ? 'Academic overview' : sectionName;
+  document.getElementById('workspace-title').textContent = sectionName;
   document.getElementById('workspace-description').textContent = sectionDescriptions[tabId] || config.description;
   const nav = document.getElementById('section-nav');
-  nav.hidden = config.sections.length === 1 || ['dashboard', 'tools-hub'].includes(tabId);
+  nav.hidden = fidelityTab || config.sections.length === 1;
   nav.setAttribute('aria-label', `${config.name} sections`);
   nav.innerHTML = joinHtml(config.sections.map(([id, name]) => html`<button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}" ${tabId === id ? trustedHtml('aria-current="page"') : ''}>${name}</button>`));
   installNumberExplanations();
   refreshCalculationHelp();
   renderFirstRunStates();
-  if (focus) document.getElementById(onboardingStep < 4 ? 'onboarding-title' : 'workspace-title').focus({ preventScroll: true });
+  if (focus) {
+    const target = onboardingStep < 4 ? document.getElementById('onboarding-title')
+      : fidelityTab ? document.querySelector(`#tab-${tabId} .fidelity-hero h3, #tab-${tabId} .calc-title`)
+      : document.getElementById('workspace-title');
+    target?.focus({ preventScroll: true });
+  }
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
@@ -3657,6 +3842,7 @@ function refreshWorkspaceUX() {
   for (const button of document.querySelectorAll('.glossary-link')) {
     const [key] = JSON.parse(button.dataset.uiClickArgs);
     const glossaryEntry = window.UIU_LOGIC.glossary[key];
+    if (!glossaryEntry) return;
     button.textContent = (appState.language === 'bn' ? glossaryEntry[2] : glossaryEntry[0]) + ' ⓘ';
     button.lang = appState.language;
   }
@@ -3744,7 +3930,9 @@ const CALCULATION_HELP = {
 function refreshCalculationHelp() {
   const help = document.getElementById('calculation-help');
   if (!help) return;
-  help.hidden = onboardingStep < 4 || currentTab === 'dashboard';
+  const main = document.getElementById('workspace-main');
+  if (main && help.parentElement === main) main.appendChild(help);
+  help.hidden = onboardingStep < 4;
   document.getElementById('calculation-explanation').textContent = CALCULATION_HELP[currentTab] || CALCULATION_HELP.dashboard;
 }
 
@@ -3797,6 +3985,7 @@ function toggleLanguage() {
   appState.language = appState.language === 'en' ? 'bn' : 'en';
   saveAppState();
   applyLanguageStrings();
+  ensureToolsHub();
   refreshAllViews();
 }
 
@@ -4173,23 +4362,26 @@ function ensureCalculator() {
   if (!document.getElementById('calc-rows').childElementCount) renderCalcRows();
 }
 
-const toolHubItems = [
-  ['calculator', 'CGPA Calculator', 'Semester GPA and cumulative CGPA, grade by grade.', 'fa-calculator', 'tile-orange'],
-  ['fees', 'Fees & scholarship', 'Estimate your bill and see how waivers apply.', 'fa-chart-column', 'tile-blue'],
-  ['exams', 'Exam clashes', 'Compare exam slots and export your schedule.', 'fa-triangle-exclamation', 'tile-rose'],
-  ['tools', 'Cover page', 'Create and preview an A4 assignment cover.', 'fa-pen-nib', 'tile-green'],
-  ['reports', 'Reports', 'Print a progress summary with optional student details.', 'fa-print', 'tile-blue'],
-  ['settings', 'Backup', 'Save a copy of your workspace or restore one.', 'fa-download', 'tile-orange'],
-  ['manual', 'Help', 'Setup, imports and planning — explained simply.', 'fa-book-open', 'tile-green']
-];
+function toolHubItems() {
+  const bn = appState.language === 'bn';
+  return [
+    ['calculator', 'CGPA Calculator', bn ? 'Grade বসালেই Semester GPA আর CGPA।' : 'Semester GPA and cumulative CGPA, grade by grade.', 'fa-calculator', 'tile-orange'],
+    ['fees', bn ? 'Fees' : 'Fees & scholarship', bn ? 'Waiverসহ term-এর খরচ।' : 'Estimate your bill and see how waivers apply.', 'fa-chart-column', 'tile-blue'],
+    ['exams', 'Exam clashes', bn ? 'Slot conflict check করো।' : 'Compare exam slots and export your schedule.', 'fa-triangle-exclamation', 'tile-rose'],
+    ['tools', 'Cover page', bn ? 'PDF / DOCX তৈরি করো।' : 'Create and preview an A4 assignment cover.', 'fa-pen-nib', 'tile-green'],
+    ['reports', 'Reports', bn ? 'Print-ready summary।' : 'Print a progress summary with optional student details.', 'fa-print', 'tile-blue'],
+    ['graduation', 'Graduation', bn ? 'Requirement check করো।' : 'See which degree requirements remain.', 'fa-graduation-cap', 'tile-orange'],
+    ['fees', 'Scholarships', bn ? 'Waiver forecast দেখো।' : 'Waiver and scholarship forecast.', 'fa-award', 'tile-rose'],
+    ['settings', 'Backup', bn ? 'Export / restore করো।' : 'Save a copy of your workspace or restore one.', 'fa-download', 'tile-orange'],
+    ['manual', 'Help', bn ? 'Glossary ও guide।' : 'Setup, imports and planning — explained simply.', 'fa-book-open', 'tile-green']
+  ];
+}
 function ensureToolsHub() {
   const hub = document.getElementById('tools-hub-list');
-  if (hub.childElementCount) return;
-  hub.innerHTML = joinHtml(toolHubItems.map(([id, name, detail, icon, tone]) => html`
+  hub.innerHTML = joinHtml(toolHubItems().map(([id, name, detail, icon, tone]) => html`
     <button class="tool-hub-row" data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}">
       <span class="tile-icon ${tone}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
       <span><strong>${name}</strong><small>${detail}</small></span>
-      <span class="tool-arrow" aria-hidden="true">Open →</span>
     </button>`));
 }
 function markBackupDue() {
