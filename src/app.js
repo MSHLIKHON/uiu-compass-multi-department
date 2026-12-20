@@ -1931,7 +1931,7 @@ function handleSimCourseCodeInput(id, rawVal) {
     if (titleInput) titleInput.value = found.title;
     if (creditsSelect) creditsSelect.value = String(found.credits);
     if (statusBadge) {
-      statusBadge.textContent = '✓ Auto-filled from Curriculum';
+      statusBadge.textContent = 'Matched to curriculum';
       statusBadge.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
     }
   } else {
@@ -1941,7 +1941,7 @@ function handleSimCourseCodeInput(id, rawVal) {
       if (titleInput) titleInput.value = '';
     }
     if (statusBadge) {
-      statusBadge.textContent = rawVal.trim() ? 'Custom code (or keep typing e.g. CSE 2215)' : 'Type course code to auto-fill name';
+      statusBadge.textContent = rawVal.trim() ? 'Custom code' : '';
       statusBadge.className = 'text-xs font-medium text-slate-400';
     }
   }
@@ -2025,9 +2025,9 @@ function renderCalculator(metricsOverride = null) {
 
     return html`
     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 text-sm transition hover:border-uiu-500/40">
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-        <div class="sm:col-span-3">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Course Code</label>
+      <div class="sim-fields">
+        <div>
+          <label for="sim-code-${item.id}">Code (optional)</label>
           <input
             id="sim-code-${item.id}"
             type="text"
@@ -2040,16 +2040,9 @@ function renderCalculator(metricsOverride = null) {
           />
         </div>
         <div class="sm:col-span-4">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Course Name (Auto-filled)</label>
-          <input
-            id="sim-title-${item.id}"
-            type="text"
-            value="${displayTitle}"
-            placeholder="Auto-fills when you type code..."
-            aria-label="Course Name"
-            data-ui-input="updateSimCourseRow" data-ui-input-args="${JSON.stringify([item.id,"title","$value"])}"
-            class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-uiu-500"
-          />
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Course name</label>
+          <textarea rows="2" id="sim-title-${item.id}" placeholder="Optional" aria-label="Course Name"
+            data-ui-input="updateSimCourseRow" data-ui-input-args="${JSON.stringify([item.id,"title","$value"])}">${displayTitle}</textarea>
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Credits</label>
@@ -2063,14 +2056,14 @@ function renderCalculator(metricsOverride = null) {
           </select>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Expected Grade</label>
-          <div class="grade-stepper"><button class="flow-chip" aria-label="Lower expected grade" data-ui-click="stepExpectedGrade" data-ui-click-args="${JSON.stringify([item.id,1])}">−</button><select
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Grade</label>
+          <select
             id="sim-grade-${item.id}" aria-label="Expected grade"
             data-ui-change="updateSimCourseRow" data-ui-change-args="${JSON.stringify([item.id,"grade","$value"])}"
             class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold text-uiu-500"
           >
             ${joinHtml(GRADE_KEYS.map(g => html`<option value="${g}" ${item.grade === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`),'')}
-          </select><button class="flow-chip" aria-label="Raise expected grade" data-ui-click="stepExpectedGrade" data-ui-click-args="${JSON.stringify([item.id,-1])}">+</button></div>
+          </select>
         </div>
         <div class="sm:col-span-1 flex sm:justify-end items-end pt-4">
           <button data-ui-click="removeSimCourseRow" data-ui-click-args="${JSON.stringify([item.id])}" aria-label="Remove course row" title="Remove Course" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
@@ -2080,7 +2073,7 @@ function renderCalculator(metricsOverride = null) {
       </div>
       <div class="flex items-center justify-between px-1">
         <span id="sim-match-badge-${item.id}" class="text-xs ${isMatched ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'font-medium text-slate-400'}">
-          ${isMatched ? '✓ Auto-filled from Curriculum' : (item.code ? 'Custom course code' : 'Type course code (e.g. CSE 1111, ENG 1011, FIN 2319) to auto-show course name')}
+          ${isMatched ? 'Matched to curriculum' : (item.code ? 'Custom course code' : '')}
         </span>
       </div>
     </div>
@@ -2361,6 +2354,7 @@ function renderFeeCalculator(metricsOverride = null) {
   const regCr = Math.max(0, parseFloat(document.getElementById('fee-reg-credits').value) || 0);
   const nonWaivCr = Math.max(0, parseFloat(document.getElementById('fee-nonwaivable-credits').value) || 0);
   const retakeCr = Math.max(0, parseFloat(document.getElementById('fee-retake-credits').value) || 0);
+  document.getElementById('fee-first-retake').parentElement.hidden = !retakeCr;
   const perCredit = Math.max(0, parseFloat(document.getElementById('fee-per-credit').value) || prog.tuitionPerCredit);
   const waiverPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('fee-waiver-pct').value) || 0));
   const isFirstRetake = document.getElementById('fee-first-retake').value === 'yes';
@@ -2416,13 +2410,15 @@ function renderFeeCalculator(metricsOverride = null) {
       </div>
     `;
 
-  document.getElementById('fee-breakdown-container').innerHTML = html`
-    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2 text-sm">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-700">
-        <span class="font-bold">Transparent Fee Breakdown (${prog.termSystem})</span>
-        ${rateSourceBadge}
-      </div>
-      <div class="rounded-xl bg-sky-50 dark:bg-sky-900/20 px-3 py-2 text-xs text-sky-800 dark:text-sky-200">Batch ${studentBatch || 'not set'}: ${registrationPaymentRequired ? 'Tk 20,000 registration payment applies; remaining balance is shown in installments.' : 'No fixed Tk 20,000 registration payment. Installments are calculated from the remaining balance.'} Update your batch above if needed. This estimate does not replace your UCAM bill.</div>
+  const breakdown = document.getElementById('fee-breakdown-container');
+  const expanded = breakdown.querySelector('details')?.open;
+  breakdown.innerHTML = html`
+    <section class="bill">
+      <div>Estimated balance · Batch ${studentBatch || 'not set'}</div>
+      <strong>Tk ${Math.round(remainingBalance).toLocaleString()}</strong>
+      ${installmentsHtml}
+      <details ${expanded ? 'open' : ''}><summary>Fee breakdown</summary>
+      ${rateSourceBadge}
       <div class="flex justify-between"><span>Gross Tuition (${(regCr + nonWaivCr + retakeCr).toFixed(1)} Cr × Tk ${perCredit.toLocaleString()}):</span><span class="font-mono font-semibold">Tk ${grossTuition.toLocaleString()}</span></div>
       <div class="flex justify-between"><span>Waiver-Eligible Tuition (${regCr.toFixed(1)} Cr):</span><span class="font-mono">Tk ${waiverEligibleTuition.toLocaleString()}</span></div>
       <div class="flex justify-between text-emerald-600 dark:text-emerald-400"><span>Tuition Waiver Discount (${waiverPct}%):</span><span class="font-mono font-bold">- Tk ${waiverDiscount.toLocaleString()}</span></div>
@@ -2437,8 +2433,8 @@ function renderFeeCalculator(metricsOverride = null) {
         <span>Already Paid: Tk ${paidAmt.toLocaleString()}</span>
         <span class="font-mono font-bold text-slate-900 dark:text-white">Remaining Balance: Tk ${Math.round(remainingBalance).toLocaleString()}</span>
       </div>
-      ${installmentsHtml}
-    </div>
+      </details>
+    </section>
   `;
 
   // Remaining Degree Cost & Comparisons
@@ -3676,7 +3672,7 @@ function switchTab(tabId, focus = true) {
   document.getElementById('workspace-title').textContent = sectionName;
   document.getElementById('workspace-description').textContent = sectionDescriptions[tabId] || config.description;
   const nav = document.getElementById('section-nav');
-  nav.hidden = fidelityTab || config.sections.length === 1;
+  nav.hidden = tabId === 'fees' || fidelityTab || config.sections.length === 1;
   nav.setAttribute('aria-label', `${config.name} sections`);
   nav.innerHTML = joinHtml(config.sections.map(([id, name]) => html`<button data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}" ${tabId === id ? trustedHtml('aria-current="page"') : ''}>${name}</button>`));
   installNumberExplanations();
@@ -3684,7 +3680,7 @@ function switchTab(tabId, focus = true) {
   renderFirstRunStates();
   if (focus) {
     const target = onboardingStep < 4 ? document.getElementById('onboarding-title')
-      : fidelityTab ? document.querySelector(`#tab-${tabId} .fidelity-hero h3, #tab-${tabId} .calc-title`)
+      : fidelityTab ? document.querySelector(`#tab-${tabId} .degree-strip h3, #tab-${tabId} .sim-actions button, #tab-${tabId} .fidelity-hero h3, #tab-${tabId} .calc-title`)
       : document.getElementById('workspace-title');
     target?.focus({ preventScroll: true });
   }
@@ -4272,32 +4268,36 @@ let calcState = {
   previousCgpa: '',
   previousCredits: '',
   showReference: false,
-  rows: [{ name: 'Course 1', credits: 3, grade: '' }]
+  rows: [{ name: '', credits: 3, grade: '' }]
 };
 function renderCalcRows() {
   const result = window.UIU_LOGIC.calculateCgpa(calcState);
   document.getElementById('calc-rows').innerHTML = joinHtml(calcState.rows.map((row, i) => html`
     <div class="calc-row">
-      <span class="calc-num">${i + 1}</span>
-      <input type="text" value="${row.name}" aria-label="Course ${i + 1} name" placeholder="Course name"
-        data-ui-input="updateCalcField" data-ui-input-args="${JSON.stringify([i, 'name', '$value'])}">
-      <input type="number" value="${row.credits}" min="0" step="0.5" inputmode="decimal" aria-label="Course ${i + 1} credits"
-        data-ui-input="updateCalcField" data-ui-input-args="${JSON.stringify([i, 'credits', '$value'])}">
-      <span class="calc-grade"><select aria-label="Course ${i + 1} grade"
-        data-ui-change="updateCalcField" data-ui-change-args="${JSON.stringify([i, 'grade', '$value'])}">
-        <option value="">Select grade</option>
-        ${joinHtml(GRADE_KEYS.map(g => html`<option value="${g}" ${row.grade === g ? 'selected' : ''}>${g} (${UIU_GRADES[g].point.toFixed(2)})</option>`), '')}
-      </select></span>
-      <span class="calc-points" id="calc-points-${i}">${result.rows[i].points === null ? '—' : result.rows[i].points.toFixed(2)}</span>
+      <label>${row.retake ? 'Retake' : 'Course'} ${i+1}
+        <input type="text" value="${row.name}" aria-label="Course ${i+1} name" placeholder="Optional name"
+          data-ui-input="updateCalcField" data-ui-input-args="${JSON.stringify([i,'name','$value'])}"></label>
+      <label>Credits<input type="number" value="${row.credits}" min="0.5" step="0.5" inputmode="decimal" aria-label="Course ${i+1} credits"
+        data-ui-input="updateCalcField" data-ui-input-args="${JSON.stringify([i,'credits','$value'])}"></label>
+      ${joinHtml((row.retake ? ['oldGrade','grade'] : ['grade']).map(field => html`
+        <label>${field === 'oldGrade' ? 'Previous grade' : 'New grade'}
+          <select aria-label="Course ${i+1} ${field === 'oldGrade' ? 'previous grade' : 'grade'}"
+            data-ui-change="updateCalcField" data-ui-change-args="${JSON.stringify([i,field,'$value'])}">
+            <option value="">Choose</option>
+            ${joinHtml(GRADE_KEYS.map(g => html`<option value="${g}" ${row[field] === g ? 'selected' : ''}>${g} · ${UIU_GRADES[g].point.toFixed(2)}</option>`),'')}
+          </select></label>`),'')}
       <button class="calc-del" data-ui-click="deleteCalcCourse" data-ui-click-args="${JSON.stringify([i])}" aria-label="Delete course ${i + 1}">×</button>
     </div>`), '');
   renderCalcOutputs(result);
 }
 function renderCalcOutputs(result = window.UIU_LOGIC.calculateCgpa(calcState)) {
-  result.rows.forEach((row, i) => {
-    const cell = document.getElementById(`calc-points-${i}`);
-    if (cell) cell.textContent = row.points === null ? '—' : row.points.toFixed(2);
-  });
+  document.getElementById('calc-rule-box').hidden = !calcState.rows.some(r => r.retake);
+  const delta = document.getElementById('calc-change');
+  delta.hidden = !result.previousCredits || result.cumulativeCgpa === null || !result.semesterCredits;
+  if (!delta.hidden) {
+    const change = result.cumulativeCgpa - result.previousCgpa;
+    delta.textContent = `CGPA  ${result.previousCgpa.toFixed(2)} → ${result.cumulativeCgpa.toFixed(2)}   (${change >= 0 ? '+' : ''}${change.toFixed(2)})`;
+  }
   document.getElementById('calc-semester-gpa').textContent =
     result.semesterGpa === null ? '—' : result.semesterGpa.toFixed(2);
   document.getElementById('calc-semester-meta').textContent =
@@ -4319,14 +4319,14 @@ function updateCalcPrevious(field, value) {
   calcState[field] = value;
   renderCalcOutputs();
 }
-function addCalcCourse() {
-  calcState.rows.push({ name: `Course ${calcState.rows.length + 1}`, credits: 3, grade: '' });
+function addCalcCourse(retake = false) {
+  calcState.rows.push({ retake, oldGrade: "", name: "", credits: 3, grade: '' });
   renderCalcRows();
   document.querySelector(`#calc-rows .calc-row:last-child input`)?.focus();
 }
 function deleteCalcCourse(index) {
   calcState.rows.splice(index, 1);
-  if (!calcState.rows.length) calcState.rows = [{ name: 'Course 1', credits: 3, grade: '' }];
+  if (!calcState.rows.length) calcState.rows = [{ name: '', credits: 3, grade: '' }];
   renderCalcRows();
 }
 function useRecordInCalculator() {

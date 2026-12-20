@@ -477,3 +477,110 @@ html.dark .calc-shell :is(input, select) { border-color: #55483A !important; bac
   #demo-banner #sample-note { display: none; }
   #demo-banner button { min-height: 34px; white-space: nowrap; }
 }
+
+/* Give controls their own tracks even when the rail reduces the available width. */
+#section-nav:not([hidden]):not(.hidden), .sim-actions, .home-tools, .calc-buttons {
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+}
+#section-nav button, .sim-actions button, .home-tools button, #workspace-main .ui-button {
+  min-height:44px; padding:10px 16px; line-height:1.35; white-space:normal;
+  border-radius:12px; transition:background-color .18s ease-out, transform .15s ease-out;
+}
+#app-header .shell-bar, #main-tab-nav, #direct-links { gap:6px }
+#main-tab-nav > button.nav-tab-btn, #direct-links button { min-width:0; min-height:44px; line-height:1.35; margin:0 }
+#workspace-main button:active { transform:scale(.98) }
+.home-tools button { display:flex; gap:10px; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); font-weight:650 }
+#workspace-main :is(.home-tools .primary,.calc-shortcut,.calc-buttons button:first-child) {
+  background:#ad4009!important; color:white!important; border:1px solid transparent!important;
+}
+#workspace-main :is(.home-tools .primary,.calc-shortcut,.calc-buttons button:first-child):hover { background:#903607!important }
+.home-tools button:hover { border-color:var(--accent) }
+#home-content .degree-strip { display:flex; gap:24px; align-items:center; flex-wrap:wrap; background:#24211f; padding:28px; color:#fff }
+#home-content .degree-strip h3 { font-size:clamp(1.55rem,3vw,2.15rem); margin:4px 0; line-height:1.2 }
+.degree-strip p,.home-score { font-size:.9rem; color:#eee2d9 }
+.home-score { margin-left:auto }
+.home-score strong,.bill>strong { display:block; font-size:2.2rem; line-height:1.3; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+.home-split { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); align-items:start; gap:24px }
+.home-split>* { min-width:0 }
+.home-split .actions { padding:14px 4px }
+.term-bars { height:auto; padding-top:24px; gap:6px }
+.term-bar { display:grid; justify-items:center; gap:4px }
+.term-bar i,.term-bar:nth-child(even) i { background:var(--accent); width:70%; animation-duration:200ms }
+.term-bar span { line-height:1.3; min-height:2.6em }
+.term-bar b { margin-top:2px }
+.more-panel { background:var(--surface); border:1px solid var(--line); padding:8px 16px; border-radius:16px }
+.more-panel summary,.bill summary { cursor:pointer; font-weight:650; line-height:1.4; padding-block:12px }
+.more-panel[open] > * { margin-bottom:12px }
+#tab-cgpa > .grid,#tab-fees > .grid { display:flex; flex-direction:column; gap:18px }
+#tab-cgpa,#tab-fees { max-width:960px; margin-inline:auto }
+#cgpa-summary > div { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:start }
+#cgpa-summary > div > div > div { flex-wrap:wrap }
+#cgpa-summary > div > div > div span:nth-child(2):not([id]) { display:none }
+#cgpa-summary > div > div > span { text-transform:none; letter-spacing:0; font-size:.85rem }
+#tab-cgpa .flex,#tab-fees .flex { flex-wrap:wrap; gap:8px }
+#tab-cgpa button,#tab-fees button,#demo-banner button { min-height:44px; white-space:normal }
+#tab-cgpa :is(input,select):not([type=range]),#tab-fees :is(input,select):not([type=checkbox]) { min-height:46px; width:100%; min-width:0 }
+.sim-fields { display:grid; grid-template-columns:1.1fr 1.55fr .75fr 1fr 44px; align-items:end; gap:12px }
+.sim-fields>div { grid-column:auto; min-width:0 }
+.sim-fields button { width:44px }
+#workspace-main .sim-fields label,.calc-row label { display:grid; gap:6px; font-size:.85rem; color:var(--muted); letter-spacing:0; text-transform:none; font-weight:600; margin-bottom:4px }
+#tab-calculator .calc-row { grid-template-columns:minmax(140px,1fr) 100px 160px 44px; align-items:end; gap:12px; padding:16px 0 }
+#tab-calculator .calc-row:has(label:nth-of-type(4)) { grid-template-columns:minmax(140px,1fr) 100px 150px 150px 44px }
+#tab-calculator .calc-row label { margin:0; min-width:0 }
+.calc-shell :is(input,select) { min-width:0; width:100%; color:var(--ink); font-size:1rem }
+.calc-buttons button { flex:1 1 140px; padding:12px 6px }
+#calc-change { font-size:1.15rem; font-weight:700; color:var(--accent); margin-top:16px }
+#calc-rule-box { margin-bottom:12px }
+#tab-fees > .grid .grid:not(:first-child),#fee-breakdown-container .grid { grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr)); align-items:end }
+.bill { border-top:1px solid var(--line); padding-top:20px }
+.bill>strong { color:var(--accent); margin-bottom:16px }
+.bill details { margin-top:16px }
+.bill details .flex { padding:8px 0; border-bottom:1px solid var(--line) }
+@media(max-width:780px){
+  #main-tab-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px }
+  #main-tab-nav>button.nav-tab-btn { padding:6px 0!important; gap:4px; font-size:clamp(.66rem,2.9vw,.8rem)!important; justify-content:center }
+  #home-content .degree-strip { padding:18px; gap:16px }
+  .degree-strip>div:nth-child(2) { order:3; width:100% }
+  .home-score { margin:0 auto }
+  .home-tools button:first-child { width:100% }
+  .home-tools button:not(:first-child) { flex:1; font-size:.85rem; padding-inline:8px }
+  .sim-fields { grid-template-columns:1fr 1.4fr 44px; gap:8px }
+  .sim-fields>div:nth-child(2) { grid-column:2/-1 }
+  #tab-calculator .calc-row,#tab-calculator .calc-row:has(label:nth-of-type(4)) { grid-template-columns:1fr 1fr 44px; gap:8px }
+  .calc-row label:first-child { grid-column:1/3 }
+  .calc-del { grid-column:3; grid-row:1 }
+  .calc-row label:nth-child(3) { grid-column:2/-1 }
+  .calc-row label:nth-child(4) { grid-column:1/-1 }
+  .calc-panel { padding:14px }
+  #cgpa-summary { padding:14px }
+  #cgpa-summary>div { gap:6px }
+  #cgpa-summary>div>div>span { font-size:.76rem; display:block; min-height:2.8em }
+  #cgpa-summary>div>div>div span:first-child { font-size:1.5rem }
+  #cgpa-summary p { font-size:.72rem }
+}
+@media(max-width:480px){
+  .term-bars { gap:3px }
+  .term-bar span { font-size:.66rem; overflow-wrap:anywhere }
+  #tab-fees .grid,#tab-cgpa .grid:not(#cgpa-summary>div) { grid-template-columns:1fr }
+  #tab-fees .grid>* { grid-column:auto }
+}
+@media(prefers-reduced-motion:reduce){ #workspace-main button:active { transform:none } }
+
+.sim-fields textarea { display:block; width:100%; min-height:46px; height:46px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); line-height:1.5; resize:vertical; field-sizing:content; height:auto }
+#tab-fees > .grid { align-items:stretch }
+#tab-fees > .grid > * { width:100% }
+#tab-fees > .grid .grid:has(#fee-reg-credits) { grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)) }
+#workspace-heading[data-section=fees] :is(#workspace-description,#workspace-group-label) { display:none }
+#cgpa-summary > div > div > span { color:#eee2d9 }
+#cgpa-summary p { color:#d8cec6 }
+@media(max-width:780px){
+  .sim-fields { grid-template-columns:minmax(78px,1fr) minmax(118px,1.5fr) }
+  .sim-fields>div:first-child { grid-column:1/-1; padding-right:52px; grid-row:1 }
+  .sim-fields>div:nth-child(2) { grid-column:1/-1 }
+  .sim-fields>div:last-child { grid-row:1; grid-column:2; justify-self:end; padding:0; margin-bottom:4px }
+  .sim-fields select { padding-inline:6px }
+  .sim-actions button:first-child { width:100%; justify-content:center }
+  #workspace-main .sim-actions button:not(:first-child) { flex:1; padding-inline:6px; font-size:.84rem }
+  #cgpa-summary>div>div>span { font-size:.72rem; min-height:3.5em }
+  .term-bar span { max-width:4ch; margin:auto }
+}

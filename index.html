@@ -97,7 +97,7 @@
     <!-- ======================================================================= -->
     <section id="tab-dashboard" class="tab-panel space-y-6">
       <div data-first-empty="dashboard" hidden></div>
-      <div id="empty-home-options" hidden><button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='[&quot;manual&quot;]' data-first-label="Add manually|নিজে লিখে যোগ করো">Add manually</button><button class="first-secondary" data-ui-click="trySampleData" data-first-label="Try with sample data|নমুনা ফল দিয়ে দেখো">Try with sample data</button></div>
+      <div id="empty-home-options" hidden><button class="ui-button calc-shortcut" data-ui-click="switchTab" data-ui-click-args='["calculator"]'>CGPA Calculator ↗</button><button class="first-secondary" data-ui-click="chooseDataEntry" data-ui-click-args='[&quot;manual&quot;]' data-first-label="Add manually|নিজে লিখে যোগ করো">Add manually</button><button class="first-secondary" data-ui-click="trySampleData" data-first-label="Try with sample data|নমুনা ফল দিয়ে দেখো">Try with sample data</button></div>
       <div id="home-content"></div>
       <!-- Curriculum & Admission Setup Bar -->
       <details id="program-setup" class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -598,20 +598,14 @@
     <!-- TAB 5: CGPA & TARGET WHAT-IF CALCULATOR                                 -->
     <!-- ======================================================================= -->
     <section id="tab-cgpa" class="tab-panel hidden space-y-6">
-      <div id="cgpa-hero"></div>
-      <div id="cgpa-gain-panel"></div>
-      <button class="hero-cta fidelity-cta" data-ui-click="syncRunningToSimulator" data-ui-click-args="[true]">Expected grade বসিয়ে দেখো</button>
-      <div class="fidelity-quiet-links">
-        <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;tgpa&quot;]' aria-haspopup="dialog">Term GPA (TGPA) <span aria-hidden="true">?</span></button>
-        <button class="glossary-link" data-ui-click="openGlossary" data-ui-click-args='[&quot;cgpa&quot;]' aria-haspopup="dialog">Overall GPA (CGPA) <span aria-hidden="true">?</span></button>
-        <button class="glossary-link quiet-nav-link" data-ui-click="switchTab" data-ui-click-args='["retakes"]'>Retake calculator →</button>
-      </div>
+      <div class="sim-actions"><button class="ui-button calc-shortcut" data-ui-click="switchTab" data-ui-click-args='["calculator"]'>CGPA Calculator ↗</button><button class="ui-button" data-ui-click="switchTab" data-ui-click-args='["retakes"]'>Plan retakes →</button>
+        <button class="ui-button" data-ui-click="syncRunningToSimulator" data-ui-click-args="[true]">Load planned courses</button></div>
       <div data-first-empty="cgpa" hidden></div>
       <!-- Top Summary Banner -->
       <div id="cgpa-summary" class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-slate-700/70 shadow-lg">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-center">
           <div>
-            <span class="text-sm uppercase tracking-wider text-uiu-400 font-bold">Current Academic Record</span>
+            <span class="text-sm uppercase tracking-wider text-uiu-400 font-bold">Current CGPA</span>
             <div class="flex items-baseline gap-2 mt-1">
               <span id="calc-current-cgpa" class="text-3xl font-extrabold font-mono">—</span>
               <span class="text-sm text-slate-400">Overall GPA</span>
@@ -619,28 +613,20 @@
             <p class="text-sm text-slate-400 mt-1">GPA Credits: <span id="calc-graded-credits" class="font-mono text-white font-semibold">0.0</span> Cr</p>
           </div>
           <div class="md:border-l md:border-slate-700 md:pl-5">
-            <span class="text-sm uppercase tracking-wider text-sky-400 font-bold">Projected Term GPA</span>
+            <span class="text-sm uppercase tracking-wider text-sky-400 font-bold">Term GPA</span>
             <div class="flex items-baseline gap-2 mt-1">
               <span id="calc-projected-tgpa" class="text-3xl font-extrabold font-mono text-sky-400">—</span>
               <span class="text-sm text-slate-400">Term GPA</span>
             </div>
-            <p class="text-sm text-slate-400 mt-1">Simulated Credits: <span id="calc-next-credits" class="font-mono text-white font-semibold">0.0</span> Cr</p>
+            <p class="text-sm text-slate-400 mt-1">Credits: <span id="calc-next-credits" class="font-mono text-white font-semibold">0.0</span> Cr</p>
           </div>
           <div class="md:border-l md:border-slate-700 md:pl-5">
-            <span class="text-sm uppercase tracking-wider text-emerald-400 font-bold">Projected New CGPA</span>
+            <span class="text-sm uppercase tracking-wider text-emerald-400 font-bold">New CGPA</span>
             <div class="flex items-baseline gap-2 mt-1">
               <span id="calc-projected-cgpa" class="text-3xl font-extrabold font-mono text-emerald-400">—</span>
               <span id="calc-cgpa-delta" class="text-sm font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+0.00</span>
             </div>
-            <p class="text-sm text-slate-400 mt-1">Includes Simulated Courses + Retakes</p>
-          </div>
-          <div class="flex flex-col gap-2">
-            <button data-ui-click="syncRunningToSimulator" data-ui-click-args="[true]" class="w-full py-2 px-3 rounded-xl bg-uiu-500 hover:bg-uiu-600 text-white font-bold text-sm transition">
-              Load Running &amp; Advising Courses
-            </button>
-            <button data-ui-click="addCustomSimCourseRow" data-ui-click-args="[]" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
-              + Add Course Row
-            </button>
+            <p class="text-sm text-slate-400 mt-1">Including retakes</p>
           </div>
         </div>
       </div>
@@ -651,8 +637,7 @@
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Simple Mode</span>
-                <h3 class="text-lg sm:text-lg font-bold">Trimester / Semester CGPA Calculator</h3>
+                <h3>Expected grades</h3>
               </div>
               <button data-ui-click="addCustomSimCourseRow" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-uiu-500/10 text-uiu-600 dark:text-uiu-400 hover:bg-uiu-500 hover:text-white transition">
                 + Add Course
@@ -664,7 +649,7 @@
             <!-- Expandable Advanced Baseline Override & Courses by Grade Viewer -->
             <details class="pt-3 border-t border-slate-100 dark:border-slate-800 text-sm">
               <summary class="cursor-pointer font-bold text-uiu-500 hover:underline select-none">
-                Advanced Options: Manual Baseline CGPA Override &amp; View Courses by Selected Grade
+                Edit starting CGPA or filter grades
               </summary>
               <div class="mt-3 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
@@ -743,6 +728,7 @@
           </div>
         </div>
       </div>
+      <details class="more-panel"><summary>CGPA trend &amp; retake options</summary><div id="cgpa-hero"></div><div id="cgpa-gain-panel"></div></details>
     </section>
 
     <!-- ======================================================================= -->
@@ -806,33 +792,34 @@
     </section>
     <section id="tab-calculator" class="tab-panel hidden">
       <div class="calc-shell">
-        <h3 class="calc-title" tabindex="-1">Calculate your semester GPA and cumulative CGPA</h3>
-        <p class="calc-sub">শুধু grade বসালেই হবে — course অনুযায়ী credits আর grade দাও, Semester GPA আর নতুন Cumulative CGPA সঙ্গে সঙ্গে হিসাব হয়ে যাবে। তোমার saved record এখানে বদলাবে না।</p>
-        <div>
-          <label for="calc-grading-system">Grading System</label>
-          <select id="calc-grading-system">
-            <option selected>Version 3 (Spring 2016–2017 onwards)</option>
-          </select>
-        </div>
+        <h3 class="calc-title" tabindex="-1">CGPA Calculator</h3>
+        <p class="calc-sub">Try grades without changing your saved record.</p>
         <div class="calc-panel">
-          <h4>Previous Semester's Records</h4>
+          <h4>Starting record · optional for new courses</h4>
           <div class="calc-grid-2">
             <div>
               <label for="calc-prev-cgpa">Current CGPA</label>
               <input id="calc-prev-cgpa" type="number" step="0.01" min="0" max="4" inputmode="decimal" placeholder="Enter current CGPA" data-ui-input="updateCalcPrevious" data-ui-input-args='["previousCgpa","$value"]'>
             </div>
             <div>
-              <label for="calc-prev-credits">Completed Credits</label>
-              <input id="calc-prev-credits" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Enter completed credits" data-ui-input="updateCalcPrevious" data-ui-input-args='["previousCredits","$value"]'>
+              <label for="calc-prev-credits">GPA credits (include F)</label>
+              <input id="calc-prev-credits" type="number" step="0.5" min="0" inputmode="decimal" placeholder="e.g. 45" data-ui-input="updateCalcPrevious" data-ui-input-args='["previousCredits","$value"]'>
             </div>
           </div>
           <button class="first-secondary" style="margin-top:12px" data-ui-click="useRecordInCalculator" data-ui-click-args="[]">Use my Compass record</button>
         </div>
         <div class="calc-panel">
-          <h4>Course Assessment</h4>
-          <div class="calc-head" aria-hidden="true"><span>#</span><span>Course Name</span><span>Credits</span><span>Grade</span><span style="text-align:center">Points</span><span></span></div>
+          <h4>This term</h4>
+          <div id="calc-rule-box" hidden>
+            <label>Retake rule<select data-ui-change="updateCalcPrevious" data-ui-change-args='["rule","$value"]'>
+              <option value="highest">Keep higher grade</option><option value="latest">Use new grade</option><option value="all">Count both attempts</option>
+            </select></label>
+            <p class="calc-sub">Include the old attempt in your starting record. Enter each retake once.</p>
+          </div>
           <div id="calc-rows"></div>
-          <button class="calc-add" data-ui-click="addCalcCourse" data-ui-click-args="[]">+ Add Course</button>
+          <div class="calc-buttons"><button class="calc-add" data-ui-click="addCalcCourse" data-ui-click-args="[]">+ Add Course</button>
+          <button class="calc-add" data-ui-click="addCalcCourse" data-ui-click-args="[true]">+ Add Retake</button></div>
+          <p id="calc-change" aria-live="polite" hidden></p>
           <p id="calc-errors" class="calc-error" role="alert" hidden></p>
         </div>
         <div class="calc-outputs" aria-live="polite">
@@ -851,28 +838,26 @@
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Tuition estimate</span>
-              <h2 class="text-lg font-bold">Fees</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400">
-                Disclaimer: This is an estimate based on published UIU rates (<a href="https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/" target="_blank" rel="noopener noreferrer" class="text-uiu-500 underline">Official UIU Tuition Policy</a>), not an official UCAM invoice.
+                Estimate only · <a href="https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/">UIU rates ↗</a>
               </p>
             </div>
             <button data-ui-click="syncAdvisingToFees" data-ui-click-args="[]" class="px-3 py-1.5 rounded-xl bg-uiu-500/15 text-uiu-500 hover:bg-uiu-500 hover:text-white text-sm font-bold transition">
-              Use Advising Credits
+              Use planned credits
             </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
             <div>
-              <label for="fee-reg-credits" class="block text-sm font-bold text-slate-500 mb-1">Regular Waiver-Eligible Cr</label>
+              <label for="fee-reg-credits" class="block text-sm font-bold text-slate-500 mb-1">Regular credits</label>
               <input id="fee-reg-credits" type="number" step="0.5" min="0" max="30" value="12" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
-              <label for="fee-nonwaivable-credits" class="block text-sm font-bold text-slate-500 mb-1">Non-Waivable Cr (FYDP/Int)</label>
+              <label for="fee-nonwaivable-credits" class="block text-sm font-bold text-slate-500 mb-1">Non-waivable credits</label>
               <input id="fee-nonwaivable-credits" type="number" step="0.5" min="0" max="15" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
-              <label for="fee-retake-credits" class="block text-sm font-bold text-slate-500 mb-1">Retake / Repeat Credits</label>
+              <label for="fee-retake-credits" class="block text-sm font-bold text-slate-500 mb-1">Retake credits</label>
               <input id="fee-retake-credits" type="number" step="0.5" min="0" max="15" value="0" data-ui-input="renderFeeCalculator" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
@@ -880,22 +865,22 @@
               <input id="fee-per-credit" type="number" step="25" min="1000" max="20000" value="6500" data-ui-input="handleFeeRateOverride" data-ui-input-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
             <div>
-              <label for="fee-waiver-pct" class="block text-sm font-bold text-slate-500 mb-1">Tuition Waiver / Scholarship %</label>
+              <label for="fee-waiver-pct" class="block text-sm font-bold text-slate-500 mb-1">Waiver (%)</label>
               <select id="fee-waiver-pct" data-ui-change="renderFeeCalculator" data-ui-change-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-emerald-500">
-                <option value="0">0% (No Waiver)</option>
-                <option value="20">20% (Sibling / Alumni Sibling)</option>
-                <option value="25">25% (Merit / HSC / Diploma / Tribal)</option>
-                <option value="40">40% (UIU Employee Family)</option>
-                <option value="50">50% (Merit Top 6% / Golden HSC)</option>
-                <option value="75">75% (Talented Programmer 11-30th)</option>
-                <option value="100">100% (Merit Top 2% / FF / Quota)</option>
+                <option value="0">0%</option>
+                <option value="20">20%</option>
+                <option value="25">25%</option>
+                <option value="40">40%</option>
+                <option value="50">50%</option>
+                <option value="75">75%</option>
+                <option value="100">100%</option>
               </select>
             </div>
             <div>
               <label for="fee-first-retake" class="block text-sm font-bold text-slate-500 mb-1">First-Retake 50% Waiver</label>
               <select id="fee-first-retake" data-ui-change="renderFeeCalculator" data-ui-change-args="[]" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                <option value="yes">Yes — 50% First-Retake Concession</option>
-                <option value="no">No — Full Retake Rate (100%)</option>
+                <option value="yes">Yes · 50% off</option>
+                <option value="no">No · full rate</option>
               </select>
             </div>
           </div>
@@ -951,13 +936,7 @@
 
         <!-- Right 5 Cols: Scholarship Eligibility Tracker & Remaining Degree Cost -->
         <div class="lg:col-span-5 space-y-5">
-          <!-- Scholarship & Waiver Eligibility Checker -->
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <span class="text-sm font-bold uppercase tracking-wider text-emerald-500">Official Policy Checker (Spring 2025+)</span>
-            <h3 class="text-lg font-bold">Scholarship &amp; Waiver Continuation Tracker</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-              Evaluates your registered credit load, trimester GPA, and special conditions (`I` grade / improvement exam exclusions). Never claims final institutional approval.
-            </p>
+          <details class="more-panel"><summary>Scholarship eligibility</summary>
             <div class="grid grid-cols-2 gap-2.5 text-sm">
               <div>
                 <label for="sch-category-select" class="block text-xs font-bold text-slate-400 mb-1">Scholarship / Waiver Type</label>
@@ -984,14 +963,10 @@
               <span>Applied for 'I' (Incomplete) grade or Improvement Exam in qualifying term</span>
             </label>
             <div id="scholarship-status-box" class="space-y-2 pt-2"></div>
-          </div>
-
-          <!-- Estimated Remaining Degree Cost & Comparisons -->
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <span class="text-sm font-bold uppercase tracking-wider text-uiu-500">Multi-Term Financial Projection</span>
-            <h3 class="text-lg font-bold">Estimated Remaining Degree Cost &amp; Comparisons</h3>
+          </details>
+          <details class="more-panel"><summary>Remaining degree cost</summary>
             <div id="remaining-degree-cost-box" class="space-y-3 text-sm"></div>
-          </div>
+          </details>
         </div>
       </div>
     </section>

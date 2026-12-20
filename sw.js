@@ -1,4 +1,4 @@
-const CACHE = 'uiu-compass-shell-v5.0';
+const CACHE = 'uiu-compass-shell-v5.1.1';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './assets/uiu-cover-logo.png', './assets/icon-192.png', './assets/icon-512.png', './assets/compass-mark.svg', './assets/workspace-icons.svg',

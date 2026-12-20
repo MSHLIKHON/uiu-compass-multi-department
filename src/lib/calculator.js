@@ -53,10 +53,35 @@ export function calculateCgpa(input = {}, gradePoints = GRADE_POINTS) {
   const semesterPoints = rows.reduce((sum, row) => sum + row.weightedPoints, 0);
   const semesterGpa = semesterCredits > 0 ? semesterPoints / semesterCredits : null;
 
+  // A retake earns term points but replaces credits already in the baseline.
+  let replaced = 0, oldPoints = 0, adjustment = 0;
+  const rule = input.rule || 'highest';
+  rows.forEach((row, index) => {
+    const source = input.rows[index];
+    if (!source?.retake || !row.counted) return;
+    if (!Object.hasOwn(gradePoints, source.oldGrade)) {
+      errors.push(`Course ${index + 1}: select the previous grade.`);
+      return;
+    }
+    const old = gradePoints[source.oldGrade];
+    replaced += row.credits;
+    oldPoints += old * row.credits;
+    if (rule !== 'all') {
+      const next = rule === 'highest' ? Math.max(old, row.points) : row.points;
+      adjustment += (next - old) * row.credits - row.weightedPoints;
+    }
+  });
+  if (replaced > previousCredits) errors.push('Include all retake credits in your previous GPA credits.');
+  else if (replaced && previousCgpa !== null) {
+    const rest = previousCgpa * previousCredits - oldPoints;
+    const tolerance = previousCredits * 0.005 + 1e-8;
+    if (rest < -tolerance || rest > (previousCredits - replaced) * 4 + tolerance)
+      errors.push('Check your previous grades, CGPA and GPA credits.');
+  }
   const validPrevious = errors.length === 0;
-  const totalCredits = (validPrevious ? previousCredits : 0) + semesterCredits;
+  const totalCredits = (validPrevious ? previousCredits : 0) + semesterCredits - (validPrevious && rule !== 'all' ? replaced : 0);
   const cumulativeCgpa = validPrevious && totalCredits > 0
-    ? ((previousCgpa ?? 0) * previousCredits + semesterPoints) / totalCredits
+    ? Math.min(4, Math.max(0, ((previousCgpa ?? 0) * previousCredits + semesterPoints + adjustment) / totalCredits))
     : null;
 
   return {

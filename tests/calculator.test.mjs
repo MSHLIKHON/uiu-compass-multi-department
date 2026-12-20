@@ -82,3 +82,26 @@ test('string inputs from form fields are accepted', () => {
   close(result.semesterGpa, 3.67);
   close(result.cumulativeCgpa, (3.5 * 60 + 3 * 3.67) / 63);
 });
+
+test('retakes change cumulative points without duplicating replacement credits', () => {
+  const input = {previousCgpa: 3, previousCredits: 30, rows: [
+    {retake:true, oldGrade:'C', grade:'A', credits:3}
+  ]};
+  const result = calculateCgpa(input);
+  assert.equal(result.semesterGpa,4);
+  assert.equal(result.totalCredits,30);
+  assert.equal(result.cumulativeCgpa,3.2);
+  input.rows[0].grade = 'F';
+  assert.equal(calculateCgpa(input).cumulativeCgpa,3);
+  assert.equal(calculateCgpa({...input,rule:'latest'}).cumulativeCgpa,2.8);
+  assert.equal(calculateCgpa({...input,rule:'all'}).cumulativeCgpa,90/33);
+});
+
+test('mixed courses and retakes need a valid starting record and old grades', () => {
+  const rows = [{credits:3,grade:'B'}, {credits:3,retake:true,grade:'A',oldGrade:'F'}];
+  assert.equal(calculateCgpa({rows}).cumulativeCgpa,null);
+  const input = {previousCgpa:3,previousCredits:30,rows};
+  assert.equal(calculateCgpa(input).cumulativeCgpa,111/33);
+  rows[1].oldGrade = '';
+  assert.equal(calculateCgpa(input).cumulativeCgpa,null);
+});
