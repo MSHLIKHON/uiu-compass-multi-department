@@ -364,3 +364,90 @@ html.dark .pdf-privacy { background: linear-gradient(120deg, rgba(39,98,74,.35),
 .pdf-edit-mark { position: absolute; transform: translate(-2px, -100%); font-weight: 700; color: #A83C06; white-space: nowrap; pointer-events: none; }
 @media (max-width: 900px) { .pdf-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 540px) { .pdf-grid { grid-template-columns: 1fr; } .pdf-workspace { padding: 18px; } }
+
+/* Shared Compass identity for the landing page and every workspace tab. */
+:root {
+  --compass-button: #9e3a0b;
+  --compass-button-hover: #803009;
+  --compass-panel-radius: 22px;
+  --compass-control-radius: 12px;
+  --compass-content: 1120px;
+}
+body[data-view="landing"] { padding: 0; }
+.landing { overflow: clip; min-height: 100svh; }
+.landing-aurora {
+  inset: 0 0 auto;
+  height: 480px;
+  background: radial-gradient(ellipse 65% 100% at 50% 0%, var(--accent-wash), transparent);
+  filter: none;
+}
+html.dark .landing-aurora {
+  background: radial-gradient(ellipse 65% 100% at 50% 0%, var(--accent-wash), transparent);
+}
+.landing-nav, .landing-section, .landing-footer, #workspace-main, #app-header > div {
+  max-width: var(--compass-content);
+  margin-inline: auto;
+}
+.landing-nav-bar, .glass-card, html.dark .landing-nav-bar, html.dark .glass-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--compass-panel-radius);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: none;
+}
+#app-header {
+  background: var(--surface) !important;
+  backdrop-filter: none;
+}
+.brand, .landing-brand { color: var(--ink); font-weight: 780; min-height: 44px; }
+:is(.brand,.landing-brand) strong { color: var(--accent); font-weight: 850; }
+.brand-mark, .landing-brand img { width: 36px; height: 36px; box-shadow: none; }
+.brand:hover .brand-mark { transform: none; }
+.brand:hover span { color: var(--accent); }
+.landing-nav-actions { margin-inline-start: auto; }
+.landing-ghost, .landing-nav-links button { min-height: 44px; border-radius: var(--compass-control-radius); }
+.landing-ghost .workspace-icon { width: 20px; height: 20px; display: block; }
+.landing-hero h1 .grad, .landing-split h3 .grad {
+  color: var(--accent);
+  background: none;
+}
+button.landing-cta, #workspace-main :is(.home-tools .primary,.calc-shortcut,.calc-buttons button:first-child,.first-primary) {
+  min-height: 44px;
+  border-radius: var(--compass-control-radius);
+  background: var(--compass-button) !important;
+  color: white !important;
+  box-shadow: none;
+}
+button.landing-cta:hover, #workspace-main :is(.home-tools .primary,.calc-shortcut,.calc-buttons button:first-child,.first-primary):hover {
+  background: var(--compass-button-hover) !important;
+  box-shadow: none;
+}
+.landing-secondary, #workspace-main .first-secondary {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--compass-control-radius);
+  background: var(--surface);
+}
+#workspace-main :is(.ui-card,.calc-panel,.cal-panel,.more-panel,.tool-hub-row,.home-hero) {
+  border-radius: var(--compass-panel-radius) !important;
+}
+#workspace-main :is(.ui-card,.calc-panel,.cal-panel,.more-panel,.tool-hub-row) {
+  border-color: var(--line) !important;
+}
+@media (max-width: 540px) {
+  .landing-nav-bar { flex-wrap: wrap; padding: 8px 10px; }
+  .landing-ghost { display: inline-grid; place-items: center; padding: 8px; min-width: 44px; }
+  .landing-nav-actions { gap: 4px; }
+  .landing-nav-actions .landing-cta { padding-inline: 9px; }
+}
+@media (max-width: 400px) {
+  .landing-nav-bar { justify-content: center; }
+  .landing-nav-actions { justify-content: center; margin-inline: 0; }
+  #app-header .brand span { max-width: 8ch; line-height: 1.1; }
+  #app-header .shell-bar { gap: 4px !important; }
+  #app-header .ui-button { padding-inline: 7px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.landing-cta:hover, button.landing-cta:hover .cta-arrow { transform: none; }
+}

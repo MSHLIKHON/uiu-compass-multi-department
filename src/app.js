@@ -332,13 +332,10 @@ function initApp() {
   document.addEventListener('change', queueNumberHelp);
   initializeWorkspaceUX();
   refreshAllViews();
-  const route = window.location.hash.replace('#/', '');
-  const routeTabs = ['dashboard', 'record', 'advising', 'cgpa', 'tools-hub', 'calculator', 'calendar', 'pdf-tools',
-    'curriculum', 'retakes', 'fees', 'exams', 'tools', 'reports', 'graduation', 'settings', 'manual'];
-  if (route === 'landing') showLanding();
-  else if (routeTabs.includes(route)) switchTab(route, false);
-  else if (!hasAcademicRecord() && !appState.isDemo && safeGetStorage(ENTRY_KEY) !== 'app') showLanding();
-  else switchTab('dashboard', false);
+  renderWorkspaceRoute(true);
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.startsWith('#/') || !window.location.hash) renderWorkspaceRoute();
+  });
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', registerOfflineWorkspace, { once: true });
     if (document.readyState === 'complete') registerOfflineWorkspace();
@@ -3621,7 +3618,7 @@ function renderFidelityHeroes(metrics) {
     lang, kicker: 'TOOLS',
     headline: bn ? 'সব tool, এক জায়গায়।' : 'Every tool, in one place.',
     sub: bn ? 'আগের সব feature-ই আছে — শুধু খুঁজে পাওয়া এখন এক tap-এর ব্যাপার।'
-            : 'Every feature is still here — now each one is a single tap away.'
+            : 'Find your fee estimate, calendar and document tools.'
   });
 }
 
@@ -3655,6 +3652,30 @@ const sectionDescriptions = {
 function workspaceGroup(tabId) {
   return Object.keys(WORKSPACE_GROUPS).find(key => WORKSPACE_GROUPS[key].sections.some(([id]) => id === tabId)) || 'dashboard';
 }
+function renderWorkspaceRoute(initial = false) {
+  const route = location.hash.slice(2);
+  if (route === 'landing') {
+    showLanding(false);
+  } else if (route === 'app' || document.getElementById(`tab-${route}`)?.classList.contains('tab-panel')) {
+    switchTab(route === 'app' ? 'dashboard' : route, false);
+  } else if (initial && (hasAcademicRecord() || appState.isDemo || safeGetStorage(ENTRY_KEY) === 'app')) {
+    switchTab('dashboard', false);
+  } else {
+    showLanding(false);
+  }
+}
+
+function setWorkspaceRoute(route, addToHistory) {
+  const hash = `#/${route}`;
+  if (location.hash === hash) return;
+  if (addToHistory) history.pushState(null, '', hash);
+  else history.replaceState(null, '', hash);
+}
+
+function updateSkipTarget(id) {
+  document.querySelector('.skip-link').setAttribute('href', `#${id}`);
+}
+
 function switchTab(tabId, focus = true) {
   const target = document.getElementById(`tab-${tabId}`);
   if (!target) return;
@@ -3664,6 +3685,10 @@ function switchTab(tabId, focus = true) {
   document.getElementById('loading-home').hidden = true;
   document.body.dataset.view = tabId;
   document.getElementById('landing').hidden = true;
+  window.clearTimeout(landingTypeTimer);
+  landingObserver?.disconnect();
+  updateSkipTarget('workspace-main');
+  setWorkspaceRoute(tabId === 'dashboard' ? 'app' : tabId, focus);
   if (tabId === 'tools-hub') ensureToolsHub();
   if (tabId === 'calculator') ensureCalculator();
   if (tabId === 'calendar') ensureCalendar();
@@ -4056,6 +4081,9 @@ function setTheme(mode) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#181614' : '#F7F5F1');
   const icon = document.getElementById('theme-icon');
   icon?.querySelector?.('use')?.setAttribute('href', './assets/workspace-icons.svg#' + (mode === 'dark' ? 'sun' : 'moon'));
+  const landingIcon = document.getElementById('landing-theme-icon');
+  landingIcon?.setAttribute('href', './assets/workspace-icons.svg#' + (mode === 'dark' ? 'sun' : 'moon'));
+  landingIcon?.closest('button').setAttribute('aria-pressed', String(mode === 'dark'));
   document.getElementById('theme-toggle-btn').setAttribute('aria-pressed', String(mode === 'dark'));
 }
 
@@ -4519,7 +4547,7 @@ function renderLanding() {
   <div class="landing-aurora" aria-hidden="true"></div>
   <nav class="landing-nav" aria-label="UIU Compass">
     <div class="landing-nav-bar">
-      <span class="landing-brand"><img src="./assets/compass-mark.svg" alt="" width="34" height="34">UIU Compass</span>
+      <span class="landing-brand"><img src="./assets/compass-mark.svg" alt="" width="36" height="36"><span><strong>UIU</strong> Compass</span></span>
       <div class="landing-nav-links">
         <button data-ui-click="landingScroll" data-ui-click-args='["landing-features"]'>${c.features}</button>
         <button data-ui-click="landingScroll" data-ui-click-args='["landing-how"]'>${c.how}</button>
@@ -4527,13 +4555,13 @@ function renderLanding() {
       </div>
       <div class="landing-nav-actions">
         <button class="landing-ghost" data-ui-click="toggleLanguage" lang="${bn ? 'en' : 'bn'}">${bn ? 'EN' : 'বাংলা'}</button>
-        <button class="landing-ghost" data-ui-click="toggleTheme" aria-label="Dark mode">◐</button>
+        <button class="landing-ghost" data-ui-click="toggleTheme" aria-label="${bn ? 'ডার্ক মোড' : 'Dark mode'}" aria-pressed="${document.documentElement.classList.contains('dark')}"><svg class="workspace-icon" viewBox="0 0 24 24" aria-hidden="true"><use id="landing-theme-icon" href="./assets/workspace-icons.svg#${document.documentElement.classList.contains('dark') ? 'sun' : 'moon'}"></use></svg></button>
         <button class="landing-cta" data-ui-click="openCompass" data-ui-click-args='["dashboard"]'>${c.open} ${arrow}</button>
       </div>
     </div>
   </nav>
 
-  <header class="landing-hero" lang="${c.lang}">
+  <header class="landing-hero" id="landing-main" tabindex="-1" lang="${c.lang}">
     <div class="landing-pills">
       <span class="landing-pill"><span class="pill-tag">${c.pillNew}</span> ${c.pillNewText}</span>
       <span class="landing-pill"><span class="live-dot" aria-hidden="true"></span><span class="pill-tag">${c.pillLive}</span> ${c.pillLiveText}</span>
@@ -4710,21 +4738,19 @@ function startLandingReveal() {
   items.forEach(item => landingObserver.observe(item));
 }
 
-function showLanding() {
-  renderLanding();
-  const root = document.getElementById('landing');
-  root.hidden = false;
+function showLanding(focus = true) {
   document.body.dataset.view = 'landing';
-  window.scrollTo({ top: 0, behavior: 'auto' });
-  try { history.replaceState(null, '', '#/landing'); } catch { /* file preview */ }
+  document.getElementById('landing').hidden = false;
+  renderLanding();
+  updateSkipTarget('landing-main');
+  setWorkspaceRoute('landing', focus);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (focus) document.getElementById('landing-main')?.focus({ preventScroll: true });
 }
 
 function openCompass(tab = 'dashboard') {
   safeSetStorage(ENTRY_KEY, 'app');
-  window.clearTimeout(landingTypeTimer);
-  document.getElementById('landing').hidden = true;
   switchTab(tab);
-  try { history.replaceState(null, '', tab === 'dashboard' ? '#/app' : `#/${tab}`); } catch { /* file preview */ }
 }
 
 function landingScroll(id) {
@@ -4884,7 +4910,7 @@ function ensurePdfTools() {
   if (window.UIU_PDF_TOOLS) { mount(); return; }
   pdfToolsRequest ||= new Promise(resolve => {
     const script = document.createElement('script');
-    script.src = './src/pdf-tools.js?v=6.0.0';
+    script.src = './src/pdf-tools.js?v=6.0.1';
     script.onload = () => resolve(true);
     script.onerror = () => { pdfToolsRequest = null; resolve(false); };
     document.head.append(script);
