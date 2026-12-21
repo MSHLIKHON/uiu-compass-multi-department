@@ -18,10 +18,10 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://mshlikhon.github.io/uiu-compass-multi-department/assets/share.png">
   <meta name="description" content="A multi-department academic planning workspace for UIU students." />
-  <link rel="stylesheet" href="./src/styles.css?v=6.0.2" />
-  <link rel="stylesheet" href="./src/compass.css?v=6.0.2">
-  <link rel="stylesheet" href="./src/redesign.css?v=6.0.2">
-  <link rel="stylesheet" href="./src/landing.css?v=6.0.2">
+  <link rel="stylesheet" href="./src/styles.css?v=6.0.3" />
+  <link rel="stylesheet" href="./src/compass.css?v=6.0.3">
+  <link rel="stylesheet" href="./src/redesign.css?v=6.0.3">
+  <link rel="stylesheet" href="./src/landing.css?v=6.0.3">
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-uiu-500 selection:text-white transition-colors duration-200 flex flex-col overflow-x-hidden">
@@ -602,7 +602,7 @@
     <!-- ======================================================================= -->
     <section id="tab-cgpa" class="tab-panel hidden space-y-6">
       <div class="sim-actions"><button class="ui-button calc-shortcut" data-ui-click="switchTab" data-ui-click-args='["calculator"]'>CGPA Calculator ↗</button><button class="ui-button" data-ui-click="switchTab" data-ui-click-args='["retakes"]'>Plan retakes →</button>
-        <button class="ui-button" data-ui-click="syncRunningToSimulator" data-ui-click-args="[true]">Load planned courses</button></div>
+        <button class="ui-button" data-ui-click="syncRunningToSimulator" data-ui-click-args="[true]">Refresh running courses</button></div>
       <div data-first-empty="cgpa" hidden></div>
       <!-- Top Summary Banner -->
       <div id="cgpa-summary" class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-slate-700/70 shadow-lg">
@@ -1442,7 +1442,7 @@
   <!-- Toast Container -->
   <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./src/data.js?v=6.0.2" defer></script>
+  <script src="./src/data.js?v=6.0.3" defer></script>
 <span id="metric-tip" role="tooltip" hidden>How is this calculated?</span>
 </body>
 </html>

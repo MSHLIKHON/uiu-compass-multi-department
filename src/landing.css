@@ -496,3 +496,15 @@ button.landing-cta:hover, #workspace-main :is(.home-tools .primary,.calc-shortcu
 .tool-group .workspace-icon { color: var(--accent); width: 20px; height: 20px; }
 .tool-group .tool-arrow { width: 16px; height: 16px; }
 .tool-group .tool-hub-row:hover { transform: none; background: var(--accent-wash) !important; }
+
+img.maker-avatar { width: 112px; height: 112px; object-fit: cover; box-shadow: none; background: var(--accent-wash); }
+.maker-portfolio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; color: var(--accent); font-weight: 750; text-decoration: underline; }
+.grade-composition { height: 32px; gap: 3px; }
+.grade-composition > span { flex-basis: 0; min-width: 0; overflow: hidden; display: grid; place-items: center; color: white; font-weight: 750; font-size: .85rem; }
+.grade-breakdown dd span { color: var(--ink); }
+.plan-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.plan-heading p { font-size: .85rem; color: var(--accent); font-weight: 750; }
+.plan-heading h3 { font-size: clamp(1.3rem, 3vw, 1.7rem); line-height: 1.25; font-weight: 800; }
+.plan-load, .running-label { background: var(--accent-wash); color: var(--ink); border-radius: 8px; padding: 5px 9px; font-size: .85rem; }
+.running-label { display: inline-block; color: var(--accent); font-weight: 750; }
+.sim-empty { color: var(--muted); padding-block: 10px; }

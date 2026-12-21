@@ -1417,6 +1417,14 @@ function renderAdvising(metricsOverride = null) {
 
   const minCr = parseFloat(document.getElementById('adv-min-cr').value) || 9;
   const maxCr = parseFloat(document.getElementById('adv-max-cr').value) || 15;
+  const bannerBn = appState.language === 'bn';
+  const bannerCodes = new Set(appState.advisingSelection.map(id => appState.offerings.find(o => o.id === id)?.code || id));
+  const bannerCredits = classifiedCourses.filter(course => bannerCodes.has(course.code)).reduce((sum, course) => sum + course.credits, 0);
+  document.getElementById('advising-hero').innerHTML = html`
+    <section class="plan-heading">
+      <div><p>${window.UIU_LOGIC.nextTermLabel()}</p><h3 tabindex="-1">${bannerBn ? 'পরের টার্মের পরিকল্পনা' : 'Plan next term'}</h3></div>
+      <div class="plan-load"><strong>${bannerCredits} / ${maxCr}</strong> ${bannerBn ? 'ক্রেডিট' : 'credits'}</div>
+    </section>`;
 
   // Prioritized Course Suggestions (Section 22 priority order 1..6)
   const candidates = classifiedCourses.filter(c =>
@@ -1866,32 +1874,36 @@ function handleCoverCourseCodeInput(rawVal) {
   renderCoverPreview();
 }
 
+function isRunningCourse(course) {
+  return course.academicStatus === 'RUNNING' || course.record.hasRunningRetake;
+}
+
 function syncRunningToSimulator(notify = true) {
   const metrics = computeAcademicMetrics();
-  const runningAndAdvising = metrics.classifiedCourses.filter(c =>
-    c.academicStatus === 'RUNNING' || c.academicStatus === 'PLANNED'
-  );
-  if (runningAndAdvising.length > 0) {
-    simNextCourses = runningAndAdvising.map((c, idx) => ({
-      id: `sim_${idx}`,
-      code: c.code,
-      title: c.title,
-      credits: c.credits,
-      grade: 'A-',
-      matched: true
-    }));
-  } else if (simNextCourses.length === 0) {
-    simNextCourses = metrics.classifiedCourses.slice(0, 3).map((c, idx) => ({
-      id: `sim_${idx}`,
-      code: c.code,
-      title: c.title,
-      credits: c.credits,
-      grade: 'A-',
-      matched: true
-    }));
-  }
   renderCalculator(metrics);
-  if (notify) showToast('Synced running & planned courses into CGPA Calculator!', 'success');
+  if (notify) {
+    const count = metrics.classifiedCourses.filter(isRunningCourse).length;
+    showToast(count ? `${count} running courses loaded.` : 'Mark a course as Running in Courses to include it here.', count ? 'success' : 'info');
+  }
+}
+
+function reconcileRunningCourses(courses) {
+  const running = courses.filter(isRunningCourse);
+  const runningCodes = new Set(running.map(course => normalizeCourseCode(course.code)));
+  simNextCourses = simNextCourses.filter(row => !row.running || runningCodes.has(normalizeCourseCode(row.code)));
+  for (const course of running) {
+    const code = normalizeCourseCode(course.code);
+    const existing = simNextCourses.find(row => normalizeCourseCode(row.code) === code);
+    if (existing) {
+      existing.running = true;
+      existing.credits = course.credits;
+    } else {
+      simNextCourses.push({
+        id: `running-${code.replace(/[^A-Z0-9]/g, '-')}`,
+        code: course.code, title: course.title, credits: course.credits, grade: 'A-', running: true
+      });
+    }
+  }
 }
 
 function addCustomSimCourseRow() {
@@ -1982,12 +1994,18 @@ function updateCalculatorSummaryTotals(metricsOverride = null) {
 
   const baseCgpa = !isNaN(customCgpaVal) ? customCgpaVal : metrics.cgpa;
   const baseCredits = !isNaN(customCrVal) ? customCrVal : metrics.gradedCredits;
-  const basePoints = !isNaN(customCgpaVal) ? (baseCgpa * baseCredits) : metrics.totalGradePoints;
+  const basePoints = !isNaN(customCgpaVal) || !isNaN(customCrVal) ? (baseCgpa * baseCredits) : metrics.totalGradePoints;
 
   // Upcoming Term Totals (for Term GPA)
   let nextCr = 0;
   let nextPts = 0;
-  simNextCourses.forEach(item => {
+  const uniqueRows = new Map(simNextCourses.filter(row => !row.running)
+    .map(row => [normalizeCourseCode(row.code) || row.id, row]));
+  for (const row of simNextCourses.filter(row => row.running)) {
+    uniqueRows.set(normalizeCourseCode(row.code), row);
+  }
+  const projectedRows = [...uniqueRows].map(([code, row]) => ({ ...row, code }));
+  projectedRows.forEach(item => {
     const pt = (UIU_GRADES[item.grade] && UIU_GRADES[item.grade].point !== null) ? UIU_GRADES[item.grade].point : 0;
     nextCr += item.credits;
     nextPts += item.credits * pt;
@@ -1995,7 +2013,7 @@ function updateCalculatorSummaryTotals(metricsOverride = null) {
   const rawTgpa = nextCr > 0 ? (nextPts / nextCr) : 0;
   const tgpa = Math.round((rawTgpa + Number.EPSILON) * 100) / 100;
 
-  const projected = window.UIU_LOGIC.projectTerm(metrics.classifiedCourses, appState.courseHistory, simNextCourses.map(row => ({ ...row, code: normalizeCourseCode(row.code) })), selectedRetakes, appState.profile.retakePolicy);
+  const projected = window.UIU_LOGIC.projectTerm(metrics.classifiedCourses, appState.courseHistory, projectedRows, selectedRetakes, appState.profile.retakePolicy);
   const simTotalCr = baseCredits + projected.creditDelta;
   const simTotalPts = basePoints + projected.pointDelta;
 
@@ -2019,6 +2037,7 @@ function updateCalculatorSummaryTotals(metricsOverride = null) {
 
 function renderCalculator(metricsOverride = null) {
   const metrics = metricsOverride || computeAcademicMetrics();
+  reconcileRunningCourses(metrics.classifiedCourses);
   populateCourseCatalogDatalist();
 
   const simListEl = document.getElementById('sim-courses-list');
@@ -2029,12 +2048,13 @@ function renderCalculator(metricsOverride = null) {
 
     return html`
     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 text-sm transition hover:border-uiu-500/40">
+      ${item.running ? html`<span class="running-label">Running · ${item.code}</span>` : ''}
       <div class="sim-fields">
         <div>
           <label for="sim-code-${item.id}">Code (optional)</label>
           <input
             id="sim-code-${item.id}"
-            type="text"
+            type="text" ${item.running ? 'readonly' : ''}
             list="uiu-course-catalog-datalist"
             value="${item.code}"
             placeholder="e.g. CSE 2215"
@@ -2045,14 +2065,14 @@ function renderCalculator(metricsOverride = null) {
         </div>
         <div class="sm:col-span-4">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Course name</label>
-          <textarea rows="2" id="sim-title-${item.id}" placeholder="Optional" aria-label="Course Name"
+          <textarea rows="2" id="sim-title-${item.id}" placeholder="Optional" aria-label="Course Name" ${item.running ? 'readonly' : ''}
             data-ui-input="updateSimCourseRow" data-ui-input-args="${JSON.stringify([item.id,"title","$value"])}">${displayTitle}</textarea>
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Credits</label>
           <select
             id="sim-credits-${item.id}"
-            aria-label="Course credits"
+            aria-label="Course credits" ${item.running ? 'disabled' : ''}
             data-ui-change="updateSimCourseRow" data-ui-change-args="${JSON.stringify([item.id,"credits","$value"])}"
             class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold"
           >
@@ -2070,9 +2090,9 @@ function renderCalculator(metricsOverride = null) {
           </select>
         </div>
         <div class="sm:col-span-1 flex sm:justify-end items-end pt-4">
-          <button data-ui-click="removeSimCourseRow" data-ui-click-args="${JSON.stringify([item.id])}" aria-label="Remove course row" title="Remove Course" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+          ${item.running ? '' : html`<button data-ui-click="removeSimCourseRow" data-ui-click-args="${JSON.stringify([item.id])}" aria-label="Remove course row" title="Remove Course" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
             <i class="fa-solid fa-trash-can"></i>
-          </button>
+          </button>`}
         </div>
       </div>
       <div class="flex items-center justify-between px-1">
@@ -2082,7 +2102,7 @@ function renderCalculator(metricsOverride = null) {
       </div>
     </div>
   `;
-  }),'');
+  }),'') || html`<p class="sim-empty">No running courses yet. Mark courses as Running in Courses, or add a course to try a grade.</p>`;
 
   updateCalculatorSummaryTotals(metrics);
 }
@@ -3464,14 +3484,12 @@ function fidelityHero({ kicker, headline, sub, extra = '', lang }) {
 function renderFidelityHeroes(metrics) {
   const bn = appState.language === 'bn';
   const lang = bn ? 'bn' : 'en';
-  const nextTerm = window.UIU_LOGIC.nextTermLabel();
-
   // ---- Courses: donut hero + latest-trimester panel ----
   const counts = metrics.gradeCounts || {};
   const total = Object.values(counts).reduce((sum,n) => sum+n, 0);
   const repeated = metrics.classifiedCourses.filter(c => c.record.gradedCount > 1).length;
   const families = [
-    ['A', '#a44117'], ['B', '#be683b'], ['C', '#d48e63'], ['D', '#a49789'], ['F', '#b33b47']
+    ['A', '#8c340f'], ['B', '#bd641e'], ['C', '#94611b'], ['D', '#586170'], ['F', '#a82645']
   ];
   const ranges = families.map(([letter, color]) => {
     const grades = Object.keys(counts).filter(grade => grade.startsWith(letter));
@@ -3487,7 +3505,7 @@ function renderFidelityHeroes(metrics) {
       </div>
       <div class="grade-composition" aria-hidden="true">
         ${joinHtml(ranges.filter(range => range.count).map(range => html`
-          <span style="flex-grow:${range.count};background:${range.color}"></span>`), '')}
+          <span style="flex-grow:${range.count};background:${range.color}">${range.pct >= 9 ? range.letter : ''}</span>`), '')}
       </div>
       <dl class="grade-breakdown">
         ${joinHtml(ranges.map(({ letter, color, count, pct }) => html`
@@ -3526,26 +3544,6 @@ function renderFidelityHeroes(metrics) {
       </div>`))}
     </article>` : '';
   }
-
-  // ---- Plan: selected-credits hero ----
-  const courseMap = new Map(metrics.classifiedCourses.map(c => [c.code, c]));
-  const selected = [...new Set((appState.advisingSelection || []).map(id =>
-    appState.offerings.find(o => o.id === id)?.code || id))].map(code => courseMap.get(code)).filter(Boolean);
-  const selectedCr = selected.reduce((sum, c) => sum + c.credits, 0);
-  const maxCr = parseFloat(document.getElementById('adv-max-cr')?.value) || 15;
-  const advisingHero = document.getElementById('advising-hero');
-  if (advisingHero) advisingHero.innerHTML = fidelityHero({
-    lang, kicker: 'PLAN NEXT TERM',
-    headline: bn ? `${nextTerm} plan, clash ছাড়া।` : `${nextTerm} plan, without clashes.`,
-    sub: bn ? 'Course বাছলেই exam slot map-এ দেখা যাবে। Clash হলে লাল হয়ে জানিয়ে দেবে।'
-            : 'Pick courses and their exam slots appear on the map. A clash turns red at once.',
-    extra: html`<div class="hero-row"><div>
-      <div class="hero-big">${selectedCr % 1 ? selectedCr.toFixed(1) : selectedCr}<span> / ${maxCr} credits</span></div>
-      <div class="hero-chips" style="margin-top:10px"><span class="hero-chip">${selectedCr >= maxCr
-        ? (bn ? 'Credit limit পূর্ণ' : 'Credit limit full')
-        : (bn ? `আর ${Math.max(0, maxCr - selectedCr)} credits নেওয়া যাবে` : `${Math.max(0, maxCr - selectedCr)} credits still available`)}</span></div>
-    </div></div>`
-  });
 
   // ---- CGPA: area-graph hero + retake gain panel ----
   const cgpa = metrics.gradedCredits ? metrics.cgpa : null;
@@ -3720,7 +3718,7 @@ function switchTab(tabId, focus = true) {
   renderFirstRunStates();
   if (focus) {
     const target = onboardingStep < 4 ? document.getElementById('onboarding-title')
-      : fidelityTab ? document.querySelector(`#tab-${tabId} .degree-strip h3, #tab-${tabId} .grade-overview h3, #tab-${tabId} .sim-actions button, #tab-${tabId} .fidelity-hero h3, #tab-${tabId} .calc-title`)
+      : fidelityTab ? document.querySelector(`#tab-${tabId} .degree-strip h3, #tab-${tabId} .plan-heading h3, #tab-${tabId} .grade-overview h3, #tab-${tabId} .sim-actions button, #tab-${tabId} .fidelity-hero h3, #tab-${tabId} .calc-title`)
       : document.getElementById('workspace-title');
     target?.focus({ preventScroll: true });
   }
@@ -4681,14 +4679,15 @@ function renderLanding() {
     </div>
   </section>
 
-  <section class="landing-section reveal" id="landing-maker" lang="${c.lang}">
+  <section class="landing-section" id="landing-maker" lang="${c.lang}">
     <p class="landing-eyebrow">${c.makerEyebrow}</p>
     <div class="glass-card maker-card" style="margin-top:26px">
-      <div class="maker-avatar" aria-hidden="true">L</div>
+      <img class="maker-avatar" src="./assets/maker-portrait.jpg" alt="Md Shyed Hasan Likhon" width="112" height="112" decoding="async">
       <div>
         <h3>Md Shyed Hasan Likhon</h3>
         <p class="maker-role">${c.makerRole}</p>
         <p>${c.makerBio}</p>
+        <a class="maker-portfolio" href="https://mshlikhon.github.io/" target="_blank" rel="noopener noreferrer">${bn ? 'পোর্টফোলিও দেখুন' : 'View portfolio'} <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
@@ -4910,7 +4909,7 @@ function ensurePdfTools() {
   if (window.UIU_PDF_TOOLS) { mount(); return; }
   pdfToolsRequest ||= new Promise(resolve => {
     const script = document.createElement('script');
-    script.src = './src/pdf-tools.js?v=6.0.2';
+    script.src = './src/pdf-tools.js?v=6.0.3';
     script.onload = () => resolve(true);
     script.onerror = () => { pdfToolsRequest = null; resolve(false); };
     document.head.append(script);
