@@ -276,7 +276,7 @@ function changeRetakeTarget(code, grade) {
 }
 
 function initApp() {
-  window.UIU_LOGIC.installEvents({ readUcamFile, selectImportRows, undoCourseImport, filterRecordCourses, setRecordFilter, editRecordedGrade, compareSavedPlan, setTargetRange, stepExpectedGrade, openPalette, renderPalette, runPaletteCommand, skipSetup, explainNumber, closeNumberExplanation, chooseDataEntry, focusFirstControl, openGlossary, openFirstSetup, resetCourseFilters, focusCourseImport, onboardingNext, onboardingBack, trySampleData, addCalcCourse, addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCalcCourse, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleCalcReference, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, useRecordInCalculator, toggleUcamPreviewRow, updateCalcField, updateCalcPrevious, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
+  window.UIU_LOGIC.installEvents({ readUcamFile, selectImportRows, undoCourseImport, filterRecordCourses, setRecordFilter, editRecordedGrade, compareSavedPlan, setTargetRange, stepExpectedGrade, openPalette, renderPalette, runPaletteCommand, skipSetup, explainNumber, closeNumberExplanation, chooseDataEntry, focusFirstControl, openGlossary, openFirstSetup, resetCourseFilters, focusCourseImport, onboardingNext, onboardingBack, trySampleData, addCalcCourse, addCustomExamSlot, addCustomSimCourseRow, addManualCourseAttempt, applyParsedUcamCourses, autoFillManualRecordCourse, calculateTargetGoal, cancelRestoreJson, changeRetakeTarget, clearAdvisingSelection, clearAllCourseHistory, clearCalculatorOverrides, clearCurriculumSearch, closeCustomCourseModal, closeOfferingImporterModal, closeResetModal, confirmApplyRestoreJson, confirmClearAllProgress, confirmMigratedCurriculum, confirmSaveImportedOfferings, copyExtractorScript, deleteCalcCourse, deleteCourseHistoryEntry, deleteSavedAdvisingPlan, deleteSavedCgpaScenario, downloadBrowserExtensionZip, duplicateSavedAdvisingPlan, editUcamPreviewField, exportCoverPagePng, exportExamRoutineIcs, exportExamRoutinePng, exportProfileJson, filterCurriculumBy, handleCoverCourseCodeInput, handleCoverLogoUpload, handleFeeRateOverride, handleQuickProgramChange, handleSimCourseCodeInput, highlightCourseInCurriculum, jumpToCategory, loadSampleOfferingsForPaste, loadSavedAdvisingPlan, openCustomCourseModal, openOfferingImporterModal, openResetModal, parseOfferingInput, parseUcamRawText, previewRestoreJson, printPage, removeDemoData, removeExamSlot, removeSimCourseRow, renderAdvising, renderCalculator, renderCoursesByGradeInspector, renderCoverPreview, renderCurriculum, renderExamRoutine, renderFeeCalculator, renderReports, renderScholarshipTracker, resetCoverLogoToOfficial, resetDegreeCreditsToDefault, resetProgramDefaultFees, resetUnsavedCoverFields, runBuiltInUnitTests, saveCgpaScenario, saveCurrentAdvisingPlan, saveCustomCurriculumCourse, saveReusableCoverProfile, setAdvisingExamSlot, setCourseStatus, setCurriculumGroupMode, setCurriculumStatusFilter, setGoalRemainingCredits, setPlannedExamSlot, setQuickGoal, switchTab, syncAdvisingToFees, syncRunningToSimulator, toggleAdvisingByCourseCode, toggleCalcReference, toggleAdvisingOffering, toggleExamCourseSelection, toggleLanguage, toggleRetakeSimulation, toggleTheme, useRecordInCalculator, showLanding, openCompass, landingScroll, calSetTerm, calMove, calToday, calSelect, toggleUcamPreviewRow, updateCalcField, updateCalcPrevious, updatePaceSettings, updateProfileSetup, updateRetakePolicy, updateSimCourseRow });
   installMetricTooltip();
   installCoreFlowEvents();
   const diagnostics = document.getElementById('unit-test-results-box')?.closest('details');
@@ -332,7 +332,13 @@ function initApp() {
   document.addEventListener('change', queueNumberHelp);
   initializeWorkspaceUX();
   refreshAllViews();
-  switchTab('dashboard', false);
+  const route = window.location.hash.replace('#/', '');
+  const routeTabs = ['dashboard', 'record', 'advising', 'cgpa', 'tools-hub', 'calculator', 'calendar', 'pdf-tools',
+    'curriculum', 'retakes', 'fees', 'exams', 'tools', 'reports', 'graduation', 'settings', 'manual'];
+  if (route === 'landing') showLanding();
+  else if (routeTabs.includes(route)) switchTab(route, false);
+  else if (!hasAcademicRecord() && !appState.isDemo && safeGetStorage(ENTRY_KEY) !== 'app') showLanding();
+  else switchTab('dashboard', false);
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', registerOfflineWorkspace, { once: true });
     if (document.readyState === 'complete') registerOfflineWorkspace();
@@ -590,6 +596,7 @@ function getStandingInfo(cgpa, gradedCredits) {
 // ============================================================================
 function renderDashboard(metrics) {
   window.UIU_LOGIC.renderHome(metrics, appState, DATA_BUNDLE);
+  renderHomeDeadline();
   const { curriculum } = metrics;
   // Category Cards
   const catGrid = document.getElementById('category-progress-grid');
@@ -3626,7 +3633,7 @@ const WORKSPACE_GROUPS = {
   record: { name: 'My courses', description: 'Import your results, add grades or browse your curriculum.', sections: [['record', 'Course record'], ['curriculum', 'Course catalog']] },
   advising: { name: 'Plan next term', description: 'Choose courses you are eligible to take. A corequisite must be taken before or in the same term.', sections: [['advising', 'Plan next term']] },
   cgpa: { name: 'CGPA and retakes', description: 'Compare your current record with a possible next term or retake. TGPA means the average for one term.', sections: [['cgpa', 'Term simulator'], ['retakes', 'Retake calculator']] },
-  tools: { name: 'Tools', description: 'Fees, exam clashes and documents for your studies.', sections: [['tools-hub', 'Tools'], ['calculator', 'CGPA Calculator'], ['fees', 'Fees'], ['exams', 'Exam clashes'], ['tools', 'Cover page'], ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']] }
+  tools: { name: 'Tools', description: 'Fees, exam clashes and documents for your studies.', sections: [['tools-hub', 'Tools'], ['calculator', 'CGPA Calculator'], ['calendar', 'Academic Calendar'], ['pdf-tools', 'PDF Tools'], ['fees', 'Fees'], ['exams', 'Exam clashes'], ['tools', 'Cover page'], ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']] }
 };
 const sectionDescriptions = {
   dashboard: 'Track your credits, grades and path to graduation.',
@@ -3638,6 +3645,8 @@ const sectionDescriptions = {
   exams: 'Add courses to compare midterm and final slots and spot clashes.',
   tools: 'Create a UIU cover page for your assignment or lab report.',
   calculator: 'Semester GPA and cumulative CGPA from course grades — simple and instant.',
+  calendar: 'Trimester deadlines, exams and holidays with countdowns.',
+  'pdf-tools': 'Merge, compress and convert PDFs privately in your browser.',
   reports: 'Review and export a summary of your academic progress.',
   settings: 'Download a backup or restore data from a previous export.',
   manual: 'Find help with setup, imports and planning.'
@@ -3654,8 +3663,11 @@ function switchTab(tabId, focus = true) {
   currentTab = tabId;
   document.getElementById('loading-home').hidden = true;
   document.body.dataset.view = tabId;
+  document.getElementById('landing').hidden = true;
   if (tabId === 'tools-hub') ensureToolsHub();
   if (tabId === 'calculator') ensureCalculator();
+  if (tabId === 'calendar') ensureCalendar();
+  if (tabId === 'pdf-tools') ensurePdfTools();
   for (const link of document.querySelectorAll('#direct-links button')) {
     if (link.dataset.destination === tabId) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -3670,7 +3682,7 @@ function switchTab(tabId, focus = true) {
   const config = WORKSPACE_GROUPS[group];
   const sectionName = config.sections.find(([id]) => id === tabId)?.[1] || config.name;
   const groupLabel = document.getElementById('workspace-group-label');
-  const fidelityTab = ['dashboard', 'record', 'advising', 'cgpa', 'tools-hub', 'calculator'].includes(tabId);
+  const fidelityTab = ['dashboard', 'record', 'advising', 'cgpa', 'tools-hub', 'calculator', 'calendar', 'pdf-tools'].includes(tabId);
   document.body.classList.toggle('fidelity-view', fidelityTab);
   const heading = document.getElementById('workspace-heading');
   heading.dataset.section = tabId;
@@ -3991,6 +4003,9 @@ function toggleLanguage() {
   applyLanguageStrings();
   ensureToolsHub();
   refreshAllViews();
+  if (document.body.dataset.view === 'landing') renderLanding();
+  if (currentTab === 'calendar') ensureCalendar();
+  if (currentTab === 'pdf-tools') ensurePdfTools();
 }
 
 function applyLanguageStrings() {
@@ -4374,6 +4389,8 @@ function toolHubItems() {
   const bn = appState.language === 'bn';
   return [
     ['calculator', 'CGPA Calculator', bn ? 'Grade বসালেই Semester GPA আর CGPA।' : 'Semester GPA and cumulative CGPA, grade by grade.', 'fa-calculator', 'tile-orange'],
+    ['calendar', 'Academic Calendar', bn ? 'Deadline countdown সহ।' : 'Deadlines with countdowns.', 'fa-calendar-plus', 'tile-blue'],
+    ['pdf-tools', 'PDF Tools', bn ? 'Merge, compress, convert — upload ছাড়া।' : 'Merge, compress, convert — no uploads.', 'fa-file-import', 'tile-rose'],
     ['fees', bn ? 'Fees' : 'Fees & scholarship', bn ? 'Waiverসহ term-এর খরচ।' : 'Estimate your bill and see how waivers apply.', 'fa-chart-column', 'tile-blue'],
     ['exams', 'Exam clashes', bn ? 'Slot conflict check করো।' : 'Compare exam slots and export your schedule.', 'fa-triangle-exclamation', 'tile-rose'],
     ['tools', 'Cover page', bn ? 'PDF / DOCX তৈরি করো।' : 'Create and preview an A4 assignment cover.', 'fa-pen-nib', 'tile-green'],
@@ -4413,5 +4430,470 @@ function loadZipLibrary() {
   });
   return zipLibraryRequest;
 }
+
+
+// ============================================================================
+// LANDING PAGE (EduQueue-type structure, LinkSphere-type polish, Compass
+// identity) + ACADEMIC CALENDAR + PDF TOOLS entry points.
+// No existing feature is removed: the landing sits in front, the full app
+// stays exactly as it was inside. Returning students with a record go
+// straight into the app; the landing stays reachable from the footer.
+// ============================================================================
+const ENTRY_KEY = 'uiu_compass_entry_v1';
+let landingTypeTimer = null;
+let landingObserver = null;
+
+function landingCopy() {
+  const bn = appState.language === 'bn';
+  return bn ? {
+    lang: 'bn', open: 'Compass খোলো', features: 'Feature', how: 'কীভাবে কাজ করে', maker: 'Maker',
+    pillNew: 'নতুন', pillNewText: 'Academic Calendar + PDF Tools',
+    pillLive: 'ফ্রি', pillLiveText: 'সব UIU student-এর জন্য, চিরদিন ফ্রি',
+    h1a: 'তোমার degree-র plan,', h1b: 'এক নজরে পরিষ্কার।',
+    typedPrefix: 'Compass দিয়ে', typed: ['CGPA হিসাব করো', 'retake plan করো', 'exam clash ধরো', 'deadline মিস কোরো না', 'PDF merge করো'],
+    sub: 'UCAM result import করলেই CGPA, retake, course plan, fees আর exam clash — সব এক জায়গায়। Data থাকে তোমার browser-এই, কোথাও upload হয় না।',
+    secondary: 'কীভাবে কাজ করে দেখো',
+    stats: [['program', 'Department'], ['course', 'Course catalog'], ['17', 'PDF tool'], ['100%', 'Private · no upload']],
+    featEyebrow: 'সব feature, এক জায়গায়', featTitle: 'Student life-এর প্রতিটা হিসাব',
+    featSub: 'আগের সব feature-ই আছে — তার উপর এখন Academic Calendar আর পুরো PDF toolkit।',
+    howEyebrow: 'কীভাবে কাজ করে', howTitle: 'তিন ধাপেই শুরু',
+    steps: [['UCAM থেকে import', 'Result paste করলেই তোমার পুরো record তৈরি — হাতে লিখলেও চলবে।'],
+            ['Plan করো', 'কোন course নেবে, কোন retake-এ লাভ বেশি, exam clash আছে কিনা — সব দেখো।'],
+            ['Graduate করো', 'Credit, CGPA আর deadline track করে নিশ্চিন্তে এগিয়ে যাও।']],
+    makerEyebrow: 'Maker', makerRole: 'CSE student, United International University',
+    makerBio: 'নিজের আর junior-দের প্রতিদিনের ঝামেলা থেকে Compass বানানো — CGPA-র হিসাব, advising-এর plan, deadline-এর ভয়, সব যেন এক tap-এ শেষ হয়।',
+    finalTitle: 'আজই তোমার plan শুরু করো।', finalSub: 'কোনো account লাগবে না। Browser খুললেই Compass তৈরি।',
+    footerNote: 'Independent student project — official UCAM system নয়।',
+    deadlineIn: 'পরের deadline', openCalendar: 'Calendar খোলো'
+  } : {
+    lang: 'en', open: 'Open Compass', features: 'Features', how: 'How it works', maker: 'Maker',
+    pillNew: 'NEW', pillNewText: 'Academic Calendar + PDF Tools',
+    pillLive: 'FREE', pillLiveText: 'For every UIU student, free forever',
+    h1a: 'Plan your degree,', h1b: 'see it clearly.',
+    typedPrefix: 'With Compass you can', typed: ['track your CGPA', 'plan retakes', 'catch exam clashes', 'never miss a deadline', 'merge PDFs privately'],
+    sub: 'Import your UCAM results once and your CGPA, retakes, course plan, fees and exam clashes live in one place. Your data stays in your browser — nothing is uploaded.',
+    secondary: 'See how it works',
+    stats: [['program', 'Departments'], ['course', 'Courses catalogued'], ['17', 'PDF tools'], ['100%', 'Private · no upload']],
+    featEyebrow: 'Every feature, one place', featTitle: 'Every student calculation',
+    featSub: 'Everything Compass already did — plus an Academic Calendar and a full PDF toolkit.',
+    howEyebrow: 'How it works', howTitle: 'Start in three steps',
+    steps: [['Import from UCAM', 'Paste your results and your whole record is ready — manual entry works too.'],
+            ['Plan ahead', 'See which courses to take, which retake pays off, and whether exams clash.'],
+            ['Graduate calmly', 'Track credits, CGPA and deadlines all the way to graduation.']],
+    makerEyebrow: 'Meet the maker', makerRole: 'CSE student, United International University',
+    makerBio: 'Built from the everyday hassles of student life — CGPA math, advising plans, deadline anxiety — so each one ends in a single tap.',
+    finalTitle: 'Start your plan today.', finalSub: 'No account needed. Open the browser and Compass is ready.',
+    footerNote: 'Independent student project — not an official UCAM system.',
+    deadlineIn: 'Next deadline', openCalendar: 'Open calendar'
+  };
+}
+
+function landingFeatureCards(bn) {
+  return [
+    ['cgpa', 'fa-chart-line', 'tile-peach', bn ? 'CGPA ও Retake' : 'CGPA & retakes',
+      bn ? 'কোন retake-এ CGPA কত বাড়বে, target পেতে কত লাগবে — graph দিয়ে পরিষ্কার।' : 'See exactly what a retake does to your CGPA and what your target needs.'],
+    ['advising', 'fa-diagram-project', 'tile-mint', bn ? 'Course Plan' : 'Course planning',
+      bn ? 'Prerequisite মিলিয়ে next term-এর plan, exam slot clash আগেই ধরা পড়ে।' : 'Plan next term with prerequisites checked and exam clashes caught early.'],
+    ['calendar', 'fa-calendar-plus', 'tile-lilac', bn ? 'Academic Calendar' : 'Academic Calendar',
+      bn ? 'Advising, installment, mid, final — প্রতিটা deadline countdown সহ।' : 'Advising, installments, midterms, finals — every deadline with a countdown.'],
+    ['pdf-tools', 'fa-file-import', 'tile-rose', bn ? 'PDF Tools' : 'PDF Tools',
+      bn ? 'Merge, compress, convert, protect — 17টা tool, file upload ছাড়াই।' : 'Merge, compress, convert, protect — 17 tools, files never leave your device.'],
+    ['fees', 'fa-chart-column', 'tile-butter', bn ? 'Fees ও Waiver' : 'Fees & waiver',
+      bn ? 'Waiver সহ term-এর খরচ আগে থেকেই জানা, scholarship forecast সহ।' : 'Know your term bill with waivers applied, plus a scholarship forecast.'],
+    ['tools', 'fa-pen-nib', 'tile-sky', bn ? 'Cover Page' : 'Cover page',
+      bn ? 'Assignment আর lab report-এর A4 cover page এক মিনিটে তৈরি।' : 'A clean A4 assignment or lab-report cover in under a minute.']
+  ];
+}
+
+function renderLanding() {
+  const root = document.getElementById('landing');
+  const c = landingCopy();
+  const bn = appState.language === 'bn';
+  const cal = window.UIU_LOGIC.calendar;
+  const next = cal.nextDeadline(cal.CALENDAR_TERMS, cal.todayIso());
+  const programCount = DATA_BUNDLE.programs.length;
+  const courseCount = DATA_BUNDLE.curricula.reduce((sum, curr) => sum + (curr.courses?.length || 0), 0);
+  const statValue = key => key === 'program' ? String(programCount) : key === 'course' ? courseCount.toLocaleString() : key;
+  const arrow = trustedHtml('<span class="cta-arrow" aria-hidden="true">→</span>');
+  root.innerHTML = html`
+  <div class="landing-aurora" aria-hidden="true"></div>
+  <nav class="landing-nav" aria-label="UIU Compass">
+    <div class="landing-nav-bar">
+      <span class="landing-brand"><img src="./assets/compass-mark.svg" alt="" width="34" height="34">UIU Compass</span>
+      <div class="landing-nav-links">
+        <button data-ui-click="landingScroll" data-ui-click-args='["landing-features"]'>${c.features}</button>
+        <button data-ui-click="landingScroll" data-ui-click-args='["landing-how"]'>${c.how}</button>
+        <button data-ui-click="landingScroll" data-ui-click-args='["landing-maker"]'>${c.maker}</button>
+      </div>
+      <div class="landing-nav-actions">
+        <button class="landing-ghost" data-ui-click="toggleLanguage" lang="${bn ? 'en' : 'bn'}">${bn ? 'EN' : 'বাংলা'}</button>
+        <button class="landing-ghost" data-ui-click="toggleTheme" aria-label="Dark mode">◐</button>
+        <button class="landing-cta" data-ui-click="openCompass" data-ui-click-args='["dashboard"]'>${c.open} ${arrow}</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="landing-hero" lang="${c.lang}">
+    <div class="landing-pills">
+      <span class="landing-pill"><span class="pill-tag">${c.pillNew}</span> ${c.pillNewText}</span>
+      <span class="landing-pill"><span class="live-dot" aria-hidden="true"></span><span class="pill-tag">${c.pillLive}</span> ${c.pillLiveText}</span>
+    </div>
+    <h1>${c.h1a}<br><span class="grad">${c.h1b}</span></h1>
+    <p class="landing-typewriter" aria-live="off">${c.typedPrefix} <span class="typed" id="landing-typed"></span><span class="caret" aria-hidden="true"></span></p>
+    <p class="landing-sub">${c.sub}</p>
+    <div class="landing-hero-actions">
+      <button class="landing-cta big" data-ui-click="openCompass" data-ui-click-args='["dashboard"]'>${c.open} ${arrow}</button>
+      <button class="landing-secondary" data-ui-click="landingScroll" data-ui-click-args='["landing-how"]'>${c.secondary}</button>
+    </div>
+    <div class="landing-stats">
+      ${joinHtml(c.stats.map(([value, label]) => html`<div class="landing-stat"><strong>${statValue(value)}</strong><span>${label}</span></div>`))}
+    </div>
+  </header>
+
+  <section class="landing-section reveal" lang="${c.lang}">
+    <div class="landing-split">
+      <div>
+        <p class="landing-eyebrow" style="text-align:left">CGPA</p>
+        <h3>${bn ? trustedHtml('জানো তোমার CGPA। <span class="grad">Plan করো retake।</span>') : trustedHtml('Know your CGPA. <span class="grad">Plan your retakes.</span>')}</h3>
+        <p>${bn ? 'Transcript একবার import করলেই retake-aware হিসাব, trimester trend আর target plan — অনুমান নয়, exact সংখ্যা।' : 'Import your transcript once for retake-aware math, trimester trends and target planning — exact numbers, no guessing.'}</p>
+        <div class="landing-tags">${joinHtml((bn ? ['Retake হিসাব', 'Target planner', 'Probation check', 'UCAM import'] : ['Retake-aware', 'Target planner', 'Probation check', 'UCAM import']).map(tag => html`<span class="landing-tag">${tag}</span>`))}</div>
+        <button class="landing-cta" data-ui-click="openCompass" data-ui-click-args='["cgpa"]'>${bn ? 'CGPA দেখো' : 'See your CGPA'} ${arrow}</button>
+      </div>
+      <div class="glass-card mock-card mock-dark" aria-hidden="true">
+        <p class="mock-label">${bn ? 'বর্তমান CGPA' : 'Current CGPA'}</p>
+        <div style="display:flex;align-items:baseline;gap:14px"><span class="mock-big">3.54</span><span class="mock-chip">+0.18 ${bn ? 'এই term-এ' : 'this term'}</span></div>
+        <div class="mock-bars"><i style="height:42%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:68%"></i><i style="height:80%"></i><i style="height:96%"></i></div>
+        <p class="mock-label" style="margin-top:14px">${bn ? 'Data তোমার browser-এই থাকে' : 'Your data stays in your browser'}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section reveal" lang="${c.lang}">
+    <div class="landing-split flip">
+      <div class="glass-card mock-card" aria-hidden="true">
+        <p class="mock-label">${bn ? 'Exam slot map' : 'Exam slot map'}</p>
+        <div class="mock-rows">
+          <div class="mock-row"><span>CSE 3313 · Day 2 · T1</span><span class="ok">✓</span></div>
+          <div class="mock-row"><span>CSE 3711 · Day 2 · T1</span><span class="clash">${bn ? 'Clash!' : 'Clash!'}</span></div>
+          <div class="mock-row"><span>ACT 2111 · Day 4 · T2</span><span class="ok">✓</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="landing-eyebrow" style="text-align:left">${bn ? 'Course plan' : 'Course planning'}</p>
+        <h3>${bn ? trustedHtml('Advising-এর আগেই <span class="grad">clash ধরে ফেলো।</span>') : trustedHtml('Catch the clash <span class="grad">before advising.</span>')}</h3>
+        <p>${bn ? 'Prerequisite, credit limit আর exam slot — plan সাজানোর সময়ই Compass সব মিলিয়ে দেখে, যাতে advising-এর দিন surprise না থাকে।' : 'Prerequisites, credit limits and exam slots are checked while you plan, so advising day holds no surprises.'}</p>
+        <div class="landing-tags">${joinHtml((bn ? ['Prerequisite check', 'Exam clash', 'Saved plan'] : ['Prerequisite check', 'Exam clashes', 'Saved plans']).map(tag => html`<span class="landing-tag">${tag}</span>`))}</div>
+        <button class="landing-cta" data-ui-click="openCompass" data-ui-click-args='["advising"]'>${bn ? 'Plan শুরু করো' : 'Start planning'} ${arrow}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section reveal" lang="${c.lang}">
+    <div class="landing-split">
+      <div>
+        <p class="landing-eyebrow" style="text-align:left">${bn ? 'Academic Calendar' : 'Academic Calendar'}</p>
+        <h3>${bn ? trustedHtml('কোনো deadline <span class="grad">আর মিস নয়।</span>') : trustedHtml('Never miss <span class="grad">a deadline again.</span>')}</h3>
+        <p>${bn ? 'Advising, installment, mid-term, final — trimester-এর প্রতিটা তারিখ এক calendar-এ, countdown সহ।' : 'Advising, installments, midterms and finals — every trimester date in one calendar, with countdowns.'}</p>
+        <button class="landing-cta" data-ui-click="openCompass" data-ui-click-args='["calendar"]'>${c.openCalendar} ${arrow}</button>
+      </div>
+      <div class="glass-card mock-card countdown-card">
+        <p class="mock-label">${c.deadlineIn}</p>
+        ${next ? html`<p class="countdown-days">${next.daysUntil} <small>${bn ? 'দিন বাকি' : 'days to go'}</small></p>
+        <p style="font-weight:760;font-size:1.08rem;margin:8px 0 2px">${next.title}</p>
+        <p style="color:var(--muted);margin:0;font-weight:620">${next.day} · ${next.termLabel}</p>`
+        : html`<p style="font-weight:700;margin:10px 0 0">${bn ? 'Calendar-এ সব তারিখ সাজানো আছে।' : 'Every date, laid out in the calendar.'}</p>`}
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section reveal" lang="${c.lang}">
+    <div class="landing-split flip">
+      <div class="glass-card mock-card" aria-hidden="true">
+        <p class="mock-label">PDF Tools</p>
+        <div class="mock-rows">
+          <div class="mock-row"><span>assignment-part1.pdf + part2.pdf</span><span class="ok">Merge ✓</span></div>
+          <div class="mock-row"><span>scan.jpg → PDF</span><span class="ok">✓</span></div>
+          <div class="mock-row"><span>report.pdf · 8.4 MB → 1.9 MB</span><span class="ok">−77%</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="landing-eyebrow" style="text-align:left">PDF Tools</p>
+        <h3>${bn ? trustedHtml('PDF-এর সব কাজ, <span class="grad">upload ছাড়াই।</span>') : trustedHtml('Every PDF job, <span class="grad">zero uploads.</span>')}</h3>
+        <p>${bn ? 'Merge, compress, Word/PowerPoint convert, password — 17টা tool browser-এর ভিতরেই চলে। তোমার file তোমার device ছেড়ে যায় না।' : 'Merge, compress, convert to Word or PowerPoint, add a password — 17 tools running inside your browser. Your files never leave your device.'}</p>
+        <div class="landing-tags">${joinHtml(['Merge', 'Compress', 'PDF → Word', 'Protect', 'Organize'].map(tag => html`<span class="landing-tag">${tag}</span>`))}</div>
+        <button class="landing-cta" data-ui-click="openCompass" data-ui-click-args='["pdf-tools"]'>${bn ? 'PDF Tools খোলো' : 'Open PDF Tools'} ${arrow}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section reveal" id="landing-features" lang="${c.lang}">
+    <p class="landing-eyebrow">${c.featEyebrow}</p>
+    <h2>${c.featTitle}</h2>
+    <p class="section-sub">${c.featSub}</p>
+    <div class="landing-grid">
+      ${joinHtml(landingFeatureCards(bn).map(([tab, icon, tone, title, detail]) => html`
+        <button class="glass-card feature-card" data-ui-click="openCompass" data-ui-click-args="${JSON.stringify([tab])}">
+          <span class="pastel-tile ${tone}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
+          <h3>${title}</h3><p>${detail}</p>
+          <span class="feature-open">${c.open} →</span>
+        </button>`))}
+    </div>
+  </section>
+
+  <section class="landing-section reveal" id="landing-how" lang="${c.lang}">
+    <p class="landing-eyebrow">${c.howEyebrow}</p>
+    <h2>${c.howTitle}</h2>
+    <div class="landing-steps" style="margin-top:38px">
+      ${joinHtml(c.steps.map(([title, detail], i) => html`
+        <div class="landing-step"><div class="step-num">${i + 1}</div>
+        <p class="step-eyebrow">Step ${i + 1}</p><h3>${title}</h3><p>${detail}</p></div>`))}
+    </div>
+    <div style="text-align:center;margin-top:36px">
+      <button class="landing-cta big" data-ui-click="openCompass" data-ui-click-args='["dashboard"]'>${c.open} ${arrow}</button>
+    </div>
+  </section>
+
+  <section class="landing-section reveal" id="landing-maker" lang="${c.lang}">
+    <p class="landing-eyebrow">${c.makerEyebrow}</p>
+    <div class="glass-card maker-card" style="margin-top:26px">
+      <div class="maker-avatar" aria-hidden="true">L</div>
+      <div>
+        <h3>Md Shyed Hasan Likhon</h3>
+        <p class="maker-role">${c.makerRole}</p>
+        <p>${c.makerBio}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-final reveal" lang="${c.lang}">
+    <h2>${c.finalTitle}</h2>
+    <p class="landing-sub" style="margin-bottom:28px">${c.finalSub}</p>
+    <button class="landing-cta big" data-ui-click="openCompass" data-ui-click-args='["dashboard"]'>${c.open} ${arrow}</button>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="glass-card landing-footer-bar">
+      <span class="landing-brand" style="font-size:.98rem"><img src="./assets/compass-mark.svg" alt="" width="28" height="28" style="width:28px;height:28px;border-radius:8px"><strong>UIU Compass</strong></span>
+      <span>${c.footerNote}</span>
+      <span>${bn ? 'ভালোবাসা দিয়ে বানানো' : 'Made with care'} · © 2026</span>
+    </div>
+  </footer>`;
+  startLandingTypewriter(c.typed);
+  startLandingReveal();
+}
+
+function startLandingTypewriter(words) {
+  window.clearTimeout(landingTypeTimer);
+  const el = document.getElementById('landing-typed');
+  if (!el || !words.length) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = words[0]; return; }
+  let word = 0; let chars = 0; let deleting = false;
+  const tick = () => {
+    const current = words[word];
+    chars += deleting ? -1 : 1;
+    el.textContent = current.slice(0, Math.max(0, chars));
+    let delay = deleting ? 34 : 68;
+    if (!deleting && chars === current.length) { delay = 1900; deleting = true; }
+    else if (deleting && chars === 0) { deleting = false; word = (word + 1) % words.length; delay = 320; }
+    landingTypeTimer = window.setTimeout(tick, delay);
+  };
+  tick();
+}
+
+function startLandingReveal() {
+  landingObserver?.disconnect();
+  const items = document.querySelectorAll('#landing .reveal');
+  if (!('IntersectionObserver' in window)) { items.forEach(item => item.classList.add('in')); return; }
+  landingObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); landingObserver.unobserve(entry.target); }
+  }, { threshold: 0.12 });
+  items.forEach(item => landingObserver.observe(item));
+}
+
+function showLanding() {
+  renderLanding();
+  const root = document.getElementById('landing');
+  root.hidden = false;
+  document.body.dataset.view = 'landing';
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  try { history.replaceState(null, '', '#/landing'); } catch { /* file preview */ }
+}
+
+function openCompass(tab = 'dashboard') {
+  safeSetStorage(ENTRY_KEY, 'app');
+  window.clearTimeout(landingTypeTimer);
+  document.getElementById('landing').hidden = true;
+  switchTab(tab);
+  try { history.replaceState(null, '', tab === 'dashboard' ? '#/app' : `#/${tab}`); } catch { /* file preview */ }
+}
+
+function landingScroll(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---- Academic Calendar UI ----
+const calState = { termId: null, year: null, month: null, selected: null };
+
+function ensureCalendar() {
+  const cal = window.UIU_LOGIC.calendar;
+  const bn = appState.language === 'bn';
+  const hero = document.getElementById('calendar-hero');
+  if (hero) hero.innerHTML = fidelityHero({
+    lang: bn ? 'bn' : 'en', kicker: 'ACADEMIC CALENDAR',
+    headline: bn ? 'কোনো deadline মিস নয়।' : 'Never miss a deadline.',
+    sub: bn ? 'Advising, installment, mid, final — trimester-এর সব তারিখ এক জায়গায়।'
+            : 'Advising, installments, midterms and finals — every trimester date in one place.'
+  });
+  const today = cal.todayIso();
+  const term = cal.CALENDAR_TERMS.find(t => t.id === calState.termId) || cal.termForDate(cal.CALENDAR_TERMS, today);
+  if (!term) {
+    document.getElementById('calendar-root').innerHTML = html`<div class="cal-panel"><p>${bn ? 'Calendar data শীঘ্রই আসছে।' : 'Calendar data is on its way.'}</p></div>`;
+    return;
+  }
+  calState.termId = term.id;
+  if (!calState.year) { calState.year = +today.slice(0, 4); calState.month = +today.slice(5, 7); }
+  if (!calState.selected) calState.selected = today;
+  const monthName = new Date(Date.UTC(calState.year, calState.month - 1, 1))
+    .toLocaleDateString(bn ? 'bn-BD' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const grid = cal.monthGrid(calState.year, calState.month);
+  const upcoming = cal.upcomingEvents(term, today, 8);
+  const selectedEvents = cal.eventsOnDate(term, calState.selected);
+  const dows = bn ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const legend = Object.entries(cal.CALENDAR_CATEGORIES).map(([key, meta]) =>
+    html`<span><i class="cat-${key}"></i>${bn ? meta.labelBn : meta.label}</span>`);
+  const dateBadge = iso => {
+    const d = new Date(iso + 'T00:00:00Z');
+    return html`<span class="cal-date-badge"><strong>${d.getUTCDate()}</strong><span>${d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</span></span>`;
+  };
+  document.getElementById('calendar-root').innerHTML = html`
+    <div class="cal-controls">
+      <label class="pdf-field">${bn ? 'Trimester' : 'Term'}
+        <select data-ui-change="calSetTerm" data-ui-change-args='["$value"]' aria-label="Term">
+          ${joinHtml(cal.CALENDAR_TERMS.map(t => html`<option value="${t.id}" ${t.id === term.id ? trustedHtml('selected') : ''}>${t.label}</option>`))}
+        </select>
+      </label>
+      <span class="cal-month-title">${monthName}</span>
+      <div class="cal-nav">
+        <button data-ui-click="calMove" data-ui-click-args='[-1]' aria-label="Previous month">‹</button>
+        <button class="cal-today" data-ui-click="calToday">${bn ? 'আজ' : 'Today'}</button>
+        <button data-ui-click="calMove" data-ui-click-args='[1]' aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="cal-legend">${joinHtml(legend)}</div>
+    <div class="cal-layout">
+      <div class="cal-panel">
+        <div class="cal-grid">
+          ${joinHtml(dows.map(d => html`<div class="cal-dow">${d}</div>`))}
+          ${joinHtml(grid.map(cell => {
+            const events = cal.eventsOnDate(term, cell.iso);
+            return html`<button class="cal-cell ${cell.inMonth ? '' : 'out'} ${cell.iso === today ? 'today' : ''}"
+              data-ui-click="calSelect" data-ui-click-args="${JSON.stringify([cell.iso])}"
+              aria-label="${cell.iso}${events.length ? ': ' + events.map(e => e.title).join(', ') : ''}">
+              <span class="cal-day">${cell.day}</span>
+              ${joinHtml(events.slice(0, 2).map(e => html`<span class="cal-event cat-${e.category}">${e.title}</span>`))}
+              ${events.length > 2 ? html`<span class="cal-more">+${events.length - 2} ${bn ? 'আরো' : 'more'}</span>` : ''}
+            </button>`;
+          }))}
+        </div>
+        <p class="cal-source" style="margin-top:16px">${bn ? 'তারিখ যাচাই করা:' : 'Dates verified against'} <a href="${cal.CALENDAR_SOURCE.url}" target="_blank" rel="noopener noreferrer">${cal.CALENDAR_SOURCE.label}</a>. ${bn ? 'পরিবর্তন হলে official notice-ই চূড়ান্ত।' : 'If anything changes, the official notice wins.'}</p>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="cal-panel">
+          <h3>${bn ? 'সামনে যা আসছে' : 'Coming up'}</h3>
+          <div class="cal-upcoming">
+            ${upcoming.length ? joinHtml(upcoming.map(e => html`
+              <div class="cal-upcoming-row">${dateBadge(e.day)}
+                <span class="grow"><strong>${e.title}</strong><small>${e.day}${e.endDate && e.endDate !== e.date ? ' → ' + e.endDate : ''}</small></span>
+                <span class="cal-count">${cal.countdownLabel(e.daysUntil, bn ? 'bn' : 'en')}</span>
+              </div>`)) : html`<p style="color:var(--muted);font-weight:620">${bn ? 'এই term-এ আর কিছু বাকি নেই।' : 'Nothing left this term.'}</p>`}
+          </div>
+        </div>
+        <div class="cal-panel">
+          <h3>${calState.selected}</h3>
+          ${selectedEvents.length ? joinHtml(selectedEvents.map(e => html`
+            <div class="cal-upcoming-row" style="margin-bottom:8px">
+              <span class="cal-event cat-${e.category}">${bn ? cal.CALENDAR_CATEGORIES[e.category].labelBn : cal.CALENDAR_CATEGORIES[e.category].label}</span>
+              <span class="grow"><strong>${e.title}</strong>${e.note ? html`<small>${e.note}</small>` : ''}</span>
+            </div>`)) : html`<p style="color:var(--muted);font-weight:620">${bn ? 'এই দিনে কিছু নেই।' : 'Nothing on this day.'}</p>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+function calSetTerm(termId) {
+  const cal = window.UIU_LOGIC.calendar;
+  const term = cal.CALENDAR_TERMS.find(t => t.id === termId);
+  if (!term) return;
+  calState.termId = termId;
+  calState.year = +term.startsOn.slice(0, 4);
+  calState.month = +term.startsOn.slice(5, 7);
+  calState.selected = term.startsOn;
+  ensureCalendar();
+}
+function calMove(months) {
+  const date = new Date(Date.UTC(calState.year, calState.month - 1 + months, 1));
+  calState.year = date.getUTCFullYear();
+  calState.month = date.getUTCMonth() + 1;
+  ensureCalendar();
+}
+function calToday() {
+  const today = window.UIU_LOGIC.calendar.todayIso();
+  calState.year = +today.slice(0, 4);
+  calState.month = +today.slice(5, 7);
+  calState.selected = today;
+  ensureCalendar();
+}
+function calSelect(iso) {
+  calState.selected = iso;
+  ensureCalendar();
+}
+
+// Home next-deadline strip, injected above the existing Home content.
+function renderHomeDeadline() {
+  const cal = window.UIU_LOGIC.calendar;
+  const host = document.getElementById('home-content');
+  if (!host) return;
+  host.querySelector('.home-deadline')?.remove();
+  const next = cal.nextDeadline(cal.CALENDAR_TERMS, cal.todayIso());
+  if (!next) return;
+  const bn = appState.language === 'bn';
+  const strip = document.createElement('button');
+  strip.className = 'home-deadline';
+  strip.setAttribute('data-ui-click', 'switchTab');
+  strip.setAttribute('data-ui-click-args', '["calendar"]');
+  strip.innerHTML = html`<span class="pastel-tile tile-lilac" style="width:44px;height:44px;border-radius:13px;font-size:1.05rem"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i></span>
+    <span><strong>${next.title}</strong><small>${bn ? 'পরের deadline' : 'Next deadline'} · ${next.day} · ${next.termLabel}</small></span>
+    <span class="cal-count">${cal.countdownLabel(next.daysUntil, bn ? 'bn' : 'en')}</span>`;
+  host.prepend(strip);
+}
+
+// ---- PDF Tools entry (heavy code + libraries load only on first open) ----
+let pdfToolsRequest = null;
+function ensurePdfTools() {
+  const bn = appState.language === 'bn';
+  const hero = document.getElementById('pdf-hero');
+  if (hero) hero.innerHTML = fidelityHero({
+    lang: bn ? 'bn' : 'en', kicker: 'PDF TOOLS',
+    headline: bn ? 'PDF-এর সব কাজ, upload ছাড়াই।' : 'Every PDF job, zero uploads.',
+    sub: bn ? '17টা tool browser-এর ভিতরেই চলে — তোমার file তোমার device ছেড়ে যায় না।'
+            : '17 tools running inside your browser — your files never leave your device.'
+  });
+  const mount = () => window.UIU_PDF_TOOLS?.mount(document.getElementById('pdf-root'), {
+    lang: appState.language, logic: window.UIU_LOGIC.pdfLogic, toast: showToast
+  });
+  if (window.UIU_PDF_TOOLS) { mount(); return; }
+  pdfToolsRequest ||= new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = './src/pdf-tools.js?v=6.0.0';
+    script.onload = () => resolve(true);
+    script.onerror = () => { pdfToolsRequest = null; resolve(false); };
+    document.head.append(script);
+  });
+  pdfToolsRequest.then(ok => {
+    if (ok) mount();
+    else document.getElementById('pdf-root').innerHTML = html`<div class="cal-panel"><p>${bn ? 'PDF Tools load হয়নি — refresh করে আবার চেষ্টা করো।' : 'PDF Tools could not load — refresh and try again.'}</p></div>`;
+  });
+}
+
 
 initApp();
