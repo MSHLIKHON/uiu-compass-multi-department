@@ -451,3 +451,48 @@ button.landing-cta:hover, #workspace-main :is(.home-tools .primary,.calc-shortcu
 @media (prefers-reduced-motion: reduce) {
   button.landing-cta:hover, button.landing-cta:hover .cta-arrow { transform: none; }
 }
+
+.grade-overview {
+  padding: clamp(18px, 3vw, 32px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--compass-panel-radius);
+  box-shadow: var(--shadow-card);
+}
+.grade-overview-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.grade-overview-heading h3 { font-size: clamp(1.25rem, 2vw, 1.7rem); font-weight: 800; letter-spacing: -.03em; }
+.grade-overview-heading p { color: var(--muted); }
+.grade-overview-heading p strong { color: var(--ink); font-size: 1.4em; }
+.grade-composition { display: flex; gap: 2px; height: 14px; margin-block: 18px; overflow: hidden; border-radius: 8px; }
+.grade-breakdown { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.grade-breakdown > div { padding: 2px clamp(4px, 2vw, 18px); border-inline-start: 1px solid var(--line); }
+.grade-breakdown > div:first-child { padding-inline-start: 0; border: 0; }
+.grade-breakdown dt, .grade-breakdown dd { display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; }
+.grade-breakdown dt { align-items: center; font-weight: 750; }
+.grade-breakdown dt span { width: 9px; height: 9px; border-radius: 3px; }
+.grade-breakdown dd strong { font-size: clamp(1.15rem, 2vw, 1.7rem); font-variant-numeric: tabular-nums; }
+.grade-breakdown dd span, .grade-exact summary span { color: var(--muted); font-size: .78rem; }
+.grade-exact { border-top: 1px solid var(--line); margin-top: 18px; }
+.grade-exact summary { cursor: pointer; font-weight: 650; padding-block: 12px; min-height: 44px; }
+.grade-exact summary span { margin-inline-start: 8px; }
+.grade-exact dl { display: flex; flex-wrap: wrap; gap: 8px; }
+.grade-exact dl div { display: flex; gap: 10px; padding: 5px 10px; border-radius: 8px; background: var(--accent-wash); }
+.grade-exact dd { font-weight: 750; }
+#direct-links h2 { padding: 6px 8px; font-size: .82rem; font-weight: 750; }
+#direct-links button { justify-content: space-between; text-align: start; }
+#direct-links button .workspace-icon { width: 14px; height: 14px; flex: none; }
+#direct-links button:hover .workspace-icon { display: block; }
+#tools-hub-list.tools-hub { display: grid; grid-template-columns: 1fr; gap: 24px; }
+.tool-group h3 { font-size: 1rem; font-weight: 780; margin: 0 0 10px; }
+.tool-group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+.tool-group .tool-hub-row {
+  grid-template-columns: 22px minmax(0, 1fr) 16px;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px !important;
+  border-radius: 14px !important;
+  box-shadow: none;
+}
+.tool-group .workspace-icon { color: var(--accent); width: 20px; height: 20px; }
+.tool-group .tool-arrow { width: 16px; height: 16px; }
+.tool-group .tool-hub-row:hover { transform: none; background: var(--accent-wash) !important; }

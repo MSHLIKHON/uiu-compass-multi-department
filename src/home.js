@@ -2,11 +2,11 @@ import { html, joinHtml } from './lib/html.js';
 import { createPlanner } from './lib/planner.js';
 import { GRADE_POINTS } from './lib/academic.js';
 
-const destinations = [
-  ['calculator', 'CGPA Calculator'], ['curriculum', 'Curriculum'], ['graduation', 'Graduation'], ['retakes', 'Retakes'],
-  ['fees', 'Fees'], ['exams', 'Exam routine'], ['tools', 'Cover page'],
-  ['reports', 'Reports'], ['settings', 'Backup'], ['manual', 'Help']
-];
+const shortcuts = {
+  en: ['Quick links', 'CGPA Calculator', 'Academic Calendar', 'Fees & scholarship', 'Exam clashes', 'PDF Tools'],
+  bn: ['দ্রুত লিংক', 'CGPA ক্যালকুলেটর', 'একাডেমিক ক্যালেন্ডার', 'ফি ও স্কলারশিপ', 'পরীক্ষার সময়', 'PDF Tools']
+};
+const shortcutTabs = ['calculator', 'calendar', 'fees', 'exams', 'pdf-tools'];
 
 function link(id, label, detail = '', primary = false) {
   return html`<button class="${primary ? 'ui-button primary' : ''}" data-destination="${id}" data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}">
@@ -144,8 +144,9 @@ export function renderHome(m, state, data) {
   const earnedFormula = `${m.passedCourseCredits} passed credits + ${m.transferCr} transfer credits.`;
   const hasRecord = earned > 0 || m.gradedCredits > 0 || m.runningCredits > 0;
   const graduationLabel = hasRecord ? m.auditOverallStatus : (bn ? 'ফল যোগ করে দেখো' : 'Add results to check');
-  const links = joinHtml(destinations.map(([id, label]) => link(id, label)));
-  document.getElementById('direct-links').innerHTML = links;
+  const [shortcutHeading, ...shortcutLabels] = shortcuts[bn ? 'bn' : 'en'];
+  document.getElementById('direct-links').innerHTML = html`<h2>${shortcutHeading}</h2>
+    ${joinHtml(shortcutTabs.map((id, index) => link(id, shortcutLabels[index])), '')}`;
   const circumference = 2 * Math.PI * 52;
   const ringOffset = circumference * (1 - pct / 100);
   const headline = bn ? `আর ${left} ক্রেডিট বাকি` : `${left} credits remaining`;

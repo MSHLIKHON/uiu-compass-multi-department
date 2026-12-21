@@ -3471,39 +3471,34 @@ function renderFidelityHeroes(metrics) {
   const total = Object.values(counts).reduce((sum,n) => sum+n, 0);
   const repeated = metrics.classifiedCourses.filter(c => c.record.gradedCount > 1).length;
   const families = [
-    ['A', '#ff984e'], ['B', '#ffcb96'], ['C', '#d6b493'], ['D', '#baa491'], ['F', '#ff8580']
+    ['A', '#a44117'], ['B', '#be683b'], ['C', '#d48e63'], ['D', '#a49789'], ['F', '#b33b47']
   ];
-  let start = 0;
-  const ranges = families.map(([letter,color]) => {
-    const grades = Object.keys(counts).filter(g => g.startsWith(letter));
-    const count = grades.reduce((sum,g) => sum + counts[g], 0);
-    const pct = total ? 100 * count / total : 0;
-    const offset = start;
-    start += pct;
-    return {letter, color, grades, count, pct, offset};
+  const ranges = families.map(([letter, color]) => {
+    const grades = Object.keys(counts).filter(grade => grade.startsWith(letter));
+    const count = grades.reduce((sum, grade) => sum + counts[grade], 0);
+    return { letter, color, grades, count, pct: total ? 100 * count / total : 0 };
   });
   const recordHero = document.getElementById('record-hero');
   if (recordHero) recordHero.innerHTML = total ? html`
-    <section class="home-hero fidelity-hero course-chart" lang="${lang}">
-      <h3 tabindex="-1">${bn ? 'গ্রেডের হিসাব' : 'Grades by course'}</h3>
-      <div class="course-plot">
-        <div class="hero-donut" aria-hidden="true">
-          <svg viewBox="0 0 148 148">
-            ${joinHtml(ranges.filter(r=>r.count).map(r=>html`
-              <circle cx="74" cy="74" r="62" pathLength="100" stroke="${r.color}"
-                stroke-dasharray="${r.pct === 100 ? 100 : r.pct * .98} 100" stroke-dashoffset="${-r.offset}"/>`),'')}
-          </svg>
-          <div class="hero-ring-txt"><b>${total}</b><span>${bn ? 'কোর্স' : 'graded'}</span></div>
-        </div>
-        <div class="grade-scale" role="list" aria-label="${total} graded courses">
-          ${joinHtml(ranges.map(r=>html`<div role="listitem">
-            <b>${r.letter}</b><span class="grade-track"><i style="width:${r.pct}%;background:${r.color}"></i></span>
-            <strong>${r.count}</strong><small>${Math.round(r.pct)}%</small>
-          </div>`),'')}
-        </div>
+    <section class="grade-overview" lang="${lang}">
+      <div class="grade-overview-heading">
+        <h3 tabindex="-1">${bn ? 'কোর্সের গ্রেড' : 'Grades by course'}</h3>
+        <p><strong>${total}</strong> ${bn ? 'কোর্সের ফল' : 'graded courses'}</p>
       </div>
-      <details><summary>${bn ? 'প্রতিটি গ্রেড দেখো' : 'See exact grades'} <span>· ${repeated} ${bn ? 'কোর্সে একাধিক ফল' : 'with repeat grades'}</span></summary>
-        <div class="grade-detail">${joinHtml(ranges.flatMap(r=>r.grades).map(g=>html`<span>${g} <b>${counts[g]}</b></span>`),'')}</div>
+      <div class="grade-composition" aria-hidden="true">
+        ${joinHtml(ranges.filter(range => range.count).map(range => html`
+          <span style="flex-grow:${range.count};background:${range.color}"></span>`), '')}
+      </div>
+      <dl class="grade-breakdown">
+        ${joinHtml(ranges.map(({ letter, color, count, pct }) => html`
+          <div><dt><span style="background:${color}"></span>${letter}</dt>
+          <dd><strong>${count}</strong><span>${Math.round(pct)}%</span></dd></div>`), '')}
+      </dl>
+      <details class="grade-exact">
+        <summary>${bn ? 'প্রতিটি গ্রেডের সংখ্যা' : 'Exact grades'}${repeated ? html`
+          <span>${repeated} ${bn ? 'কোর্সে একাধিক ফল' : 'courses with repeat grades'}</span>` : ''}</summary>
+        <dl>${joinHtml(ranges.flatMap(range => range.grades).map(grade => html`
+          <div><dt>${grade}</dt><dd>${counts[grade]}</dd></div>`), '')}</dl>
       </details>
     </section>` : '';
   const trimesterEl = document.getElementById('record-trimester');
@@ -3725,7 +3720,7 @@ function switchTab(tabId, focus = true) {
   renderFirstRunStates();
   if (focus) {
     const target = onboardingStep < 4 ? document.getElementById('onboarding-title')
-      : fidelityTab ? document.querySelector(`#tab-${tabId} .degree-strip h3, #tab-${tabId} .sim-actions button, #tab-${tabId} .fidelity-hero h3, #tab-${tabId} .calc-title`)
+      : fidelityTab ? document.querySelector(`#tab-${tabId} .degree-strip h3, #tab-${tabId} .grade-overview h3, #tab-${tabId} .sim-actions button, #tab-${tabId} .fidelity-hero h3, #tab-${tabId} .calc-title`)
       : document.getElementById('workspace-title');
     target?.focus({ preventScroll: true });
   }
@@ -4238,7 +4233,7 @@ function renderPlanComparison(metrics) {
 const paletteDestinations = [
   ['Home','dashboard'], ['My courses','record'], ['Course catalog','curriculum'], ['Plan next term','advising'],
   ['CGPA and grades','cgpa'], ['Retake planner','retakes'], ['Fees and scholarship','fees'],
-  ['Exam clashes','exams'], ['Cover page','tools'], ['Graduation','graduation'], ['Reports','reports'], ['Backup','settings']
+  ['Exam clashes','exams'], ['Academic Calendar','calendar'], ['PDF Tools','pdf-tools'], ['CGPA Calculator','calculator'], ['Cover page','tools'], ['Graduation','graduation'], ['Reports','reports'], ['Backup','settings']
 ];
 let paletteCommands = [];
 function openPalette() {
@@ -4413,29 +4408,34 @@ function ensureCalculator() {
   if (!document.getElementById('calc-rows').childElementCount) renderCalcRows();
 }
 
-function toolHubItems() {
-  const bn = appState.language === 'bn';
-  return [
-    ['calculator', 'CGPA Calculator', bn ? 'Grade বসালেই Semester GPA আর CGPA।' : 'Semester GPA and cumulative CGPA, grade by grade.', 'fa-calculator', 'tile-orange'],
-    ['calendar', 'Academic Calendar', bn ? 'Deadline countdown সহ।' : 'Deadlines with countdowns.', 'fa-calendar-plus', 'tile-blue'],
-    ['pdf-tools', 'PDF Tools', bn ? 'Merge, compress, convert — upload ছাড়া।' : 'Merge, compress, convert — no uploads.', 'fa-file-import', 'tile-rose'],
-    ['fees', bn ? 'Fees' : 'Fees & scholarship', bn ? 'Waiverসহ term-এর খরচ।' : 'Estimate your bill and see how waivers apply.', 'fa-chart-column', 'tile-blue'],
-    ['exams', 'Exam clashes', bn ? 'Slot conflict check করো।' : 'Compare exam slots and export your schedule.', 'fa-triangle-exclamation', 'tile-rose'],
-    ['tools', 'Cover page', bn ? 'PDF / DOCX তৈরি করো।' : 'Create and preview an A4 assignment cover.', 'fa-pen-nib', 'tile-green'],
-    ['reports', 'Reports', bn ? 'Print-ready summary।' : 'Print a progress summary with optional student details.', 'fa-print', 'tile-blue'],
-    ['graduation', 'Graduation', bn ? 'Requirement check করো।' : 'See which degree requirements remain.', 'fa-graduation-cap', 'tile-orange'],
-    ['fees', 'Scholarships', bn ? 'Waiver forecast দেখো।' : 'Waiver and scholarship forecast.', 'fa-award', 'tile-rose'],
-    ['settings', 'Backup', bn ? 'Export / restore করো।' : 'Save a copy of your workspace or restore one.', 'fa-download', 'tile-orange'],
-    ['manual', 'Help', bn ? 'Glossary ও guide।' : 'Setup, imports and planning — explained simply.', 'fa-book-open', 'tile-green']
-  ];
-}
 function ensureToolsHub() {
-  const hub = document.getElementById('tools-hub-list');
-  hub.innerHTML = joinHtml(toolHubItems().map(([id, name, detail, icon, tone]) => html`
-    <button class="tool-hub-row" data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}">
-      <span class="tile-icon ${tone}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
-      <span><strong>${name}</strong><small>${detail}</small></span>
-    </button>`));
+  const bn = appState.language === 'bn';
+  const groups = [
+    [bn ? 'পড়াশোনার জন্য' : 'Academic tools', [
+      ['calculator', 'CGPA Calculator', bn ? 'গ্রেড থেকে GPA হিসাব' : 'Calculate term and cumulative GPA', 'calculator'],
+      ['calendar', bn ? 'একাডেমিক ক্যালেন্ডার' : 'Academic Calendar', bn ? 'পরীক্ষা ও জমার সময়সীমা' : 'See exam dates and deadlines', 'calendar'],
+      ['fees', bn ? 'ফি ও স্কলারশিপ' : 'Fees & scholarship', bn ? 'ওয়েভারসহ খরচের হিসাব' : 'Estimate tuition and waivers', 'wallet'],
+      ['exams', bn ? 'পরীক্ষার সময়' : 'Exam clashes', bn ? 'পরীক্ষার সময় মিলে যাচ্ছে কি না' : 'Check for overlapping exam slots', 'clock'],
+      ['graduation', bn ? 'গ্র্যাজুয়েশন' : 'Graduation', bn ? 'কোন শর্তগুলো বাকি' : 'Review remaining requirements', 'book']
+    ]],
+    [bn ? 'ফাইল ও ব্যাকআপ' : 'Documents & data', [
+      ['pdf-tools', 'PDF Tools', bn ? 'PDF জোড়া দেওয়া ও কনভার্ট করা' : 'Merge, compress or convert PDFs', 'file'],
+      ['tools', bn ? 'কভার পেজ' : 'Cover page', bn ? 'অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার' : 'Make an assignment or lab cover', 'file'],
+      ['reports', bn ? 'রিপোর্ট' : 'Reports', bn ? 'অগ্রগতির সারাংশ প্রিন্ট করুন' : 'Print your academic summary', 'file'],
+      ['settings', bn ? 'ব্যাকআপ' : 'Backup', bn ? 'ডেটা সেভ বা রিস্টোর করুন' : 'Export or restore your data', 'tools'],
+      ['manual', bn ? 'সহায়তা' : 'Help', bn ? 'সেটআপ ও ইমপোর্টের নিয়ম' : 'Get help with setup and importing', 'book']
+    ]]
+  ];
+  document.getElementById('tools-hub-list').innerHTML = joinHtml(groups.map(([label, items], index) => html`
+    <section class="tool-group" aria-labelledby="tool-group-${index}">
+      <h3 id="tool-group-${index}">${label}</h3>
+      <div class="tool-group-grid">${joinHtml(items.map(([id, name, detail, icon]) => html`
+        <button class="tool-hub-row" data-ui-click="switchTab" data-ui-click-args="${JSON.stringify([id])}">
+          <svg class="workspace-icon" aria-hidden="true"><use href="./assets/workspace-icons.svg#${icon}"></use></svg>
+          <span><strong>${name}</strong><small>${detail}</small></span>
+          <svg class="workspace-icon tool-arrow" aria-hidden="true"><use href="./assets/workspace-icons.svg#arrow"></use></svg>
+        </button>`), '')}</div>
+    </section>`), '');
 }
 function markBackupDue() {
   if (appState.isDemo) return;
@@ -4910,7 +4910,7 @@ function ensurePdfTools() {
   if (window.UIU_PDF_TOOLS) { mount(); return; }
   pdfToolsRequest ||= new Promise(resolve => {
     const script = document.createElement('script');
-    script.src = './src/pdf-tools.js?v=6.0.1';
+    script.src = './src/pdf-tools.js?v=6.0.2';
     script.onload = () => resolve(true);
     script.onerror = () => { pdfToolsRequest = null; resolve(false); };
     document.head.append(script);
