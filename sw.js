@@ -1,12 +1,12 @@
-const CACHE = 'uiu-compass-shell-v6.0.3';
+const CACHE = 'uiu-compass-shell-v6.0.4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './assets/uiu-cover-logo.png', './assets/icon-192.png', './assets/icon-512.png', './assets/compass-mark.svg', './assets/maker-portrait.jpg', './assets/workspace-icons.svg',
   './assets/type.css', './assets/icons.css',
   ...['inter-latin-wght-normal','hind-siliguri-bengali-400-normal','hind-siliguri-bengali-600-normal','hind-siliguri-bengali-700-normal','fa-solid-900','fa-regular-400','fa-brands-400'].map(name => './assets/fonts/' + name + '.woff2'),
-  './src/utilities.css', './src/styles.css?v=6.0.3', './src/compass.css?v=6.0.3', './src/redesign.css?v=6.0.3', './src/landing.css?v=6.0.3', './src/pdf-tools.js?v=6.0.3',
-  './src/data.js?v=6.0.3', './src/app.js?v=6.0.3', './src/data.json?v=2.5.0', './src/exam-routines.json?v=6.0.3',
-  './src/home.js?v=6.0.3', './src/lib/calculator.js?v=6.0.3', './src/first-run.js', './src/core-flows.js',
+  './src/utilities.css', './src/styles.css?v=6.0.4', './src/compass.css?v=6.0.4', './src/redesign.css?v=6.0.4', './src/landing.css?v=6.0.4', './src/pdf-tools.js?v=6.0.4',
+  './src/data.js?v=6.0.4', './src/app.js?v=6.0.4', './src/data.json?v=2.5.0', './src/exam-routines.json?v=6.0.4',
+  './src/home.js?v=6.0.4', './src/lib/calculator.js?v=6.0.4', './src/first-run.js', './src/core-flows.js',
   ...['academic','finance','state','planner','ucam','html','events','schema','cohorts'].map(name => './src/lib/' + name + '.js')
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL))));

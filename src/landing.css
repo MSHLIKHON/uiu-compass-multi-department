@@ -464,20 +464,28 @@ button.landing-cta:hover, #workspace-main :is(.home-tools .primary,.calc-shortcu
 .grade-overview-heading p { color: var(--muted); }
 .grade-overview-heading p strong { color: var(--ink); font-size: 1.4em; }
 .grade-composition { display: flex; gap: 2px; height: 14px; margin-block: 18px; overflow: hidden; border-radius: 8px; }
-.grade-breakdown { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.grade-breakdown > div { padding: 2px clamp(4px, 2vw, 18px); border-inline-start: 1px solid var(--line); }
-.grade-breakdown > div:first-child { padding-inline-start: 0; border: 0; }
-.grade-breakdown dt, .grade-breakdown dd { display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; }
-.grade-breakdown dt { align-items: center; font-weight: 750; }
-.grade-breakdown dt span { width: 9px; height: 9px; border-radius: 3px; }
-.grade-breakdown dd strong { font-size: clamp(1.15rem, 2vw, 1.7rem); font-variant-numeric: tabular-nums; }
-.grade-breakdown dd span, .grade-exact summary span { color: var(--muted); font-size: .78rem; }
-.grade-exact { border-top: 1px solid var(--line); margin-top: 18px; }
-.grade-exact summary { cursor: pointer; font-weight: 650; padding-block: 12px; min-height: 44px; }
-.grade-exact summary span { margin-inline-start: 8px; }
-.grade-exact dl { display: flex; flex-wrap: wrap; gap: 8px; }
-.grade-exact dl div { display: flex; gap: 10px; padding: 5px 10px; border-radius: 8px; background: var(--accent-wash); }
-.grade-exact dd { font-weight: 750; }
+.grade-breakdown { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.grade-family {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+}
+.grade-family-label, .grade-family-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.grade-family-label { align-items: center; font-weight: 750; }
+.grade-family-label span { width: 9px; height: 9px; border-radius: 3px; }
+.grade-family-total strong { font-size: clamp(1.2rem, 2vw, 1.7rem); font-variant-numeric: tabular-nums; }
+.grade-family-total > span, .grade-repeat-note { color: var(--muted); font-size: .8rem; }
+.grade-family-detail { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px; display: grid; gap: 4px; }
+.grade-family-detail div { display: flex; justify-content: space-between; gap: 6px; font-size: .8rem; }
+.grade-family-detail dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.grade-repeat-note { margin: 12px 0 0; }
+.grade-family :is(.number-help, dd) { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .grade-breakdown { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .grade-family { padding: 9px; }
+}
 #direct-links h2 { padding: 6px 8px; font-size: .82rem; font-weight: 750; }
 #direct-links button { justify-content: space-between; text-align: start; }
 #direct-links button .workspace-icon { width: 14px; height: 14px; flex: none; }
@@ -501,7 +509,13 @@ img.maker-avatar { width: 112px; height: 112px; object-fit: cover; box-shadow: n
 .maker-portfolio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; color: var(--accent); font-weight: 750; text-decoration: underline; }
 .grade-composition { height: 32px; gap: 3px; }
 .grade-composition > span { flex-basis: 0; min-width: 0; overflow: hidden; display: grid; place-items: center; color: white; font-weight: 750; font-size: .85rem; }
-.grade-breakdown dd span { color: var(--ink); }
+/* Let labels wrap without pressing against controls or card edges. */
+.grade-overview-heading, .plan-heading, .maker-card, .tool-group .tool-hub-row { overflow-wrap: anywhere; }
+.maker-card > div, .plan-heading > div, .tool-group .tool-hub-row > span { min-width: 0; }
+.tool-group .tool-hub-row { column-gap: 10px; }
+.maker-card p { margin-block: 4px 8px; }
+.plan-heading h3 { margin-top: 4px; }
+.plan-load { padding: 7px 11px; }
 .plan-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
 .plan-heading p { font-size: .85rem; color: var(--accent); font-weight: 750; }
 .plan-heading h3 { font-size: clamp(1.3rem, 3vw, 1.7rem); line-height: 1.25; font-weight: 800; }

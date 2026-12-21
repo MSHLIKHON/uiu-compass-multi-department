@@ -3507,17 +3507,17 @@ function renderFidelityHeroes(metrics) {
         ${joinHtml(ranges.filter(range => range.count).map(range => html`
           <span style="flex-grow:${range.count};background:${range.color}">${range.pct >= 9 ? range.letter : ''}</span>`), '')}
       </div>
-      <dl class="grade-breakdown">
-        ${joinHtml(ranges.map(({ letter, color, count, pct }) => html`
-          <div><dt><span style="background:${color}"></span>${letter}</dt>
-          <dd><strong>${count}</strong><span>${Math.round(pct)}%</span></dd></div>`), '')}
-      </dl>
-      <details class="grade-exact">
-        <summary>${bn ? 'প্রতিটি গ্রেডের সংখ্যা' : 'Exact grades'}${repeated ? html`
-          <span>${repeated} ${bn ? 'কোর্সে একাধিক ফল' : 'courses with repeat grades'}</span>` : ''}</summary>
-        <dl>${joinHtml(ranges.flatMap(range => range.grades).map(grade => html`
-          <div><dt>${grade}</dt><dd>${counts[grade]}</dd></div>`), '')}</dl>
-      </details>
+      <div class="grade-breakdown">
+        ${joinHtml(ranges.map(({ letter, color, grades, count, pct }) => html`
+          <section class="grade-family" aria-label="${letter} · ${count} ${bn ? 'কোর্স' : 'courses'}">
+            <div class="grade-family-label"><span style="background:${color}" aria-hidden="true"></span>${letter}</div>
+            <div class="grade-family-total"><strong>${count}</strong><span>${Math.round(pct)}%</span></div>
+            <dl class="grade-family-detail">
+              ${joinHtml(grades.map(grade => html`<div><dt>${grade.replace('-', '−')}</dt><dd>${counts[grade]}</dd></div>`), '')}
+            </dl>
+          </section>`), '')}
+      </div>
+      ${repeated ? html`<p class="grade-repeat-note">${bn ? `${repeated} কোর্সে একাধিক ফল` : `${repeated} ${repeated === 1 ? 'course' : 'courses'} with repeat grades`}</p>` : ''}
     </section>` : '';
   const trimesterEl = document.getElementById('record-trimester');
   if (trimesterEl) {
@@ -4909,7 +4909,7 @@ function ensurePdfTools() {
   if (window.UIU_PDF_TOOLS) { mount(); return; }
   pdfToolsRequest ||= new Promise(resolve => {
     const script = document.createElement('script');
-    script.src = './src/pdf-tools.js?v=6.0.3';
+    script.src = './src/pdf-tools.js?v=6.0.4';
     script.onload = () => resolve(true);
     script.onerror = () => { pdfToolsRequest = null; resolve(false); };
     document.head.append(script);
